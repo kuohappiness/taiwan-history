@@ -51,3 +51,12 @@ python3 build.py
 ## 加入新的時間軸
 
 新增一個 `data/xxx.json`，並把名稱加到 `build.py` 的 `ORDER`。`eras` 中的時期若加上 `"status": "link", "chart": "另一張時間軸的 id"`，點它就會切換過去。
+
+
+## 我的筆記／口訣
+
+- 每張事件卡片最下面有「＋ 新增口訣／筆記」，存成便利貼樣式，顯示在摘要下方；一則口訣可以連到好幾個事件（可跨時間軸）。
+- 有筆記的事件在時間軸上有 ✎ 標記；篩選列有「只看我的筆記」；分頁「我的筆記」列出全部。
+- `history-timeline.html`（Artifact 版）：筆記存在這台裝置的瀏覽器（localStorage `hist-notes`）。
+- `site/`（`python3 build.py` 產生，給 GitHub Pages）：多了 `config.js`（`firebase-config.js`，和番茄園讀書社同一個 Firebase 專案），可用 Google 帳號登入，筆記存在 Firestore `historyNotes/{uid}/notes`。第一次登入時會把裝置上的筆記搬進帳號。
+- Firestore 需要加上 `firebase-firestore.rules` 裡「歷史時間軸」那一段規則（只有本人能讀寫）。

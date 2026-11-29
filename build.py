@@ -21,3 +21,17 @@ blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 html = (root/'template.html').read_text().replace('/*__DATA__*/', blob)
 (root/'history-timeline.html').write_text(html)
 print('ok', {c['id']: len(c['events']) for c in charts})
+
+# GitHub Pages build (Google sign-in for 我的筆記): site/index.html + config.js + img/
+import shutil
+site = root/'site'
+if site.exists(): shutil.rmtree(site)
+(site).mkdir()
+page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        '<script src="config.js"></script></head><body>' + html + '</body></html>')
+(site/'index.html').write_text(page)
+shutil.copy(root/'firebase-config.js', site/'config.js')
+shutil.copytree(root/'img', site/'img')
+(site/'.nojekyll').write_text('')
+print('site ok')

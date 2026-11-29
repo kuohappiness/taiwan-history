@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;800&family=LXGW+WenKai+TC&display=swap">
 <style>
 /* Layout: header + chapter map, then a horizontally scrolling lane chart (one lane per category, world lane below),
    then a chronological list; a side drawer (bottom sheet on phones) shows one event's cause-and-effect. */
@@ -208,6 +208,46 @@ button.era{border:0;cursor:pointer;font-family:inherit}
 .term{font-weight:700;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
 .date{font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:3px;padding:0 3px}
 .sec li{line-height:1.7}
+/* my notes: student-written, styled as sticky notes so they never look like textbook text */
+:root{--sticky:#fff4b8;--sticky-edge:#e9cf5c;--sticky-ink:#3b3418;--font-hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB","BiauKai",cursive}
+:root[data-theme="dark"]{--sticky:#4a4320;--sticky-edge:#8a7a2c;--sticky-ink:#fff6cf}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sticky:#4a4320;--sticky-edge:#8a7a2c;--sticky-ink:#fff6cf}}
+.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;font-size:.82rem;color:var(--muted);grid-column:1/-1}
+.acct img{width:24px;height:24px;border-radius:50%}
+.acct button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.85rem}
+.acct .g{font-weight:700;color:var(--ink)}
+.chip.mine .tag{background:var(--sticky-edge);color:var(--sticky-ink)}
+.chip.mine[aria-pressed="false"]{opacity:1}
+.chip.mine[aria-pressed="true"]{background:var(--sticky);border-color:var(--sticky-edge);color:var(--sticky-ink)}
+.chart.onlymine .ev:not(.has-note){opacity:.15}
+.ev .nmark{position:absolute;top:-8px;right:-8px;width:18px;height:18px;border-radius:50%;background:var(--sticky);border:1px solid var(--sticky-edge);color:var(--sticky-ink);font-size:.68rem;display:grid;place-items:center;line-height:1}
+.item .nmark,.mini .nmark{color:var(--sticky-ink);background:var(--sticky);border:1px solid var(--sticky-edge);border-radius:4px;font-size:.7rem;padding:0 4px;margin-left:4px}
+.notes{display:flex;flex-direction:column;gap:10px}
+.sticky{background:var(--sticky);color:var(--sticky-ink);border-left:4px solid var(--sticky-edge);border-radius:2px 8px 8px 2px;padding:10px 12px;box-shadow:0 2px 6px rgba(60,50,10,.12);display:flex;flex-direction:column;gap:6px}
+.sticky .k{font-size:.72rem;letter-spacing:.08em;font-weight:700;opacity:.8}
+.sticky .txt{font-family:var(--font-hand);font-size:1.12rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.sticky .evs{display:flex;flex-wrap:wrap;gap:6px}
+.sticky .evs button{border:1px solid var(--sticky-edge);background:transparent;color:inherit;border-radius:999px;padding:1px 9px;font-size:.78rem;cursor:pointer}
+.sticky .act{display:flex;gap:12px;justify-content:flex-end;font-size:.78rem}
+.sticky .act button{background:none;border:0;color:inherit;opacity:.75;cursor:pointer;padding:2px 0;text-decoration:underline}
+.addnote{align-self:flex-start;border:1px dashed var(--sticky-edge);background:transparent;color:var(--muted);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:.88rem;width:100%;text-align:left}
+.addnote:hover{background:var(--sticky);color:var(--sticky-ink)}
+.editor{background:var(--sticky);color:var(--sticky-ink);border:1px solid var(--sticky-edge);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.editor .kinds{display:flex;gap:6px}
+.editor .kinds button{border:1px solid var(--sticky-edge);background:transparent;color:inherit;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:.85rem}
+.editor .kinds button[aria-pressed="true"]{background:var(--sticky-ink);color:var(--sticky)}
+.editor textarea{font-family:var(--font-hand);font-size:1.1rem;line-height:1.6;min-height:5.5em;resize:vertical;border:1px solid var(--sticky-edge);border-radius:6px;padding:8px;background:color-mix(in srgb,var(--sticky) 60%,#fff);color:inherit;width:100%}
+.editor select{font:inherit;font-size:.85rem;max-width:100%;border:1px solid var(--sticky-edge);border-radius:6px;padding:4px;background:transparent;color:inherit}
+.editor .evs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem}
+.editor .evs span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--sticky-edge);border-radius:999px;padding:1px 4px 1px 9px}
+.editor .evs span button{border:0;background:none;color:inherit;cursor:pointer;font-size:.9rem;padding:0 4px}
+.editor .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.editor .row button{border:1px solid var(--sticky-edge);border-radius:6px;padding:5px 14px;cursor:pointer;background:transparent;color:inherit}
+.editor .row button.primary{background:var(--sticky-ink);color:var(--sticky);border-color:var(--sticky-ink);font-weight:700}
+.editor small{opacity:.8}
+.notes-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.notes-empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:50;max-width:calc(100% - 32px)}
 .card .xc{grid-column:2;font-size:.74rem;color:var(--c);font-weight:700}
 </style>
 
@@ -220,6 +260,7 @@ button.era{border:0;cursor:pointer;font-family:inherit}
       <p id="hIntro"></p>
     </div>
     <div class="filters" id="filters" aria-label="依類別篩選"></div>
+    <div class="acct" id="acct" aria-live="polite"></div>
   </header>
 
   <section class="chapters" id="chapters" aria-label="這幾章在學什麼"></section>
@@ -227,6 +268,7 @@ button.era{border:0;cursor:pointer;font-family:inherit}
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
     <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
+    <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
   </div>
 
   <section id="view-time" role="tabpanel" aria-labelledby="tab-time" style="display:flex;flex-direction:column;gap:22px">
@@ -247,11 +289,16 @@ button.era{border:0;cursor:pointer;font-family:inherit}
     <div class="outline" id="outline"></div>
   </section>
 
+  <section id="view-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div class="notes-view" id="notesView"></div>
+  </section>
+
   <p class="note" id="srcnote"></p>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="放大圖片"><button class="close" id="lbClose" aria-label="關閉圖片">✕</button><img id="lbImg" alt=""><p id="lbCap"></p><div class="lb-nav"><button id="lbPrev">‹ 上一張</button><button id="lbNext">下一張 ›</button></div></div>
+<div class="toast" id="toast" hidden role="status"></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
 
 <script type="application/json" id="timeline-data">/*__DATA__*/</script>
@@ -274,7 +321,7 @@ const tag = c => `<span class="tag" data-c="${c}" aria-hidden="true">${c}</span>
 const yl = e => e.short || e.yearLabel.replace(/年$/,'');
 const $ = id => document.getElementById(id);
 
-let C=null, EV=[], UND=[], active=new Set(), current=null, lastFocus=null;
+let C=null, EV=[], UND=[], active=new Set(), current=null, lastFocus=null, onlyMine=false;
 const chart = $('chart'), scroller=$('chartScroll');
 const LANE_LABEL = 96, PAD_R = 150;
 const laneCats = ['政','農','商','文'];
@@ -297,6 +344,10 @@ function setChart(id){
     b.innerHTML = `${tag(c)}${esc(info.name)}`;
     b.onclick=()=>{ if(active.has(c)) active.delete(c); else active.add(c); b.setAttribute('aria-pressed', active.has(c)); applyFilter(); };
     fWrap.appendChild(b); });
+  const mb=document.createElement('button'); mb.className='chip mine'; mb.id='onlyMine'; mb.setAttribute('aria-pressed', String(onlyMine));
+  mb.innerHTML=`<span class="tag" aria-hidden="true">✎</span>只看我的筆記`;
+  mb.onclick=()=>{ onlyMine=!onlyMine; mb.setAttribute('aria-pressed', String(onlyMine)); applyFilter(); };
+  fWrap.appendChild(mb);
   const chapWrap=$('chapters'); chapWrap.innerHTML='';
   C.outline[0].children.forEach(ch=>{
     const cats=[...new Set(C.events.filter(e=>pathOf(e.path)[1]===ch).map(e=>e.cat))];
@@ -304,7 +355,7 @@ function setChart(id){
     el.innerHTML = `<div class="k">${esc(ch.num)}</div><h3>${esc(ch.title)}</h3><ol>${(ch.children||[]).map(s=>`<li><b>${esc(s.num)}</b>${esc(s.title)}</li>`).join('')}</ol><div class="cats">${cats.map(tag).join('')}</div>`;
     chapWrap.appendChild(el); });
   current=null;
-  buildList(); buildOutline();
+  buildList(); buildOutline(); refreshMarkers();
   if(!$('view-time').hidden) buildChart();
   scroller.scrollLeft=0;
   try{ localStorage.setItem('hist-chart', C.id);}catch(_){}
@@ -345,7 +396,7 @@ function buildChart(){
   const lanesEl = chart.querySelector('#lanes');
   for(const t of TICKS){ const g=document.createElement('div'); g.className='grid'; g.style.left=X(t.y)+'px'; lanesEl.appendChild(g); }
   const mk = e => { const b=document.createElement('button'); b.className='ev'; b.dataset.c=e.cat; b.dataset.id=e.id;
-      b.innerHTML = `${tag(e.cat)}${e.undated?'':`<span class="yr">${esc(yl(e))}</span>`}<span class="nm">${esc(e.title)}</span>${isCross(e)?'<span class="x" title="和另一張時間軸有關">↗</span>':''}`;
+      b.innerHTML = `${tag(e.cat)}${e.undated?'':`<span class="yr">${esc(yl(e))}</span>`}<span class="nm">${esc(e.title)}</span>${isCross(e)?'<span class="x" title="和另一張時間軸有關">↗</span>':''}<span class="nmark" hidden title="有我的筆記">✎</span>`;
       b.setAttribute('aria-label', `${CATS[e.cat].name}：${e.yearLabel} ${e.title}`);
       b.onclick=()=>open(e.id); return b; };
   const ROW=40, TOP=36;
@@ -362,7 +413,7 @@ function buildChart(){
     lane.style.height = (TOP + Math.max(1,rows.length)*ROW + 4)+'px';
   });
   if(UND.length){ const t=chart.querySelector('#themes'); UND.forEach(e=>{ const b=mk(e); b.classList.add('static'); t.appendChild(b); }); }
-  applyFilter();
+  refreshMarkers();
   if(current) highlight(current);
 }
 
@@ -373,7 +424,7 @@ function buildList(){
     let g=groups.find(g=>g.k===k); if(!g){ g={k,r,items:[]}; groups.push(g);} g.items.push(e); });
   if(UND.length) groups.push({k:'沒有標明年代的課文主題',items:UND});
   L.innerHTML = groups.map(g=>`<div class="reign-group"><h3>${esc(g.k)} <small>${g.r?esc(g.r.sub||''):''}</small></h3><div class="items">`+
-    g.items.map(e=>`<button class="item" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="t"><span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}</span><span class="where">${esc(shortWhere(e))}</span></button>`).join('')+
+    g.items.map(e=>`<button class="item" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="t"><span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}<span class="nmark" hidden>✎</span></span><span class="where">${esc(shortWhere(e))}</span></button>`).join('')+
     `</div></div>`).join('');
   L.querySelectorAll('.item').forEach(b=>b.onclick=()=>open(b.dataset.id));
 }
@@ -383,7 +434,7 @@ function buildOutline(){
   const evAt = id => C.events.filter(e=>e.path===id || (e.alsoIn||[]).includes(id)).sort((a,b)=>a.year-b.year);
   const render = n => { const evs=evAt(n.id);
     return `<div class="node" data-l="${n.level}"><div class="row"><span class="lvl">${esc(LEVELS[n.level])}</span><span class="h">${esc(n.num)} ${esc(n.title)}</span>${
-      evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}</button>`).join('')}</div>${
+      evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}<span class="nmark" hidden>✎</span></button>`).join('')}</div>${
       n.children?`<div class="kids">${n.children.map(render).join('')}</div>`:''}</div>`; };
   const O=$('outline');
   O.innerHTML = C.outline.map(b=>`<div class="ob">${render(b)}</div>`).join('');
@@ -391,8 +442,9 @@ function buildOutline(){
 }
 
 function applyFilter(){
+  chart.classList.toggle('onlymine', onlyMine);
   document.querySelectorAll('.ev').forEach(b=>b.classList.toggle('dim', !active.has(b.dataset.c)));
-  document.querySelectorAll('.item, .mini').forEach(b=>b.hidden = !active.has(b.dataset.c));
+  document.querySelectorAll('.item, .mini').forEach(b=>b.hidden = !active.has(b.dataset.c) || (onlyMine && !NOTES.byEvent[b.dataset.id]));
   document.querySelectorAll('.reign-group').forEach(g=>g.hidden = ![...g.querySelectorAll('.item')].some(i=>!i.hidden));
 }
 
@@ -472,6 +524,7 @@ function open(id){
     </div>
     <div class="d-body">
       <p class="summary">${linkify(e.summary,id)}</p>
+      <div class="sec" id="myNotesTop" hidden></div>
       ${figs(e)}
       <div class="sec"><h4>你現在在課本的這裡</h4><ol class="ladder" data-c="${e.cat}">${ladder}</ol>${also.length?`<p class="note" style="margin-top:6px">也出現在：${also.map(esc).join('；')}</p>`:''}</div>
       ${list('前因', e.causes, id)}
@@ -481,6 +534,7 @@ function open(id){
       ${e.next.length?`<div class="sec"><h4>它影響了後來的事件</h4><div class="links-grid">${e.next.map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
       ${(prevOf[id]||[]).length?`<div class="sec"><h4>它的前因事件</h4><div class="links-grid">${prevOf[id].map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
       ${mentionCards(e)}
+      <div id="myNotesBottom"></div>
       <div class="d-nav">
         ${pv?`<button data-go="${pv.id}"><small>‹ 時間上的前一件</small>${esc(pv.yearLabel)} ${esc(pv.title)}</button>`:'<span></span>'}
         ${nx?`<button data-go="${nx.id}"><small>時間上的下一件 ›</small>${esc(nx.yearLabel)} ${esc(nx.title)}</button>`:'<span></span>'}
@@ -489,6 +543,7 @@ function open(id){
   drawer.hidden=false; scrim.hidden=false;
   drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
   drawer.querySelector('#dClose').onclick=close;
+  renderMyNotes(id);
   drawer.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>openLB(e.images,+b.dataset.lb));
   drawer.querySelector('.d-body').scrollTop=0;
   drawer.querySelector('#dClose').focus({preventScroll:true});
@@ -514,9 +569,142 @@ document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') 
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
-const tabs=[['tab-time','view-time'],['tab-book','view-book']];
+const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-notes','view-notes']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
-  try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); });
+  try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView(); });
+/* ===== 我的筆記／口訣 =====
+   A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
+   One note can link several events (e.g. one 口訣 for three 民變).
+   Storage: this browser (localStorage) by default; the signed-in Google account (Firestore) when
+   window.FIREBASE_CONFIG is present (GitHub Pages build only). */
+const NOTES={list:[], byEvent:{}, mode:'local', user:null, ready:false};
+let NB=null, editing=null; // NB = active backend
+const LOCAL_KEY='hist-notes';
+const localBackend={
+  load(){ try{ return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]').filter(n=>n&&n.id&&typeof n.text==='string'); }catch(_){ return []; } },
+  persist(list){ try{ localStorage.setItem(LOCAL_KEY, JSON.stringify(list)); }catch(_){ toast('這個瀏覽器不能儲存筆記'); } },
+  async save(n){ const l=NOTES.list.filter(x=>x.id!==n.id); l.push(n); this.persist(l); setNotes(l); },
+  async remove(id){ const l=NOTES.list.filter(x=>x.id!==id); this.persist(l); setNotes(l); }
+};
+const newId=()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function setNotes(list){
+  NOTES.list=list.filter(n=>Array.isArray(n.events)).map(n=>({...n, events:n.events.filter(id=>byId[id])})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  NOTES.byEvent={}; NOTES.list.forEach(n=>n.events.forEach(id=>(NOTES.byEvent[id]=NOTES.byEvent[id]||[]).push(n)));
+  notesChanged();
+}
+function notesChanged(){
+  refreshMarkers();
+  $('noteCount').textContent = NOTES.list.length ? `(${NOTES.list.length})` : '';
+  if(current && !drawer.hidden && !editing) renderMyNotes(current);
+  if(!$('view-notes').hidden) buildNotesView();
+}
+function refreshMarkers(){
+  document.querySelectorAll('.ev[data-id], .item[data-id], .mini[data-id]').forEach(b=>{
+    const has=!!NOTES.byEvent[b.dataset.id]; b.classList.toggle('has-note', has);
+    const m=b.querySelector('.nmark'); if(m) m.hidden=!has; });
+  applyFilter();
+}
+let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,3200); }
+const evLabel = id => { const e=byId[id]; return (e.undated?'':e.yearLabel+' ')+e.title; };
+function stickyHTML(n, here){
+  const others=n.events.filter(id=>id!==here);
+  return `<div class="sticky" data-note="${esc(n.id)}"><span class="k">${n.kind==='口訣'?'✎ 我的口訣':'✎ 我的筆記'}</span><div class="txt">${esc(n.text)}</div>${
+    others.length?`<div class="evs">${here?'<small>也用在：</small>':''}${others.map(id=>`<button data-go="${id}">${esc(evLabel(id))}${byId[id].chart!==(here?byId[here].chart:'')&&here?' ↗':''}</button>`).join('')}</div>`:''
+  }<div class="act"><button data-edit="${esc(n.id)}">修改</button></div></div>`;
+}
+function wireNotes(root){
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
+  root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ const n=NOTES.list.find(x=>x.id===b.dataset.edit); if(!n) return;
+    if(root.id==='notesView'){ open(n.events[0]); } startEdit(n); });
+}
+function renderMyNotes(id){
+  const top=drawer.querySelector('#myNotesTop'), bot=drawer.querySelector('#myNotesBottom'); if(!top||!bot) return;
+  const ns=NOTES.byEvent[id]||[];
+  top.hidden=!ns.length;
+  top.innerHTML = ns.length ? `<div class="notes">${ns.map(n=>stickyHTML(n,id)).join('')}</div>` : '';
+  wireNotes(top);
+  editing=null;
+  bot.innerHTML = `<button class="addnote" id="addNote">＋ 新增口訣／筆記${NOTES.mode==='cloud'&&NOTES.user?'':(window.FIREBASE_CONFIG?'（登入後存在你的帳號）':'')}</button>`;
+  bot.querySelector('#addNote').onclick=()=>startEdit({id:null, kind:'口訣', text:'', events:[id]});
+}
+function eventOptions(skip){
+  return D.charts.map(c=>`<optgroup label="${esc(c.meta.book+'｜'+c.meta.short)}">${
+    [...c.events].sort((a,b)=>(a.undated?1e9:a.year)-(b.undated?1e9:b.year)).filter(e=>!skip.includes(e.id)).map(e=>`<option value="${e.id}">${esc(evLabel(e.id))}</option>`).join('')}</optgroup>`).join('');
+}
+function startEdit(n){
+  const bot=drawer.querySelector('#myNotesBottom'); if(!bot) return;
+  editing={...n, events:[...n.events]};
+  const draw=()=>{
+    bot.innerHTML = `<div class="editor" role="group" aria-label="${n.id?'修改':'新增'}筆記">
+      <div class="kinds">${['口訣','筆記'].map(k=>`<button data-k="${k}" aria-pressed="${editing.kind===k}">${k}</button>`).join('')}</div>
+      <textarea id="noteText" maxlength="2000" placeholder="${editing.kind==='口訣'?'例如把三大民變的名字串成一句好記的話':'寫下你自己的理解或提醒'}">${esc(editing.text)}</textarea>
+      <div class="evs"><small>連到的事件：</small>${editing.events.map(id=>`<span>${esc(evLabel(id))}${editing.events.length>1?`<button data-rm="${id}" aria-label="移除 ${esc(byId[id].title)}">×</button>`:''}</span>`).join('')}</div>
+      <select id="noteAdd" aria-label="再連到其他事件"><option value="">＋ 再連到其他事件（同一個口訣可以用在好幾件事）</option>${eventOptions(editing.events)}</select>
+      <div class="row">${n.id?'<button id="noteDel">刪除</button>':''}<button id="noteCancel">取消</button><button class="primary" id="noteSave">儲存</button></div>
+      <small>${NOTES.mode==='cloud'&&NOTES.user?'存在你的 Google 帳號，只有你看得到。':'存在這台裝置的瀏覽器。'}</small>
+    </div>`;
+    const ta=bot.querySelector('#noteText'); ta.oninput=()=>editing.text=ta.value;
+    bot.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ editing.kind=b.dataset.k; draw(); });
+    bot.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ editing.events=editing.events.filter(x=>x!==b.dataset.rm); draw(); });
+    bot.querySelector('#noteAdd').onchange=e=>{ const v=e.target.value; if(v&&!editing.events.includes(v)&&editing.events.length<30){ editing.events.push(v); } draw(); };
+    bot.querySelector('#noteCancel').onclick=()=>{ editing=null; renderMyNotes(current); };
+    bot.querySelector('#noteSave').onclick=async()=>{ const text=editing.text.trim(); if(!text){ ta.focus(); return; }
+      const note={id:editing.id||newId(), kind:editing.kind, text:text.slice(0,2000), events:editing.events.slice(0,30), updated:Date.now()};
+      editing=null; try{ await NB.save(note); toast('已儲存'); }catch(err){ console.error(err); toast('儲存失敗，請稍後再試'); } renderMyNotes(current);
+      const tp=drawer.querySelector('#myNotesTop'); if(tp&&!tp.hidden) tp.scrollIntoView({block:'center',behavior:'smooth'}); };
+    const del=bot.querySelector('#noteDel'); if(del) del.onclick=async()=>{ const id=editing.id; editing=null;
+      try{ await NB.remove(id); toast('已刪除'); }catch(err){ console.error(err); toast('刪除失敗'); } renderMyNotes(current); };
+    return ta;
+  };
+  const ta=draw(); ta.focus(); bot.scrollIntoView({block:'nearest'});
+}
+function buildNotesView(){
+  const v=$('notesView');
+  if(!NOTES.list.length){ v.innerHTML=`<div class="notes-empty">還沒有筆記。打開任何一個事件卡片，在最下面按「＋ 新增口訣／筆記」，就可以寫下自己的口訣。同一個口訣可以連到好幾個事件。</div>`; return; }
+  v.innerHTML = NOTES.list.map(n=>stickyHTML(n,null)).join('');
+  wireNotes(v);
+}
+function renderAcct(){
+  const a=$('acct');
+  if(!window.FIREBASE_CONFIG){ a.innerHTML='<span>✎ 筆記存在這台裝置的瀏覽器</span>'; return; }
+  if(!NOTES.ready){ a.innerHTML='<span>連線中…</span>'; return; }
+  if(NOTES.user){ const u=NOTES.user;
+    a.innerHTML=`${u.photoURL&&/^https:\/\//.test(u.photoURL)?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span class="g">${esc(u.displayName||u.email||'已登入')}</span><span>筆記存在你的帳號</span><button id="signOut">登出</button>`;
+    $('signOut').onclick=()=>NOTES.signOut&&NOTES.signOut();
+  } else {
+    a.innerHTML=`<span>登入後筆記存在你的帳號，換手機也看得到</span><button id="signIn" class="g">用 Google 登入</button>`;
+    $('signIn').onclick=()=>NOTES.signIn&&NOTES.signIn();
+  }
+}
+NB=localBackend; setNotes(localBackend.load());
+async function initCloud(){
+  renderAcct();
+  const cfg=window.FIREBASE_CONFIG; if(!cfg) return;
+  const V='10.12.2', base=`https://www.gstatic.com/firebasejs/${V}/`;
+  try{
+    const [{initializeApp},A,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
+    const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
+    let unsub=null;
+    NOTES.signIn=async()=>{ const p=new A.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
+      try{ await A.signInWithPopup(auth,p); }catch(err){ if(err&&err.code!=='auth/popup-closed-by-user') toast('登入失敗：'+(err.code||'請再試一次')); } };
+    NOTES.signOut=()=>A.signOut(auth);
+    A.onAuthStateChanged(auth, async u=>{
+      if(unsub){ unsub(); unsub=null; }
+      const google = u && u.providerData.some(p=>p.providerId==='google.com');
+      NOTES.ready=true; NOTES.user = google ? u : null;
+      if(!NOTES.user){ NOTES.mode='local'; NB=localBackend; setNotes(localBackend.load()); renderAcct(); return; }
+      NOTES.mode='cloud';
+      const col=F.collection(db,'historyNotes',u.uid,'notes');
+      NB={ async save(n){ await F.setDoc(F.doc(col,n.id), n); }, async remove(id){ await F.deleteDoc(F.doc(col,id)); } };
+      const pending=localBackend.load();
+      if(pending.length){ try{ await Promise.all(pending.map(n=>F.setDoc(F.doc(col,n.id), {id:n.id,kind:n.kind,text:n.text,events:n.events,updated:n.updated||Date.now()})));
+        localBackend.persist([]); toast(`已把這台裝置的 ${pending.length} 則筆記存進你的帳號`); }catch(err){ console.error(err); toast('筆記上傳失敗，先留在這台裝置'); } }
+      unsub=F.onSnapshot(col, snap=>setNotes(snap.docs.map(d=>d.data())), err=>{ console.error(err); toast('讀取帳號筆記失敗'); });
+      renderAcct();
+    });
+  }catch(err){ console.error(err); NOTES.ready=true; $('acct').innerHTML='<span>無法連線到登入服務，筆記先存在這台裝置</span>'; }
+}
+
 
 const hashId=location.hash.slice(1);
 let startId=null; try{ startId=localStorage.getItem('hist-chart'); }catch(_){}
@@ -524,6 +712,7 @@ setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.cha
 const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
-try{ if(localStorage.getItem('hist-tab')==='tab-book') $('tab-book').click(); }catch(_){}
+try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-notes') $(t).click(); }catch(_){}
+initCloud();
 })();
 </script>
