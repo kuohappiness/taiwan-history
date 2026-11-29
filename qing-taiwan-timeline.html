@@ -1,0 +1,477 @@
+<title>清代臺灣時間軸</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;800&display=swap">
+<style>
+/* Layout: header + chapter map, then a horizontally scrolling lane chart (one lane per category, world lane below),
+   then a chronological list; a side drawer (bottom sheet on phones) shows one event's cause-and-effect. */
+:root{
+  --bg:#f2f3ef; --surface:#ffffff; --sunk:#e9ebe5; --ink:#1c2220; --muted:#5b6561; --line:#d5d9d1;
+  --qing:#b8894f; --qing-ink:#ffffff; --planned:#c9cdc5;
+  --zheng:#b23a2a; --nong:#3b7a35; --shang:#a46c0b; --wen:#2d5b99; --shi:#6a5a8c; --on-tag:#ffffff;
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --font-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --shadow:0 10px 30px rgba(20,30,25,.14);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#131715; --surface:#1c2220; --sunk:#181d1b; --ink:#e7ebe6; --muted:#9ba59f; --line:#323a36;
+  --qing:#a77b43; --qing-ink:#fff8ee; --planned:#3a423e;
+  --zheng:#ef806d; --nong:#88c77b; --shang:#e2b04e; --wen:#88afe8; --shi:#b4a5d6; --on-tag:#111513;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#131715; --surface:#1c2220; --sunk:#181d1b; --ink:#e7ebe6; --muted:#9ba59f; --line:#323a36;
+  --qing:#a77b43; --qing-ink:#fff8ee; --planned:#3a423e;
+  --zheng:#ef806d; --nong:#88c77b; --shang:#e2b04e; --wen:#88afe8; --shi:#b4a5d6; --on-tag:#111513;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[data-c="政"]{--c:var(--zheng)} [data-c="農"]{--c:var(--nong)} [data-c="商"]{--c:var(--shang)} [data-c="文"]{--c:var(--wen)} [data-c="世"]{--c:var(--shi)}
+.tag{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:4px;background:var(--c);color:var(--on-tag);
+  font-weight:700;font-size:.85em;line-height:1;flex:none;font-family:var(--font-body)}
+
+/* header */
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end}
+.eyebrow{font-size:.8rem;letter-spacing:.12em;color:var(--muted)}
+header h1{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:800;line-height:1.2}
+header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:4px 12px 4px 5px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed="false"]{opacity:.45}
+.chip[aria-pressed="false"] .tag{background:var(--muted)}
+@media (max-width:720px){header{grid-template-columns:1fr}.filters{justify-content:flex-start}}
+
+/* chapter map */
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.chap{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.chap .k{font-size:.78rem;color:var(--muted);letter-spacing:.06em}
+.chap h3{font-size:1.05rem;margin:2px 0 6px}
+.chap ol{list-style:none;margin:0;padding:0;font-size:.88rem;color:var(--muted)}
+.chap li b{color:var(--ink);font-weight:500;margin-right:4px}
+.chap .cats{display:flex;gap:4px;margin-top:8px}
+@media (max-width:760px){.chapters{grid-template-columns:1fr}}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;cursor:pointer;color:var(--muted);font-weight:500}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* chart */
+.chart-shell{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.chart-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.chart{position:relative}
+.band{position:relative;height:30px}
+.era{position:absolute;top:4px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;border-radius:3px;white-space:nowrap;overflow:hidden}
+.era.active{background:var(--qing);color:var(--qing-ink);letter-spacing:.3em}
+.era.planned{background:repeating-linear-gradient(135deg,var(--sunk) 0 6px,transparent 6px 12px);border:1px dashed var(--planned);color:var(--muted);font-weight:500}
+.reign{position:absolute;top:2px;height:24px;background:var(--sunk);border-right:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden}
+.axis{position:relative;height:22px;border-bottom:1px solid var(--line)}
+.zoom{position:absolute;top:-1px;font-size:.68rem;color:var(--muted);text-align:center;white-space:nowrap;letter-spacing:.08em;opacity:.8;transform:translateY(-100%);display:none}
+.zoomband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--qing) 14%,transparent)}
+.tick{position:absolute;bottom:0;font-size:.72rem;color:var(--muted);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tick::after{content:"";position:absolute;left:50%;bottom:-1px;height:5px;border-left:1px solid var(--line)}
+.grid{position:absolute;top:0;bottom:0;border-left:1px dashed var(--line);opacity:.6;pointer-events:none}
+.lane{position:relative;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c) 5%,transparent)}
+.lane-label{position:sticky;left:0;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:.8rem;font-weight:700;color:var(--c);
+  background:linear-gradient(90deg,var(--surface) 70%,transparent)}
+.world-divider{position:relative;height:28px;display:flex;align-items:center;font-size:.78rem;color:var(--muted);background:var(--sunk)}
+.world-divider span{position:sticky;left:0;padding:0 12px}
+.ev{position:absolute;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 3px;border-radius:6px;cursor:pointer;
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));white-space:nowrap;font-size:.86rem;z-index:2;
+  transition:opacity .15s, box-shadow .15s, transform .15s}
+.ev::before{content:"";position:absolute;left:-1px;top:-7px;height:7px;border-left:2px solid var(--c)}
+.ev .yr{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem}
+.ev:hover{box-shadow:0 2px 10px color-mix(in srgb,var(--c) 30%,transparent);transform:translateY(-1px)}
+.ev.dim{opacity:.18}
+.chart.focus .ev{opacity:.3}
+.chart.focus .ev.rel{opacity:1}
+.chart.focus .ev.sel{opacity:1;background:var(--c);color:var(--on-tag);border-color:var(--c)}
+.chart.focus .ev.sel .yr{color:inherit;opacity:.8}
+.chart.focus .ev.sel .tag{background:var(--on-tag);color:var(--c)}
+svg.links{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
+.chart-foot{display:flex;flex-wrap:wrap;gap:6px 18px;padding:8px 12px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:22px;border-top:2px solid var(--ink)}
+.key i.d{border-top-style:dashed}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:18px}
+.reign-group h3{font-size:1rem;display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.reign-group h3 small{font-family:var(--font-body);font-weight:400;color:var(--muted);font-size:.8rem}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:8px;padding:10px 12px;cursor:pointer}
+.item:hover{border-color:var(--c)}
+.item .tag{grid-row:span 2;margin-top:2px}
+.item .t{font-weight:700;min-width:0}
+.item .t .yr{font-weight:400;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.item .where{font-size:.78rem;color:var(--muted);min-width:0}
+
+/* outline view */
+.outline{display:flex;flex-direction:column;gap:14px}
+.ob{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.node{display:flex;flex-direction:column;gap:6px}
+.node>.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lvl{font-size:.7rem;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.node[data-l="0"]>.row .h{font-family:var(--font-display);font-size:1.2rem;font-weight:800}
+.node[data-l="1"]>.row .h{font-family:var(--font-display);font-size:1.08rem;font-weight:800}
+.node[data-l="2"]>.row .h{font-weight:700}
+.node[data-l="3"]>.row .h{font-weight:500}
+.node[data-l="4"]>.row .h{color:var(--muted)}
+.kids{margin-left:10px;padding-left:14px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.mini{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));background:var(--surface);
+  border-radius:6px;padding:2px 9px 2px 3px;cursor:pointer;font-size:.85rem}
+.mini .yr{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,14,12,.35);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);z-index:21;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.d-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;
+  background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.d-meta{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.d-meta .tag{font-size:1rem}
+.d-head h2{font-size:1.55rem;grid-column:1/-1;line-height:1.25}
+.d-year{font-variant-numeric:tabular-nums;font-weight:700;color:var(--c)}
+.close{background:var(--surface);border:1px solid var(--line);border-radius:6px;width:34px;height:34px;cursor:pointer;font-size:1.1rem;line-height:1}
+.d-body{overflow-y:auto;padding:16px 20px 28px;display:flex;flex-direction:column;gap:18px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.summary{font-size:1.02rem;margin:0;font-weight:500}
+.ladder{list-style:none;margin:0;padding:10px 12px;background:var(--sunk);border-radius:8px;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
+.ladder li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;align-items:baseline}
+.ladder li span{font-size:.72rem;color:var(--muted);text-align:right}
+.ladder li.empty{color:var(--muted)}
+.ladder li.here b{color:var(--c)}
+.ladder .pages{display:block;margin-top:4px;font-size:.76rem;color:var(--muted);grid-column:2}
+.sec h4{margin:0 0 6px;font-size:.82rem;letter-spacing:.1em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sec h4::after{content:"";flex:1;border-top:1px solid var(--line)}
+.sec ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:4px}
+.links-grid{display:flex;flex-direction:column;gap:8px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:start;text-align:left;width:100%;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:6px;padding:9px 10px}
+.card:hover{background:color-mix(in srgb,var(--c) 7%,var(--surface))}
+.card .tag{grid-row:span 2;margin-top:2px}
+.card .t{font-weight:700}
+.card .t .yr{font-weight:400;color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+.card .why{font-size:.84rem;color:var(--muted);grid-column:2}
+.card .arr{grid-row:span 2;align-self:center;color:var(--muted)}
+.d-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.d-nav button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:8px 10px;cursor:pointer;text-align:left;font-size:.85rem;min-width:0}
+.d-nav button:last-child{text-align:right}
+.d-nav small{display:block;color:var(--muted);font-size:.74rem}
+@media (max-width:640px){
+  .drawer{top:auto;left:0;width:100%;max-height:86vh;border-radius:14px 14px 0 0;padding-left:env(safe-area-inset-left,0px)}
+}
+.note{font-size:.8rem;color:var(--muted);margin:0}
+.kw{color:inherit;text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;font:inherit}
+.kw:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.figs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.fig{flex:0 0 78%;scroll-snap-align:start;margin:0;background:var(--sunk);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.figs.one .fig{flex-basis:100%}
+.fig button{display:block;border:0;padding:0;background:#fff;cursor:zoom-in}
+.fig img{display:block;width:100%;height:190px;object-fit:contain;background:#fff}
+.fig figcaption{font-size:.8rem;padding:7px 10px 9px;color:var(--ink);line-height:1.5}
+.fig figcaption small{display:block;color:var(--muted);margin-top:2px}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(8,10,9,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lightbox img{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;background:#fff;border-radius:4px}
+.lightbox p{color:#eef1ee;margin:0;max-width:70ch;font-size:.9rem;text-align:center}
+.lightbox .close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px))}
+.lb-nav{display:flex;gap:8px}
+.lb-nav button{background:#26302c;color:#eef1ee;border:1px solid #47534e;border-radius:6px;padding:6px 14px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">1上 第二篇 臺灣的歷史（上）· 第4–6章</div>
+      <h1>清帝國時期的臺灣</h1>
+      <p>1684–1895 年。把政治、農業、商業、社會文化的事件放在同一條時間軸上，點任何一個事件，看它的前因後果，以及它影響了後來哪些事件。</p>
+    </div>
+    <div class="filters" id="filters" aria-label="依類別篩選"></div>
+  </header>
+
+  <section class="chapters" id="chapters" aria-label="這三章在學什麼"></section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
+    <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
+  </div>
+
+  <section id="view-time" role="tabpanel" aria-labelledby="tab-time" style="display:flex;flex-direction:column;gap:22px">
+    <div class="chart-shell">
+      <div class="chart-scroll" id="chartScroll"><div class="chart" id="chart"></div></div>
+      <div class="chart-foot">
+        <span>點選事件後：</span>
+        <span class="key"><i></i>影響了後來的事件</span>
+        <span class="key"><i class="d"></i>它的前因事件</span>
+        <span>1850 年以後事件密集，年代軸放大顯示（淺色底）</span><span>斜線區塊是之後會加入的時期</span>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="view-book" role="tabpanel" aria-labelledby="tab-book" hidden>
+    <div class="outline" id="outline"></div>
+  </section>
+
+  <p class="note" id="srcnote"></p>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-label="放大圖片"><button class="close" id="lbClose" aria-label="關閉圖片">✕</button><img id="lbImg" alt=""><p id="lbCap"></p><div class="lb-nav"><button id="lbPrev">‹ 上一張</button><button id="lbNext">下一張 ›</button></div></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
+
+<script type="application/json" id="timeline-data">{"meta": {"id": "qing-taiwan", "title": "清帝國時期的臺灣", "range": [1650, 1900], "version": "0.1", "sourceRule": "所有內容只取自 115 國中社會歷史課本（1上 L04–L06、2上 L04–L06、3上 L04–L06），每個事件都標註課本頁碼。"}, "levels": ["篇", "章", "大標題", "中標題", "小標題"], "categories": {"政": {"name": "政治", "key": "zheng"}, "農": {"name": "農業", "key": "nong"}, "商": {"name": "商業", "key": "shang"}, "文": {"name": "社會文化", "key": "wen"}, "世": {"name": "東亞與世界", "key": "shi"}}, "eras": [{"name": "大航海時代", "start": 1600, "end": 1684, "status": "planned"}, {"name": "清帝國時期", "start": 1684, "end": 1895, "status": "active"}, {"name": "日治時期", "start": 1895, "end": 1945, "status": "planned"}], "reigns": [{"name": "康熙", "start": 1662, "end": 1722}, {"name": "雍正", "start": 1723, "end": 1735}, {"name": "乾隆", "start": 1736, "end": 1795}, {"name": "嘉慶", "start": 1796, "end": 1820}, {"name": "道光", "start": 1821, "end": 1850}, {"name": "咸豐", "start": 1851, "end": 1861}, {"name": "同治", "start": 1862, "end": 1874}, {"name": "光緒", "start": 1875, "end": 1908}], "outline": [{"id": "b1", "level": 0, "num": "1上 第二篇", "title": "臺灣的歷史（上）", "children": [{"id": "c1-4", "level": 1, "num": "第4章", "title": "清帝國統治政策的變遷", "children": [{"id": "1-4-1", "level": 2, "num": "4-1", "title": "清初治臺政策與措施", "children": [{"id": "1-4-1-1", "level": 3, "num": "一", "title": "臺灣納入清帝國版圖"}, {"id": "1-4-1-2", "level": 3, "num": "二", "title": "治臺政策與措施", "children": [{"id": "1-4-1-2-1", "level": 4, "num": "1", "title": "頒布渡臺禁令"}, {"id": "1-4-1-2-2", "level": 4, "num": "2", "title": "實施劃界封山"}]}, {"id": "1-4-1-3", "level": 3, "num": "三", "title": "行政區劃的調整"}]}, {"id": "1-4-2", "level": 2, "num": "4-2", "title": "外力入侵與現代化建設", "children": [{"id": "1-4-2-1", "level": 3, "num": "一", "title": "外力侵擾下治臺政策的轉變", "children": [{"id": "1-4-2-1-1", "level": 4, "num": "1", "title": "牡丹社事件"}, {"id": "1-4-2-1-2", "level": 4, "num": "2", "title": "清法戰爭與臺灣建省"}]}, {"id": "1-4-2-2", "level": 3, "num": "二", "title": "行政改革與現代化建設"}]}]}, {"id": "c1-5", "level": 1, "num": "第5章", "title": "清帝國時期農商業的發展", "children": [{"id": "1-5-1", "level": 2, "num": "5-1", "title": "農業發展", "children": [{"id": "1-5-1-1", "level": 3, "num": "一", "title": "土地開墾"}, {"id": "1-5-1-2", "level": 3, "num": "二", "title": "水利設施"}]}, {"id": "1-5-2", "level": 2, "num": "5-2", "title": "商業活動", "children": [{"id": "1-5-2-1", "level": 3, "num": "一", "title": "商業組織的出現"}, {"id": "1-5-2-2", "level": 3, "num": "二", "title": "港口的發展"}, {"id": "1-5-2-3", "level": 3, "num": "三", "title": "開港通商後的國際貿易", "children": [{"id": "1-5-2-3-1", "level": 4, "num": "1", "title": "茶"}, {"id": "1-5-2-3-2", "level": 4, "num": "2", "title": "糖"}, {"id": "1-5-2-3-3", "level": 4, "num": "3", "title": "樟腦"}]}]}]}, {"id": "c1-6", "level": 1, "num": "第6章", "title": "清帝國時期社會文化的變遷", "children": [{"id": "1-6-1", "level": 2, "num": "6-1", "title": "漢人社會與文教的發展", "children": [{"id": "1-6-1-1", "level": 3, "num": "一", "title": "移民分布"}, {"id": "1-6-1-2", "level": 3, "num": "二", "title": "移墾社會的特色", "children": [{"id": "1-6-1-2-1", "level": 4, "num": "1", "title": "性別比例懸殊"}, {"id": "1-6-1-2-2", "level": 4, "num": "2", "title": "分類械鬥頻繁"}]}, {"id": "1-6-1-3", "level": 3, "num": "三", "title": "宗教信仰"}, {"id": "1-6-1-4", "level": 3, "num": "四", "title": "宗族組織"}, {"id": "1-6-1-5", "level": 3, "num": "五", "title": "文教的發展"}, {"id": "1-6-1-6", "level": 3, "num": "六", "title": "開港後西方文化再傳入"}]}, {"id": "1-6-2", "level": 2, "num": "6-2", "title": "原住民的社會文化變遷", "children": [{"id": "1-6-2-1", "level": 3, "num": "一", "title": "平埔族群的社會文化變遷", "children": [{"id": "1-6-2-1-1", "level": 4, "num": "1", "title": "官府的壓迫"}, {"id": "1-6-2-1-2", "level": 4, "num": "2", "title": "土地的流失"}, {"id": "1-6-2-1-3", "level": 4, "num": "3", "title": "傳統文化的改變"}, {"id": "1-6-2-1-4", "level": 4, "num": "4", "title": "族群的遷徙"}]}, {"id": "1-6-2-2", "level": 3, "num": "二", "title": "高山原住民的處境與社會變遷"}]}]}]}, {"id": "b2", "level": 0, "num": "2上 第三篇", "title": "中國與東亞（上）", "children": [{"id": "c2-4", "level": 1, "num": "第4章", "title": "明清時期東亞世界的變動", "children": [{"id": "2-4-3", "level": 2, "num": "4-3", "title": "東亞世界與西方的文化交流", "children": [{"id": "2-4-3-1", "level": 3, "num": "一", "title": "中國與西方的文化交流"}]}]}, {"id": "c2-5", "level": 1, "num": "第5章", "title": "西力衝擊下的東亞世界", "children": [{"id": "2-5-1", "level": 2, "num": "5-1", "title": "西力對東亞世界的衝擊", "children": [{"id": "2-5-1-1", "level": 3, "num": "一", "title": "中英貿易衝突", "children": [{"id": "2-5-1-1-2", "level": 4, "num": "2", "title": "鴉片戰爭的爆發及影響"}, {"id": "2-5-1-1-3", "level": 4, "num": "3", "title": "英法聯軍的爆發及影響"}]}, {"id": "2-5-1-2", "level": 3, "num": "二", "title": "黑船事件與日本開港"}]}, {"id": "2-5-2", "level": 2, "num": "5-2", "title": "中日對西力衝擊的回應", "children": [{"id": "2-5-2-1", "level": 3, "num": "一", "title": "中國自強運動"}, {"id": "2-5-2-2", "level": 3, "num": "二", "title": "日本明治維新"}]}]}, {"id": "c2-6", "level": 1, "num": "第6章", "title": "清末變局與社會文化的變遷", "children": [{"id": "2-6-1", "level": 2, "num": "6-1", "title": "甲午戰爭後的變局", "children": [{"id": "2-6-1-1", "level": 3, "num": "一", "title": "甲午戰爭"}]}]}]}, {"id": "b3", "level": 0, "num": "3上 第二篇", "title": "世界的歷史（上）", "children": [{"id": "c3-6", "level": 1, "num": "第6章", "title": "現代國家的建立", "children": [{"id": "3-6-1", "level": 2, "num": "6-1", "title": "美國獨立革命", "children": [{"id": "3-6-1-2", "level": 3, "num": "二", "title": "獨立宣言的發表"}]}, {"id": "3-6-2", "level": 2, "num": "6-2", "title": "法國大革命", "children": [{"id": "3-6-2-1", "level": 3, "num": "一", "title": "革命的爆發"}]}]}]}], "events": [{"id": "e1684-annex", "year": 1684, "yearLabel": "1684年", "reignLabel": "康熙23年", "cat": "政", "track": "taiwan", "title": "臺灣納入清帝國版圖", "path": "1-4-1-1", "pages": "1上 p.128、136", "summary": "鄭氏投降後，清廷採納施琅意見，把臺灣納入版圖，開始兩百多年的統治。", "causes": ["鄭氏投降後，如何處理孤懸海外的臺灣，成為清廷必須立即面對的問題。", "朝中意見不一：有官員認為臺灣只是丸泥小島，主張把漢人遷回中國；康熙皇帝最初也認為臺灣只是彈丸之地，「得到了沒有增加什麼，沒得到也沒有損失」。", "施琅認為臺灣土地肥沃、物產豐富，而且戰略地位重要；如果放棄臺灣，將影響中國東南沿海各省的安全。"], "process": ["1684年（康熙23年），清廷將臺灣納入版圖。", "臺灣劃入福建省管轄，設立臺灣府，下轄臺灣、鳳山、諸羅三縣（一府三縣）。"], "results": ["清廷為防止臺灣再度成為動亂之源，採取「為防臺而治臺」的政策。", "主要措施是頒布渡臺禁令、實施劃界封山。"], "influence": ["清廷並未依社會、經濟發展調整行政區劃，而是在民變或外力入侵後，才陸續增設行政區。", "直到19世紀後期列強覬覦臺灣，清廷才改為加強建設臺灣。"], "next": [{"id": "e1684-migrate", "why": "渡臺禁令規定須申請證照、不准攜帶家眷，影響了漢人移民來臺的方式。"}, {"id": "e1684-luermen", "why": "領臺後，臺灣的主要貿易對象是中國大陸，鹿耳門成為唯一合法港口。"}, {"id": "e1721-zhu", "why": "「為防臺而治臺」之下，行政區要等民變發生後才調整。"}], "images": [{"src": "img/l04-fengsu.jpg", "caption": "圖2-4-1 清代臺灣地方風俗圖：繪於臺灣被納入清帝國版圖初期，描繪西部平原的山川地理、城鎮村社（今臺南市一帶）。", "page": "1上 p.128"}, {"src": "img/l04-tuniu.jpg", "caption": "圖2-4-2 土牛溝示意圖：以掘溝堆土的方式設立番界，隔開原住民與漢人活動區。", "page": "1上 p.129"}, {"src": "img/l04-fanjie.jpg", "caption": "圖2-4-3、2-4-4 清代的番界界碑（臺中石岡土牛國小）、番社采風圖守隘（「熟番」看守番界）。", "page": "1上 p.129"}], "keywords": ["納入清帝國版圖", "納入版圖", "為防臺而治臺", "渡臺禁令", "劃界封山"]}, {"id": "e1684-migrate", "year": 1684, "yearLabel": "1684年", "reignLabel": "", "cat": "文", "track": "taiwan", "title": "唐山過臺灣", "path": "1-6-1-1", "pages": "1上 p.129、152–154", "summary": "福建、廣東人民在渡臺禁令下仍冒險渡海來臺開墾，形成臺灣的移墾社會。", "causes": ["中國大陸的福建、廣東等地人口過多，謀生不易，人民為了生存向外地發展。", "清廷頒布渡臺禁令：到臺灣須事先申請證照，而且不准攜帶家眷。不少人透過「客頭」帶路，冒險橫越「黑水溝」偷渡來臺。"], "process": ["移居來臺的漢人以福建省的閩南人最多（泉州、漳州兩地居多），其次為廣東省的客家人。", "「唐山」是早期福建、廣東移民海外者對中國大陸原鄉的通稱。"], "results": ["性別比例懸殊：男多女少，出現單身且無固定職業的「羅漢腳」，成為治安隱憂；也出現「有唐山公、無唐山媽」的俗諺。", "分類械鬥頻繁：移民因爭奪田地、水源或商業利益，糾集同祖籍、姓氏或職業的群眾相互鬥毆，以閩粵械鬥、漳泉械鬥較常見。", "移民把原鄉信仰帶到臺灣：泉州人多供奉清水祖師、漳州人多供奉開漳聖王、潮州人多供奉三山國王；媽祖、王爺、土地公是共同信仰。", "宗族組織凝聚力量：先祭祀「唐山祖」，子孫增加後改祭「開臺祖」。"], "influence": ["移民多以務農為生，優先進行土地開墾與興築水利設施。", "大批漢人透過買賣、欺騙等手段取得原住民土地，平埔族群生存空間大幅縮減。", "後來經濟生活改善，教育機構增設，通過科舉的人數增多，臺灣文風日益興盛。"], "next": [{"id": "e1719-babao", "why": "移民開墾需要灌溉水源，漢人開始合資興建大規模水圳。"}, {"id": "e1731-dajiaxi", "why": "清廷統治政策與漢人移墾，使平埔族群的生活空間與文化發生鉅變。"}], "images": [{"src": "img/l06-qiyue.jpg", "caption": "圖2-6-1 渡臺契約：渡臺禁令下，許多移民透過「客頭」帶路偷渡。", "page": "1上 p.152"}, {"src": "img/l06-yimin.jpg", "caption": "圖2-6-2 清代漢人移民臺灣示意圖：移民大多來自福建、廣東。", "page": "1上 p.152"}, {"src": "img/l06-tongguisuo.jpg", "caption": "圖2-6-3 芝山岩同歸所：羅漢腳常因械鬥喪生，各地設有安置遺骸、祭祀無主孤魂的處所。", "page": "1上 p.153"}, {"src": "img/l06-aimen.jpg", "caption": "圖2-6-4 彰化縣鹿港鎮隘門：械鬥時防禦的重要設施。", "page": "1上 p.153"}, {"src": "img/l06-xinyang.jpg", "caption": "圖2-6-5 清代臺灣的宗教信仰：泉州清水祖師、漳州開漳聖王、潮州三山國王；媽祖、土地公不分祖籍。", "page": "1上 p.154"}, {"src": "img/l06-shuyuan.jpg", "caption": "圖2-6-6 彰化縣鹿港鎮文開書院：書院是當時的教育機構之一。", "page": "1上 p.155"}, {"src": "img/l06-keju.jpg", "caption": "圖2-6-7 清代臺灣通過科舉取得功名人數統計圖：人數愈來愈多，文風日益興盛。", "page": "1上 p.155"}], "keywords": ["唐山過臺灣", "羅漢腳", "黑水溝"]}, {"id": "e1684-luermen", "year": 1684, "yearLabel": "1684年", "reignLabel": "", "cat": "商", "track": "taiwan", "title": "鹿耳門設為正港", "path": "1-5-2-2", "pages": "1上 p.144–145、147", "summary": "鹿耳門成為臺灣與中國大陸貿易唯一合法的港口（正港）。", "causes": ["清帝國領臺後，臺灣的主要貿易對象是中國大陸。"], "process": ["最初臺灣與中國大陸之間的貿易，以鹿耳門為唯一合法港口，稱為「正港」或「正口」。", "臺灣出口稻米和蔗糖；進口紡織品（衣物）、藥材和其他日用品。"], "results": ["隨著中、北部的開發，鹿港、八里坌等港口相繼開放。", "府城、鹿港、艋舺發展成三大貿易港市，有「一府二鹿三艋舺」的說法。", "商人為了配運貨物、控制價格、避免惡性競爭，組成「郊」：依貿易區域分（泉郊、廈郊），或依商品分（糖郊、布郊）。"], "influence": ["八里坌開港後，商人沿淡水河到新莊交易；嘉慶年間新莊河道淤積，貿易轉往艋舺，艋舺因而興起。", "開港通商前，臺灣只和中國大陸貿易。"], "next": [{"id": "e1719-babao", "why": "水圳使稻米、甘蔗產量大增，可以大量輸往中國大陸。"}, {"id": "e1860-ports", "why": "開港通商後，貿易對象從中國大陸擴大到外國商人。"}], "images": [{"src": "img/l05-duidu.jpg", "caption": "圖2-5-6 臺灣與中國大陸對渡港口示意圖：鹿耳門、鹿港、八里坌分別對渡廈門、蚶江、五虎門。", "page": "1上 p.144"}, {"src": "img/l05-quanjiao.jpg", "caption": "圖2-5-5 彰化縣鹿港鎮泉郊會館：會館是商人辦公、互相聯絡的場所。", "page": "1上 p.145"}, {"src": "img/l05-jie.jpg", "caption": "圖2-5-8、2-5-9 鹿港「不見天街」舊景、臺南神農老街：一府二鹿三艋舺的商業風貌。", "page": "1上 p.144–145"}], "keywords": ["鹿耳門", "正港", "一府二鹿三艋舺"]}, {"id": "e1719-babao", "year": 1719, "yearLabel": "1719年", "reignLabel": "", "cat": "農", "track": "taiwan", "title": "八堡圳完工", "path": "1-5-1-2", "pages": "1上 p.142–143、147", "summary": "施世榜在彰化平原興建八堡圳，是清代灌溉規模最大的水圳。", "causes": ["渡臺移民多以務農為生，優先進行土地開墾與興築水利設施。", "灌溉水源的取得是土地拓墾成敗的關鍵。開墾需要大筆資金，所以合資開墾相當普遍。"], "process": ["1709年施世榜開鑿八堡圳，1719年完工（18世紀前期，康熙年間）。", "地點在彰化平原，是清代灌溉規模最大的水圳。"], "results": ["水圳灌溉面積廣大，使水田面積大幅增加。", "稻米、甘蔗產量大增，不但可以自足，還能輸往中國大陸。"], "influence": ["其他重要水圳：貓霧捒圳（雍正年間，張達京，臺中盆地，漢人與原住民合作）、瑠公圳（乾隆年間，臺北盆地）、曹公圳（道光年間，鳳山知縣曹謹，官方主導）。"], "next": [{"id": "e1762-liugong", "why": "大型水利建設也出現在臺北盆地。"}], "images": [{"src": "img/l05-shuili.jpg", "caption": "圖2-5-4 清代臺灣重要水利設施分布簡圖：瑠公圳、貓霧捒圳、八堡圳、曹公圳。", "page": "1上 p.143"}, {"src": "img/l05-yiken.jpg", "caption": "圖2-5-1 16～19世紀漢人移墾圖：至19世紀初，臺灣西部及東北部大致已完成開墾。", "page": "1上 p.142"}, {"src": "img/l05-kenzhao.jpg", "caption": "圖2-5-2 墾照：漢人開墾無主地，必須向政府申請「墾照」（開墾許可證）。", "page": "1上 p.142"}, {"src": "img/l05-jinguangfu.jpg", "caption": "圖2-5-3 金廣福公館：閩、粵人士合資設立的拓墾組織，共同開墾新竹近山一帶。", "page": "1上 p.142"}], "keywords": ["八堡圳", "施世榜"]}, {"id": "e1721-zhu", "year": 1721, "yearLabel": "1721年", "reignLabel": "康熙60年", "cat": "政", "track": "taiwan", "title": "朱一貴事件", "path": "1-4-1-3", "pages": "1上 p.130–131、138", "summary": "清代規模較大的三次民變之一。事件後，清廷增設彰化縣與淡水廳。", "causes": ["清廷雖制訂不少措施維持臺灣社會穩定，但因吏治不良、祕密結盟風氣盛行，反抗官府的民變層出不窮。"], "process": ["1721年（康熙60年）發生，是清代臺灣規模較大的三次民變之一。"], "results": ["朱一貴事件後，增設彰化縣與淡水廳；到1727年（雍正5年）成為「一府四縣二廳」。", "事件平定後，曾有人提議府城改建磚製城牆，但清廷考量府城即使被占領也能迅速平定，沒有採納。雍正、乾隆年間的府城外圍只有木製柵欄。"], "influence": ["這是「民變發生後才調整行政區」的例子，反映清初「為防臺而治臺」的態度。", "課本年表：1722年清廷實施劃界封山，設立番界隔離漢人與原住民。"], "next": [{"id": "e1786-lin", "why": "民變仍然不斷；林爽文事件後，清廷發現木製柵欄不足以抵擋。"}], "images": [{"src": "img/l04-quhua.jpg", "caption": "圖2-4-6 17～19世紀清代臺灣行政區劃演變圖：朱一貴事件後增設彰化縣與淡水廳。", "page": "1上 p.130"}, {"src": "img/l04-chengqiang.jpg", "caption": "歷史探查：臺灣府城的城牆從「沒有城牆」到「木製柵欄」再到「磚製城牆」。", "page": "1上 p.138"}], "keywords": ["朱一貴"]}, {"id": "e1731-dajiaxi", "year": 1731, "yearLabel": "1731年", "reignLabel": "雍正9年", "cat": "文", "track": "taiwan", "title": "大甲西社事件", "path": "1-6-2-1-1", "pages": "1上 p.156–157", "summary": "大甲西社人不堪官府指派沉重勞役，聯合中部平埔族群各社反抗，是清代臺灣規模最大的原住民抗官事件。", "causes": ["已歸順的平埔族群常受官府欺壓或不當差遣。", "大甲西社人不堪官府指派的沉重勞役。"], "process": ["1731年（雍正9年），大甲西社人憤而聯合中部地區平埔族群各社反抗官府。", "是清代臺灣規模最大的原住民抗官事件。"], "results": ["平埔族群同時面對其他衝擊：漢人透過買賣、欺騙取得原住民土地，平埔族群生存空間大幅縮減。", "清廷設置社學推廣漢文化，平埔族群改用漢姓、學習漢語，傳統生活方式、語言與宗教信仰漸趨式微。"], "influence": ["19世紀時，部分西部平埔族遷往宜蘭平原、埔里盆地及東部地區，改變了族群分布與傳統文化。", "多數平埔族群已融入漢人社會。"], "next": [{"id": "e1874-mudan", "why": "清廷的原住民政策在牡丹社事件後轉變：廢除劃界封山，改推「開山撫番」。"}], "images": [{"src": "img/l06-dajiaxi.jpg", "caption": "大甲西社事件：官府壓迫 → 聯合各社 → 反抗官府。", "page": "1上 p.156"}, {"src": "img/l06-shexue.jpg", "caption": "圖2-6-9 番社采風圖中的社學：教導平埔族漢文，幼童服飾已受漢人文化影響。", "page": "1上 p.156"}, {"src": "img/l06-qianxi.jpg", "caption": "圖2-6-10 清代臺灣平埔族群遷徙圖：19世紀部分平埔族遷往宜蘭、埔里及東部。", "page": "1上 p.157"}, {"src": "img/l06-fanjietu.jpg", "caption": "圖2-6-11 清乾隆臺灣番界圖（局部）：紅線為舊番界，藍線為新番界，番界逐漸向山區移動。", "page": "1上 p.157"}], "keywords": ["大甲西社", "平埔族"]}, {"id": "e1762-liugong", "year": 1762, "yearLabel": "1762年", "reignLabel": "", "cat": "農", "track": "taiwan", "title": "瑠公圳完工", "path": "1-5-1-2", "pages": "1上 p.143、147", "summary": "郭錫瑠父子在臺北盆地興建瑠公圳，是臺北地區最重要的灌溉渠道。", "causes": ["隨著拓墾範圍擴展，漢人開始合資興建大規模的水利設施。"], "process": ["1740年郭錫瑠開鑿瑠公圳，1762年完工（18世紀中期，乾隆年間）。", "興建者為郭錫瑠父子，地點在臺北盆地。"], "results": ["成為臺北地區最重要的灌溉渠道。", "水田面積增加，稻米、甘蔗產量提高。"], "influence": ["課本提到：隨著中、北部的開發，鹿港、八里坌等港口相繼開放。"], "next": [{"id": "e1860-ports", "why": "開港後，北部的茶與樟腦成為出口大宗，經濟重心由南向北移。"}], "images": [{"src": "img/l05-shuili.jpg", "caption": "圖2-5-4 清代臺灣重要水利設施分布簡圖：瑠公圳是臺北地區最重要的灌溉渠道。", "page": "1上 p.143"}], "keywords": ["瑠公圳", "郭錫瑠"]}, {"id": "e1786-lin", "year": 1786, "yearLabel": "1786年", "reignLabel": "乾隆51年", "cat": "政", "track": "taiwan", "title": "林爽文事件", "path": "1-4-1-3", "pages": "1上 p.130–131、138", "summary": "清代規模較大的三次民變之一。平定後，諸羅改名為「嘉義」。", "causes": ["吏治不良、祕密結盟風氣盛行，反抗官府的民變層出不窮。"], "process": ["1786年（乾隆51年）發生。", "清廷派遣軍隊，並結合民間勢力圍堵林爽文部眾。"], "results": ["乾隆皇帝為嘉許諸羅縣民眾協助平亂，將諸羅改名「嘉義」。", "乾隆皇帝撰文紀念，刻成石碑（今臺南赤崁樓前的記功碑），並繪製「乾隆平定臺灣得勝圖」。", "乾隆皇帝認為木製柵欄不足以抵擋，改建磚製城牆，乾隆、嘉慶年間府城外圍已有磚製城牆。"], "influence": ["1812年（嘉慶17年），因原漢衝突加上海盜侵擾，增設噶瑪蘭廳，成為「一府四縣三廳」。"], "next": [{"id": "e1862-dai", "why": "清代三次較大民變的最後一次。"}], "images": [{"src": "img/l04-deshengtu.jpg", "caption": "圖2-4-8 乾隆平定臺灣得勝圖：清廷派遣軍隊並結合民間勢力圍堵林爽文部眾。", "page": "1上 p.131"}, {"src": "img/l04-jigongbei.jpg", "caption": "圖2-4-7 臺南市赤崁樓前的記功碑：乾隆皇帝撰文紀念平定林爽文事件。", "page": "1上 p.131"}, {"src": "img/l04-quhua.jpg", "caption": "圖2-4-6 行政區劃演變圖：因林爽文事件，諸羅改名為嘉義。", "page": "1上 p.130"}, {"src": "img/l04-chengqiang.jpg", "caption": "歷史探查：林爽文事件後，乾隆認為木製柵欄不足抵擋，府城改建磚製城牆。", "page": "1上 p.138"}], "keywords": ["林爽文", "嘉義"]}, {"id": "e1857-angfr", "year": 1857, "yearLabel": "1857年", "reignLabel": "咸豐7年", "cat": "政", "track": "taiwan", "title": "英法聯軍", "path": "1-4-2-1", "alsoIn": ["2-5-1-1-3"], "pages": "1上 p.132；2上 p.125–128", "summary": "清帝國戰敗簽約，臺灣開放淡水、安平、雞籠、打狗為通商口岸，外國勢力再度進入臺灣。", "causes": ["鴉片戰爭後，英國希望修約與中國全面通商，遭清廷拒絕，於是英國兩度聯合法國進攻中國。（2上）"], "process": ["1857年（咸豐7年），清帝國與英、法爆發戰爭，史稱「英法聯軍之役」。", "1858年（咸豐8年）清廷求和簽約（天津條約），增開通商口岸。1860年英法聯軍攻入北京，圓明園遭到破壞。（2上）"], "results": ["臺灣陸續開放淡水、安平、雞籠、打狗為通商口岸，外國勢力再度進入臺灣。", "列強勢力由中國沿海深入內地。（2上）"], "influence": ["英法聯軍之役後，清帝國外患加劇，與臺灣有關的有牡丹社事件和清法戰爭。", "英法聯軍期間，恭親王奕訢與曾國藩、李鴻章等人見識到西方船堅炮利，推動自強運動。（2上）"], "next": [{"id": "e1860-ports", "why": "條約使臺灣開港通商，開始國際貿易。"}, {"id": "e1865-maxwell", "why": "開港通商後，西方宗教與文化隨傳教士再度傳入臺灣。"}, {"id": "e1874-mudan", "why": "英法聯軍後清帝國外患加劇，牡丹社事件就是其中之一。"}, {"id": "w1861-selfstr", "why": "清廷官員見識西方船堅炮利，開始自強運動。"}], "images": [{"src": "img/l04-kouan.jpg", "caption": "圖2-4-9 臺灣開放通商口岸示意圖：淡水、雞籠、安平、打狗。", "page": "1上 p.132"}, {"src": "img/w-yingfa.jpg", "caption": "圖3-5-3 英法聯軍形勢圖：1858年簽訂天津條約，增開內地口岸，臺灣的淡水、雞籠、安平、打狗也在其中。", "page": "2上 p.127"}], "keywords": ["英法聯軍", "天津條約"]}, {"id": "e1860-ports", "year": 1860, "yearLabel": "1860年代", "reignLabel": "", "cat": "商", "track": "taiwan", "title": "臺灣開港通商", "path": "1-5-2-3", "pages": "1上 p.132、146–147", "summary": "西方人在通商口岸設立洋行，茶、糖、樟腦大量出口，臺灣與世界的貿易日益頻繁。", "causes": ["英法聯軍之役後，1858年簽訂臺灣開港通商的條約，陸續開放淡水、安平、雞籠、打狗。"], "process": ["西方人在通商口岸設立洋行，掌控臺灣的國際貿易（例如1867年德記洋行在臺灣成立據點）。", "進口商品主要為鴉片和紡織品。", "出口以茶為主，其次為糖，第三是樟腦。"], "results": ["茶：產於北部，在大稻埕加工後由淡水出口，銷往美國、東南亞。揀茶女可說是職業婦女的先驅。", "糖：產於南部，主要由安平或打狗出口，銷往日本等地。", "樟腦：產於中、北部，多由淡水出口，銷往歐美各國，產量曾居世界第一；近山城鎮跟著興盛。"], "influence": ["茶與樟腦都在北部，臺灣的政治、經濟重心從南部逐漸轉移到北部。", "臺灣的貿易對象由中國大陸擴及外國商人。"], "next": [{"id": "e1878-surplus", "why": "國際貿易快速成長，出口值超過進口值。"}, {"id": "e1865-maxwell", "why": "西方宗教與文化也隨開港再度傳入。"}], "images": [{"src": "img/l05-chanye.jpg", "caption": "圖2-5-10 開港通商後臺灣產業發展示意圖：茶、樟腦在北部，糖在南部，政治經濟重心由南向北移。", "page": "1上 p.146"}, {"src": "img/l05-shangbiao.jpg", "caption": "圖2-5-11 清代銷往海外的臺灣烏龍茶商標：臺灣茶出口以烏龍茶為大宗，主要銷往美國。", "page": "1上 p.148"}, {"src": "img/l06-chaye.jpg", "caption": "臺灣茶的廣告明信片「叢林牌福爾摩沙茶」。", "page": "1上 p.161"}], "keywords": ["開港通商", "臺灣開港", "洋行"]}, {"id": "e1862-dai", "year": 1862, "yearLabel": "1862年", "reignLabel": "同治元年", "cat": "政", "track": "taiwan", "title": "戴潮春事件", "path": "1-4-1-3", "pages": "1上 p.130", "summary": "清代規模較大的三次民變之一，發生在開港通商之後。", "causes": ["吏治不良、祕密結盟風氣盛行，反抗官府的民變層出不窮。"], "process": ["1862年（同治元年）發生。課本在 4-1「行政區劃的調整」的「小幫手：民變」中，把它和朱一貴、林爽文事件並列為規模較大的三次民變。"], "results": [], "influence": ["學習提醒：它的年代在英法聯軍之後，但課本放在 4-1 介紹，要和朱一貴、林爽文事件一起記。"], "next": [], "images": [], "keywords": ["戴潮春"]}, {"id": "e1865-maxwell", "year": 1865, "yearLabel": "1865年", "reignLabel": "", "cat": "文", "track": "taiwan", "title": "馬雅各來臺傳教", "path": "1-6-1-6", "pages": "1上 p.155", "summary": "開港通商後，長老教會的馬雅各在南部傳教，並把西方醫學帶進臺灣。", "causes": ["19世紀中期開港通商後，西方的宗教與文化隨著傳教士再度傳入臺灣。"], "process": ["基督教長老教會最著名，南部的代表人物是馬雅各（James L. Maxwell，1836–1921）。", "新樓醫院是馬雅各建立的臺灣第一間西醫醫館。"], "results": ["傳教士在傳教的同時，積極創設醫院與學校。"], "influence": ["西方醫學和新式教育傳入臺灣。"], "next": [{"id": "e1872-mackay", "why": "北部也有長老教會傳教士來臺。"}], "images": [{"src": "img/l06-chuanjiao.jpg", "caption": "圖2-6-8 19世紀西方傳教士在臺傳教示意圖：南部馬雅各（新樓醫院）、北部馬偕。", "page": "1上 p.155"}], "keywords": ["馬雅各"]}, {"id": "e1872-mackay", "year": 1872, "yearLabel": "1872年", "reignLabel": "", "cat": "文", "track": "taiwan", "title": "馬偕來臺傳教", "path": "1-6-1-6", "pages": "1上 p.155", "summary": "長老教會的馬偕在北部淡水一帶傳教，並推動醫療與教育。", "causes": ["19世紀中期開港通商後，西方的宗教與文化隨著傳教士再度傳入臺灣。"], "process": ["北部的代表人物是馬偕（George L. Mackay，1844–1901）。", "醫療：馬偕與助手替人拔牙。", "教育：馬偕在理學堂大書院（又稱「牛津學堂」）授課。"], "results": ["傳教士在傳教的同時，積極創設醫院與學校。"], "influence": ["西方醫學和新式教育傳入臺灣。"], "next": [], "images": [{"src": "img/l06-chuanjiao.jpg", "caption": "圖2-6-8 19世紀西方傳教士在臺傳教示意圖：馬偕與助手替人拔牙、在理學堂大書院授課。", "page": "1上 p.155"}], "keywords": ["馬偕"]}, {"id": "e1874-mudan", "year": 1874, "yearLabel": "1874年", "reignLabel": "同治13年", "cat": "政", "track": "taiwan", "title": "牡丹社事件", "path": "1-4-2-1-1", "pages": "1上 p.132–135、157；2上 p.134", "summary": "日本出兵臺灣南部，清廷因此意識到臺灣的重要性，改變「為防臺而治臺」的政策。", "causes": ["1871年（同治10年），琉球人民因船難漂流到恆春半島，遭到原住民殺害。", "19世紀中期以後，日本興起改革運動，國力大增並向外擴張；牡丹社事件與日本南向擴張有關。"], "process": ["1874年（同治13年），日本以「懲辦兇手」為藉口，出兵攻打臺灣南部牡丹社等部落。", "清、日雙方簽訂條約，清廷承認日本出兵是「保民義舉」。"], "results": ["日本藉此聲稱琉球人是日本臣民，不久正式併吞琉球（1879年，2上）。", "清廷改變「為防臺而治臺」的政策，派遣沈葆楨來臺強化防務。"], "influence": ["沈葆楨：廢除渡臺禁令及劃界封山，推行「開山撫番」；增設臺北府（1875年）等；在安平等地修築西式炮臺（億載金城）；開闢北、中、南三條通往山區及東部的道路。", "開山撫番等同侵入原住民傳統生活領域，引發反抗；武力鎮壓後，許多原住民被迫遷移。"], "next": [{"id": "e1884-sinofr", "why": "外患再起：十年後法軍進攻臺灣。"}, {"id": "e1885-province", "why": "清廷愈來愈重視臺灣，最後讓臺灣建省。"}], "images": [{"src": "img/l04-riben.jpg", "caption": "圖2-4-10 日本出兵臺灣示意圖：1871年琉球人民上岸處、1874年日軍登陸社寮港。", "page": "1上 p.132"}, {"src": "img/l04-liuqiumu.jpg", "caption": "圖2-4-11 屏東縣車城鄉「大日本琉球藩民五十四名墓」：日軍藉此宣示琉球人為日本臣民。", "page": "1上 p.132"}, {"src": "img/l04-shen-liu.jpg", "caption": "沈葆楨時期與劉銘傳時期的行政區與建設比較。", "page": "1上 p.134"}, {"src": "img/l04-ditu.jpg", "caption": "清廷繪製第一幅包含臺灣東部的臺灣地圖（虛線為前往山區的道路），與開山撫番有關。", "page": "1上 p.139"}], "keywords": ["牡丹社", "沈葆楨", "開山撫番"]}, {"id": "e1878-surplus", "year": 1878, "yearLabel": "1878年", "reignLabel": "光緒4年", "cat": "商", "track": "taiwan", "title": "臺灣的出口值大於進口值", "path": "1-5-2-3", "pages": "1上 p.147", "summary": "1878年以後，臺灣對外貿易一直維持出超。", "causes": ["開港通商後，茶、糖、樟腦大量出口。"], "process": ["1878年（光緒4年）以後，臺灣的對外貿易一直維持出超（出口大於進口）。"], "results": ["可見當時臺灣的國際貿易快速成長。"], "influence": ["銷往海外的茶與樟腦位於北部，臺灣的政治、經濟重心由南部逐漸轉移到北部。"], "next": [], "images": [{"src": "img/l05-maoyi.jpg", "caption": "臺灣海關統計圖：茶、糖、樟腦出口總值比較；1878年後臺灣貿易出口值超越進口值。", "page": "1上 p.147"}], "keywords": ["出超"]}, {"id": "e1884-sinofr", "year": 1884, "yearLabel": "1884年", "reignLabel": "光緒10年", "cat": "政", "track": "taiwan", "title": "清法戰爭", "path": "1-4-2-1-2", "pages": "1上 p.133、135", "summary": "法軍進攻清帝國藩屬越南，戰爭延燒到臺灣，清廷因此更加重視臺灣。", "causes": ["1884年（光緒10年），法軍進攻清帝國的藩屬越南。"], "process": ["清、法爆發戰爭，戰爭期間法軍曾進攻基隆、淡水與澎湖等地。", "劉銘傳因清法戰爭來臺。"], "results": ["清廷更加重視對臺灣的經營。"], "influence": ["1885年清廷下令臺灣建省。"], "next": [{"id": "e1885-province", "why": "戰後清廷下令臺灣建省，由劉銘傳擔任首任巡撫。"}], "images": [{"src": "img/l04-qingfa.jpg", "caption": "圖2-4-12 清法戰爭形勢圖：法軍進攻越南，並攻打基隆、淡水、澎湖。", "page": "1上 p.133"}], "keywords": ["清法戰爭"]}, {"id": "e1885-province", "year": 1885, "yearLabel": "1885年", "reignLabel": "光緒11年", "cat": "政", "track": "taiwan", "title": "臺灣建省", "path": "1-4-2-1-2", "alsoIn": ["1-4-2-2"], "pages": "1上 p.133–135", "summary": "臺灣建省，劉銘傳擔任首任巡撫，推動多項現代化建設。", "causes": ["清法戰爭使清廷更加重視對臺灣的經營。"], "process": ["1885年（光緒11年）下令臺灣建省，任命劉銘傳為首任巡撫。", "建省後調整行政區為三府，並設置臺東直隸州，加強對東部地區的管理（1887年）。"], "results": ["軍事：在基隆等地修築西式炮臺。", "交通：修築基隆到臺北的鐵路（1891年通車，獅球嶺隧道是臺灣最早的火車隧道）、架設電報系統（遠達福州）、購置輪船、設立郵局。臺北到新竹的鐵路由繼任巡撫完工（1893年）。", "另有電燈、西學堂等建設。"], "influence": ["在沈葆楨、劉銘傳等人推動下，臺灣成為當時中國相當進步的省分。"], "next": [{"id": "w1894-sinojp", "why": "甲午戰爭後，1895年清廷割讓臺灣，清帝國時期結束。"}], "images": [{"src": "img/l04-jianshe.jpg", "caption": "圖2-4-13 19世紀後期重要現代化建設圖：沈葆楨與劉銘傳的建設（億載金城、獅球嶺隧道）。", "page": "1上 p.135"}, {"src": "img/l04-shen-liu.jpg", "caption": "建省後行政區調整為三府、十一縣、三廳、一直隸州。", "page": "1上 p.134"}], "keywords": ["臺灣建省", "建省", "劉銘傳"]}, {"id": "w1723-ban", "year": 1723, "yearLabel": "1723年", "reignLabel": "", "cat": "世", "track": "world", "title": "雍正全面禁教", "path": "2-4-3-1", "pages": "2上 p.112、118", "summary": "雍正皇帝下令全面禁教，中西文化交流因此中斷。", "causes": ["傳教士涉及宮廷政爭。"], "process": ["雍正即位後，下令全面禁教。"], "results": ["中西文化交流因此中斷。"], "influence": ["要等到19世紀中期開港通商後，西方宗教才隨傳教士「再度」傳入臺灣。"], "next": [{"id": "e1865-maxwell", "why": "開港後，傳教士再度把西方宗教與文化帶進臺灣。"}], "images": [{"src": "img/w-limadou.jpg", "caption": "圖3-4-7 利瑪竇與中國士大夫徐光啟：利瑪竇接受中國文化、穿戴儒生服飾以便於傳教。雍正禁教後，中西文化交流中斷。", "page": "2上 p.118"}], "keywords": ["禁教"]}, {"id": "w1776-us", "year": 1776, "yearLabel": "1776年", "reignLabel": "", "cat": "世", "track": "world", "title": "美國發表獨立宣言", "path": "3-6-1-2", "pages": "3上 p.160、162", "summary": "北美13個殖民地宣布脫離英國統治。這時臺灣正處於乾隆年間。", "causes": ["18世紀中期，英國為解決戰爭造成的財政負擔，向北美殖民地徵收新稅；殖民地人民認為自己在英國國會沒有代表，拒絕納稅。", "1773年波士頓茶葉事件，是北美殖民地人民公開反抗英國的開始。"], "process": ["1776年7月4日，北美13個殖民地代表在費城發表「獨立宣言」，由華盛頓領導殖民地軍隊與英軍作戰。"], "results": ["殖民地軍隊在法國等國幫助下獲勝，英國承認美國獨立。"], "influence": ["獨立宣言吸收了啟蒙運動的天賦人權與社會契約論。法國的人權宣言也受到美國獨立宣言影響。"], "next": [{"id": "w1789-fr", "why": "法國的人權宣言受到美國獨立宣言的影響。"}], "images": [{"src": "img/w-meiguo.jpg", "caption": "圖2-6-1 美國獨立革命與建國：1773年波士頓茶葉事件、1776年發表獨立宣言、1787年召開制憲會議。", "page": "3上 p.162"}], "keywords": ["獨立宣言"]}, {"id": "w1789-fr", "year": 1789, "yearLabel": "1789年", "reignLabel": "", "cat": "世", "track": "world", "title": "法國大革命爆發", "path": "3-6-2-1", "pages": "3上 p.160、164", "summary": "巴黎民眾攻陷巴士底監獄，揭開法國大革命的序幕。這時臺灣剛平定林爽文事件。", "causes": ["教士與貴族擁有大量土地與財富，平民卻須負擔沉重賦稅與勞役。", "法國因多次對外戰爭財政困難，路易十六為徵收新稅召開三級會議；平民代表不滿投票方式，另組「國民會議」。"], "process": ["1789年7月14日，巴黎民眾攻陷巴士底監獄。", "國民會議發表「人權宣言」，取消貴族、教士的特權。"], "results": ["法國改行共和體制，處死路易十六。"], "influence": ["美國獨立革命和法國大革命實踐啟蒙運動的理念，深深影響世界的政治秩序與現代民主國家的形成。"], "next": [], "images": [{"src": "img/w-faguo.jpg", "caption": "圖2-6-4 法國大革命的發展：三級會議、國民會議、1789年民眾攻陷巴士底監獄、發表人權宣言。", "page": "3上 p.164"}], "keywords": ["法國大革命", "人權宣言"]}, {"id": "w1840-opium", "year": 1840, "yearLabel": "1840年", "reignLabel": "道光20年", "cat": "世", "track": "world", "title": "鴉片戰爭", "path": "2-5-1-1-2", "pages": "2上 p.126", "summary": "中國戰敗簽訂南京條約，傳統天朝體制遭到衝擊。", "causes": ["19世紀初期英商積極銷售鴉片，損害人民健康，也讓中國白銀大量外流。", "道光皇帝派林則徐到廣州查禁鴉片，英商利益大受損失，英國決定出兵。"], "process": ["1840年（道光20年）鴉片戰爭爆發，中國戰敗。"], "results": ["1842年簽訂南京條約：賠款、割讓香港、開放上海等五個通商口岸。"], "influence": ["其他國家也紛紛與中國訂約，中國傳統天朝體制遭到衝擊。"], "next": [{"id": "e1857-angfr", "why": "英國希望修約全面通商被拒，聯合法國再度進攻中國。"}], "images": [{"src": "img/w-yapian.jpg", "caption": "圖3-5-2 鴉片戰爭形勢圖：1842年簽訂南京條約，新增上海、寧波、福州、廈門、廣州等通商口岸。", "page": "2上 p.126"}], "keywords": ["鴉片戰爭", "南京條約"]}, {"id": "w1853-blackship", "year": 1853, "yearLabel": "1853年", "reignLabel": "", "cat": "世", "track": "world", "title": "黑船事件", "path": "2-5-1-2", "pages": "2上 p.124、127", "summary": "美國軍艦來到日本要求通商，日本被迫解除鎖國。", "causes": ["西方列強的威脅不只針對中國，日本也有相同遭遇。"], "process": ["1853年美國海軍以黑色船身的蒸汽船來到日本，要求日本開放通商。"], "results": ["日本被迫解除鎖國，開港通商。"], "influence": ["日本開港通商後，有志之士鼓吹維新運動。"], "next": [{"id": "w1868-meiji", "why": "開港後，日本展開明治維新。"}], "images": [{"src": "img/w-heichuan.jpg", "caption": "圖3-5-4 1853年美國海軍登陸日本：美國海軍使用黑色船身的蒸汽船，日本稱為「黑船事件」。", "page": "2上 p.127"}], "keywords": ["黑船"]}, {"id": "w1861-selfstr", "year": 1861, "yearLabel": "1861年", "reignLabel": "咸豐10年底", "cat": "世", "track": "world", "title": "自強運動展開", "path": "2-5-2-1", "pages": "2上 p.128", "summary": "清廷官員學習西方船堅炮利，推動軍事與技術改革。", "causes": ["英法聯軍期間，恭親王奕訢與曾國藩、李鴻章等官員見識到西方船堅炮利。"], "process": ["自咸豐10年底（1861年）起推動自強運動，著重軍事、技術改革，成立總理各國事務衙門統籌外交。"], "results": ["改革過度側重器物層面，缺乏整體規畫，加上守舊派反對，成效不彰。"], "influence": ["仍傳播新觀念、培養新人才，為中國奠定現代化的基礎。"], "next": [{"id": "w1894-sinojp", "why": "中、日改革運動的成效，體現在甲午戰爭的成敗。"}], "images": [{"src": "img/w-ziqiang.jpg", "caption": "圖3-5-5 自強運動如何改革？外交、軍事、交通、教育四方面的改革措施；成效不彰，但奠定中國現代化的基礎。", "page": "2上 p.128"}], "keywords": ["自強運動"]}, {"id": "w1868-meiji", "year": 1868, "yearLabel": "1868年", "reignLabel": "", "cat": "世", "track": "world", "title": "日本明治維新", "path": "2-5-2-2", "pages": "2上 p.129；1上 p.132", "summary": "日本全面西化，成為亞洲第一個現代化國家，並開始向外擴張。", "causes": ["日本開港通商後，有志之士鼓吹維新運動。"], "process": ["1868年明治天皇謀求現代化改革，改行君主立憲。", "以全面西化為方向，引進西方政治、軍事、交通、教育等制度。"], "results": ["日本成為亞洲第一個現代化的國家。"], "influence": ["日本國力大增，向外擴張；牡丹社事件就與日本南向擴張有關。（1上）"], "next": [{"id": "e1874-mudan", "why": "日本向外擴張，出兵臺灣南部。"}, {"id": "w1894-sinojp", "why": "日本以中國的屬地為目標，企圖控制朝鮮。"}], "images": [{"src": "img/w-mingzhi.jpg", "caption": "圖3-5-6 明治維新如何改革？政治、軍事、交通、教育全面西化，日本成為亞洲第一個現代化國家。", "page": "2上 p.129"}], "keywords": ["明治維新", "向外擴張"]}, {"id": "w1894-sinojp", "year": 1894, "yearLabel": "1894年", "reignLabel": "光緒20年", "cat": "世", "track": "world", "title": "甲午戰爭", "path": "2-6-1-1", "pages": "2上 p.132–134；1上 p.133", "summary": "清廷戰敗，1895年簽訂馬關條約割讓臺灣、澎湖，臺灣的清帝國時期結束。", "causes": ["日本在明治維新後積極對外擴張，侵犯臺灣、併吞琉球，又企圖控制朝鮮。", "1894年（光緒20年）日本干涉朝鮮內政，中、日因朝鮮問題爆發衝突。"], "process": ["清廷作戰失利。"], "results": ["1895年（光緒21年）簽下馬關條約：承認朝鮮獨立，割讓臺灣、澎湖等地。", "臺灣進入日治時期。"], "influence": ["甲午戰爭後列強加緊侵略中國，清廷面臨瓜分危機。"], "next": [], "images": [{"src": "img/w-kuozhang.jpg", "caption": "圖3-6-1 明治維新後日本擴張示意圖：1874牡丹社事件侵犯臺灣、1879併吞琉球、1894～1895甲午戰爭、1895殖民臺灣、1910併吞朝鮮。", "page": "2上 p.134"}, {"src": "img/w-jiawu.jpg", "caption": "圖3-6-2 甲午戰爭影響示意圖：簽訂馬關條約、中國面臨瓜分風潮。", "page": "2上 p.134"}], "keywords": ["甲午戰爭", "馬關條約"]}]}</script>
+<script>
+(function(){
+const D = JSON.parse(document.getElementById('timeline-data').textContent);
+const CATS = D.categories, LEVELS = D.levels;
+const EV = D.events.slice().sort((a,b)=>a.year-b.year || (a.track==='world')-(b.track==='world'));
+const byId = Object.fromEntries(EV.map(e=>[e.id,e]));
+const nodes = {}; // id -> {node, parent}
+(function walk(list, parent){ list.forEach(n=>{ nodes[n.id]={n,parent}; if(n.children) walk(n.children,n.id); }); })(D.outline, null);
+const prevOf = {}; EV.forEach(e=>e.next.forEach(x=>{ (prevOf[x.id]=prevOf[x.id]||[]).push({id:e.id,why:x.why}); }));
+const active = new Set(Object.keys(CATS));
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pathOf = id => { const out=[]; let cur=id; while(cur){ out.unshift(nodes[cur].n); cur=nodes[cur].parent; } return out; };
+const shortWhere = e => pathOf(e.path).slice(1).map((n,i)=> i===0 ? n.num : n.num+' '+n.title).join(' › ');
+const tag = c => `<span class="tag" data-c="${c}" aria-hidden="true">${c}</span>`;
+
+document.getElementById('srcnote').textContent = '資料來源：' + D.meta.sourceRule;
+
+/* filters */
+const fWrap = document.getElementById('filters');
+Object.entries(CATS).forEach(([c,info])=>{
+  const b=document.createElement('button'); b.className='chip'; b.dataset.c=c; b.setAttribute('aria-pressed','true');
+  b.innerHTML = `${tag(c)}${esc(info.name)}`;
+  b.onclick=()=>{ if(active.has(c)) active.delete(c); else active.add(c); b.setAttribute('aria-pressed', active.has(c)); applyFilter(); };
+  fWrap.appendChild(b);
+});
+
+/* chapter map: the three 1上 chapters with their 大標題 */
+const chapWrap = document.getElementById('chapters');
+D.outline[0].children.forEach(ch=>{
+  const cats=[...new Set(EV.filter(e=>pathOf(e.path)[1]===ch).map(e=>e.cat))];
+  const el=document.createElement('div'); el.className='chap';
+  el.innerHTML = `<div class="k">${esc(ch.num)}</div><h3>${esc(ch.title)}</h3><ol>${(ch.children||[]).map(s=>`<li><b>${esc(s.num)}</b>${esc(s.title)}</li>`).join('')}</ol><div class="cats">${cats.map(tag).join('')}</div>`;
+  chapWrap.appendChild(el);
+});
+
+/* lane chart */
+const [Y0,Y1] = D.meta.range;
+const chart = document.getElementById('chart'), scroller=document.getElementById('chartScroll');
+const LANE_LABEL = 96, PAD_R = 150;
+/* 1850 年以後事件密集，這一段放大 3 倍（軸上有標示） */
+const ZOOM_AT = 1850, ZOOM = 3;
+let PX = 4;
+const units = y => y <= ZOOM_AT ? (y - Y0) : (ZOOM_AT - Y0) + (y - ZOOM_AT) * ZOOM;
+function X(y){ return LANE_LABEL + units(y) * PX; }
+const laneCats = ['政','農','商','文'];
+function buildChart(){
+  const w = scroller.clientWidth;
+  PX = Math.max(2.8, (w - LANE_LABEL - PAD_R) / units(Y1));
+  const W = X(Y1) + PAD_R;
+  chart.style.width = W+'px';
+  let h = '';
+  // era band
+  h += `<div class="band">`+ D.eras.map(e=>{ const a=Math.max(e.start,Y0), b=Math.min(e.end,Y1+12); const L=X(a), R=X(b);
+      return `<div class="era ${e.status}" style="left:${L}px;width:${R-L}px">${esc(e.name)}</div>`; }).join('') + `</div>`;
+  // reigns
+  h += `<div class="band">` + D.reigns.map(r=>{ const a=Math.max(r.start,Y0), b=Math.min(r.end+1,Y1); if(b<=a) return ''; const L=X(a), R=X(b);
+      return `<div class="reign" style="left:${L}px;width:${R-L}px">${esc(r.name)}</div>`; }).join('') + `</div>`;
+  // axis
+  const TICKS=[]; for(let y=Math.ceil(Y0/20)*20; y<ZOOM_AT-10; y+=20) TICKS.push(y); for(let y=ZOOM_AT; y<=Y1; y+=10) TICKS.push(y);
+  let ticks=TICKS.map(y=>`<span class="tick" style="left:${X(y)}px">${y}</span>`).join('');
+  ticks = `<span class="zoomband" style="left:${X(ZOOM_AT)}px;width:${X(Y1)-X(ZOOM_AT)}px"></span>` + ticks;
+  h += `<div class="axis">${ticks}</div>`;
+  h += `<div id="lanes" style="position:relative">`;
+  laneCats.forEach(c=> h += `<div class="lane" data-c="${c}" data-lane="${c}"><span class="lane-label">${tag(c)}${esc(CATS[c].name)}</span></div>`);
+  h += `<div class="world-divider"><span>同時期的東亞與世界（2上、3上）</span></div>`;
+  h += `<div class="lane" data-c="世" data-lane="世"><span class="lane-label">${tag('世')}${esc(CATS['世'].name)}</span></div>`;
+  h += `<svg class="links" id="links"></svg></div>`;
+  chart.innerHTML = h;
+  const lanesEl = chart.querySelector('#lanes');
+  // grid lines
+  for(const y of TICKS){ const g=document.createElement('div'); g.className='grid'; g.style.left=X(y)+'px'; lanesEl.appendChild(g); }
+  // place events with greedy row stacking per lane
+  const ROW=40, TOP=36;
+  [...laneCats,'世'].forEach(c=>{
+    const lane = chart.querySelector(`[data-lane="${c}"]`);
+    const rows=[]; // rightmost x per row
+    EV.filter(e=>e.cat===c).forEach(e=>{
+      const b=document.createElement('button'); b.className='ev'; b.dataset.c=e.cat; b.dataset.id=e.id;
+      b.innerHTML = `${tag(e.cat)}<span class="yr">${esc(e.yearLabel.replace('年',''))}</span><span class="nm">${esc(e.title)}</span>`;
+      b.setAttribute('aria-label', `${CATS[e.cat].name}：${e.yearLabel} ${e.title}`);
+      b.onclick=()=>open(e.id);
+      lane.appendChild(b);
+      const x=X(e.year), w=b.offsetWidth;
+      let r=rows.findIndex(rx=>rx + 8 <= x); if(r<0){ r=rows.length; rows.push(0); }
+      rows[r]=x+w;
+      b.style.left=x+'px'; b.style.top=(TOP+r*ROW)+'px';
+    });
+    lane.style.height = (TOP + Math.max(1,rows.length)*ROW + 4)+'px';
+  });
+  applyFilter();
+  if(current) highlight(current);
+}
+
+/* list grouped by reign */
+function buildList(){
+  const L=document.getElementById('list'); const groups=[];
+  EV.forEach(e=>{ const r=D.reigns.find(r=>e.year>=r.start && e.year<=r.end); const k=r?r.name:'其他';
+    let g=groups.find(g=>g.k===k); if(!g){ g={k,r,items:[]}; groups.push(g);} g.items.push(e); });
+  L.innerHTML = groups.map(g=>`<div class="reign-group"><h3>${esc(g.k)}年間 <small>${g.r?g.r.start+'–'+g.r.end:''}</small></h3><div class="items">`+
+    g.items.map(e=>`<button class="item" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="t"><span class="yr">${esc(e.yearLabel)}</span>${esc(e.title)}</span><span class="where">${esc(shortWhere(e))}</span></button>`).join('')+
+    `</div></div>`).join('');
+  L.querySelectorAll('.item').forEach(b=>b.onclick=()=>open(b.dataset.id));
+}
+
+/* outline view */
+function buildOutline(){
+  const evAt = id => EV.filter(e=>e.path===id || (e.alsoIn||[]).includes(id));
+  const render = n => { const evs=evAt(n.id);
+    return `<div class="node" data-l="${n.level}"><div class="row"><span class="lvl">${esc(LEVELS[n.level])}</span><span class="h">${esc(n.num)} ${esc(n.title)}</span>${
+      evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.yearLabel)}</span>${esc(e.title)}</button>`).join('')}</div>${
+      n.children?`<div class="kids">${n.children.map(render).join('')}</div>`:''}</div>`; };
+  const O=document.getElementById('outline');
+  O.innerHTML = D.outline.map(b=>`<div class="ob">${render(b)}</div>`).join('');
+  O.querySelectorAll('.mini').forEach(b=>b.onclick=()=>open(b.dataset.id));
+}
+
+function applyFilter(){
+  document.querySelectorAll('.ev').forEach(b=>b.classList.toggle('dim', !active.has(b.dataset.c)));
+  document.querySelectorAll('.item, .mini').forEach(b=>b.hidden = !active.has(b.dataset.c));
+  document.querySelectorAll('.reign-group').forEach(g=>g.hidden = ![...g.querySelectorAll('.item')].some(i=>!i.hidden));
+}
+
+/* link arrows */
+function highlight(id){
+  const svg=document.getElementById('links'); if(!svg) return;
+  chart.classList.add('focus');
+  chart.querySelectorAll('.ev').forEach(b=>b.classList.remove('sel','rel'));
+  const e=byId[id]; const me=chart.querySelector(`.ev[data-id="${id}"]`); if(!me) return;
+  me.classList.add('sel');
+  const host=svg.parentElement.getBoundingClientRect();
+  const box = el => { const r=el.getBoundingClientRect(); return {l:r.left-host.left, r:r.right-host.left, t:r.top-host.top, b:r.bottom-host.top, cy:(r.top+r.bottom)/2-host.top}; };
+  const col = c => getComputedStyle(document.querySelector(`.chip[data-c="${c}"]`)).getPropertyValue('--c') || 'currentColor';
+  let paths='', defs='';
+  const draw=(fromEl,toEl,c,dashed,i)=>{
+    const a=box(fromEl), b=box(toEl);
+    const x1=a.l+12, y1= b.cy>a.cy ? a.b : a.t, x2=b.l+12, y2= b.cy>a.cy ? b.t : b.b;
+    const dy = (y2-y1)/2, bend = Math.abs(dy)<8 ? -40 : 0;
+    const d = Math.abs(y2-y1)<8 ? `M${a.r},${a.cy} C${a.r+40},${a.cy-36} ${b.l-40},${b.cy-36} ${b.l},${b.cy}` : `M${x1},${y1} C${x1},${y1+dy+bend} ${x2},${y2-dy+bend} ${x2},${y2}`;
+    const color=col(c).trim();
+    defs += `<marker id="m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`;
+    paths += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ${dashed?'stroke-dasharray="5 4"':''} marker-end="url(#m${i})" opacity=".9"/>`;
+  };
+  let i=0;
+  e.next.forEach(n=>{ const t=chart.querySelector(`.ev[data-id="${n.id}"]`); if(t){ t.classList.add('rel'); draw(me,t,e.cat,false,i++);} });
+  (prevOf[id]||[]).forEach(p=>{ const s=chart.querySelector(`.ev[data-id="${p.id}"]`); if(s){ s.classList.add('rel'); draw(s,me,byId[p.id].cat,true,i++);} });
+  svg.setAttribute('width', svg.parentElement.scrollWidth); svg.setAttribute('height', svg.parentElement.scrollHeight);
+  svg.innerHTML = `<defs>${defs}</defs>${paths}`;
+  // keep the selected event in view
+  const r=me.getBoundingClientRect(), s=scroller.getBoundingClientRect();
+  if(r.left < s.left+LANE_LABEL || r.right > s.right) scroller.scrollTo({left: me.offsetLeft - s.width/3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function clearHighlight(){ chart.classList.remove('focus'); chart.querySelectorAll('.ev').forEach(b=>b.classList.remove('sel','rel')); const s=document.getElementById('links'); if(s) s.innerHTML=''; }
+
+/* drawer */
+let current=null, lastFocus=null;
+const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
+const KW = []; EV.forEach(e=>(e.keywords||[]).forEach(k=>KW.push({k,id:e.id})));
+KW.sort((a,b)=>b.k.length-a.k.length);
+const KW_RE = KW.length ? new RegExp(KW.map(x=>x.k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g') : null;
+const kwId = k => (KW.find(x=>x.k===k)||{}).id;
+let mentioned = new Map();
+function linkify(text, selfId){
+  if(!KW_RE) return esc(text);
+  let out='', last=0; text.replace(KW_RE,(m,i)=>{ out+=esc(text.slice(last,i)); const id=kwId(m);
+    if(id && id!==selfId && !(byId[selfId] && byId[selfId].track==='world' && byId[id].track!=='world' && m==='開港通商')){ out+=`<button class="kw" data-c="${byId[id].cat}" data-go="${id}" title="前往：${esc(byId[id].title)}">${esc(m)}</button>`; if(!mentioned.has(id)) mentioned.set(id,m); }
+    else out+=esc(m); last=i+m.length; return m; });
+  return out+esc(text.slice(last));
+}
+const list = (title, arr, selfId) => arr && arr.length ? `<div class="sec"><h4>${title}</h4><ul>${arr.map(x=>`<li>${linkify(x,selfId)}</li>`).join('')}</ul></div>` : '';
+const figs = e => e.images && e.images.length ? `<div class="sec"><h4>課本圖片</h4><div class="figs${e.images.length===1?' one':''}">${e.images.map((im,i)=>`<figure class="fig"><button data-lb="${i}" aria-label="放大圖片"><img src="${esc(im.src)}" alt="${esc(im.caption)}" loading="lazy"></button><figcaption>${esc(im.caption)}<small>${esc(im.page)}</small></figcaption></figure>`).join('')}</div></div>` : '';
+const card = (id, why) => { const t=byId[id]; return `<button class="card" data-c="${t.cat}" data-go="${t.id}">${tag(t.cat)}<span class="t"><span class="yr">${esc(t.yearLabel)}</span>${esc(t.title)}</span><span class="arr" aria-hidden="true">›</span><span class="why">${esc(why)}</span></button>`; };
+function open(id){
+  const e=byId[id]; if(!e) return;
+  if(drawer.hidden) lastFocus=document.activeElement;
+  current=id; mentioned=new Map();
+  const mentionCards = e => { const shown=new Set([...e.next.map(n=>n.id),...(prevOf[e.id]||[]).map(n=>n.id)]); const rest=[...mentioned].filter(([mid])=>!shown.has(mid)); return rest.length?`<div class="sec"><h4>文中提到的相關事件</h4><div class="links-grid">${rest.map(([mid,k])=>card(mid,'文中提到「'+k+'」')).join('')}</div></div>`:''; };
+  const p=pathOf(e.path);
+  const ladder = LEVELS.map((lv,i)=>{ const n=p[i]; return n ? `<li class="${i===p.length-1?'here':''}"><span>${lv}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>` : `<li class="empty"><span>${lv}</span>—</li>`; }).join('')
+    + `<li><span></span><em class="pages">課本頁碼：${esc(e.pages)}</em></li>`;
+  const also = (e.alsoIn||[]).map(a=>pathOf(a)).map(pp=>pp.map(n=>n.num+' '+n.title).join(' › '));
+  const idx=EV.indexOf(e), pv=EV[idx-1], nx=EV[idx+1];
+  drawer.dataset.c=e.cat;
+  drawer.innerHTML = `
+    <div class="d-head" data-c="${e.cat}">
+      <div class="d-meta">${tag(e.cat)}<span>${esc(CATS[e.cat].name)}</span><span>·</span><span class="d-year">${esc(e.yearLabel)}</span>${e.reignLabel?`<span>（${esc(e.reignLabel)}）</span>`:''}</div>
+      <button class="close" id="dClose" aria-label="關閉">✕</button>
+      <h2 id="dTitle">${esc(e.title)}</h2>
+    </div>
+    <div class="d-body">
+      <p class="summary">${linkify(e.summary,id)}</p>
+      ${figs(e)}
+      <div class="sec"><h4>你現在在課本的這裡</h4><ol class="ladder" data-c="${e.cat}">${ladder}</ol>${also.length?`<p class="note" style="margin-top:6px">也出現在：${also.map(esc).join('；')}</p>`:''}</div>
+      ${list('前因', e.causes, id)}
+      ${list('經過', e.process, id)}
+      ${list('結果', e.results, id)}
+      ${list('對後來的影響', e.influence, id)}
+      ${e.next.length?`<div class="sec"><h4>它影響了後來的事件</h4><div class="links-grid">${e.next.map(n=>card(n.id,n.why)).join('')}</div></div>`:''}
+      ${(prevOf[id]||[]).length?`<div class="sec"><h4>它的前因事件</h4><div class="links-grid">${prevOf[id].map(n=>card(n.id,n.why)).join('')}</div></div>`:''}
+      ${mentionCards(e)}
+      <div class="d-nav">
+        ${pv?`<button data-go="${pv.id}"><small>‹ 時間上的前一件</small>${esc(pv.yearLabel)} ${esc(pv.title)}</button>`:'<span></span>'}
+        ${nx?`<button data-go="${nx.id}"><small>時間上的下一件 ›</small>${esc(nx.yearLabel)} ${esc(nx.title)}</button>`:'<span></span>'}
+      </div>
+    </div>`;
+  drawer.hidden=false; scrim.hidden=false;
+  drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
+  drawer.querySelector('#dClose').onclick=close;
+  drawer.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>openLB(e.images,+b.dataset.lb));
+  drawer.querySelector('.d-body').scrollTop=0;
+  drawer.querySelector('#dClose').focus({preventScroll:true});
+  highlight(id);
+  if(location.hash !== '#'+id) history.replaceState(null,'','#'+id);
+}
+function close(){
+  drawer.hidden=true; scrim.hidden=true; current=null; clearHighlight();
+  history.replaceState(null,'',location.pathname+location.search);
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+scrim.onclick=close;
+const lb=document.getElementById('lightbox'); let lbList=[], lbI=0;
+function showLB(){ const im=lbList[lbI]; document.getElementById('lbImg').src=im.src; document.getElementById('lbImg').alt=im.caption; document.getElementById('lbCap').textContent=im.caption+'（'+im.page+'）';
+  document.querySelector('.lb-nav').hidden = lbList.length<2; }
+function openLB(list,i){ lbList=list; lbI=i; showLB(); lb.hidden=false; document.getElementById('lbClose').focus(); }
+function closeLB(){ lb.hidden=true; }
+document.getElementById('lbClose').onclick=closeLB;
+lb.onclick=ev=>{ if(ev.target===lb) closeLB(); };
+document.getElementById('lbPrev').onclick=()=>{ lbI=(lbI-1+lbList.length)%lbList.length; showLB(); };
+document.getElementById('lbNext').onclick=()=>{ lbI=(lbI+1)%lbList.length; showLB(); };
+document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') closeLB(); if(ev.key==='ArrowRight') document.getElementById('lbNext').click(); if(ev.key==='ArrowLeft') document.getElementById('lbPrev').click(); return; } if(ev.key==='Escape' && !drawer.hidden) close(); });
+window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
+
+/* tabs */
+const tabs=[['tab-time','view-time'],['tab-book','view-book']];
+tabs.forEach(([t,v])=>document.getElementById(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ document.getElementById(t2).setAttribute('aria-selected', t2===t); document.getElementById(v2).hidden = v2!==v; });
+  try{ localStorage.setItem('qing-tab', t);}catch(_){} if(t==='tab-time') buildChart(); });
+
+buildList(); buildOutline();
+const startChart=()=>{ buildChart(); const id=location.hash.slice(1); if(byId[id]) open(id); };
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!document.getElementById('view-time').hidden) buildChart(); },150); });
+try{ if(localStorage.getItem('qing-tab')==='tab-book') document.getElementById('tab-book').click(); }catch(_){}
+})();
+</script>
