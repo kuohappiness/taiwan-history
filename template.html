@@ -212,7 +212,19 @@ button.era{border:0;cursor:pointer;font-family:inherit}
 :root{--sticky:#fff4b8;--sticky-edge:#e9cf5c;--sticky-ink:#3b3418;--font-hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB","BiauKai",cursive}
 :root[data-theme="dark"]{--sticky:#4a4320;--sticky-edge:#8a7a2c;--sticky-ink:#fff6cf}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sticky:#4a4320;--sticky-edge:#8a7a2c;--sticky-ink:#fff6cf}}
-.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;font-size:.82rem;color:var(--muted);grid-column:1/-1}
+.acct{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;font-size:.85rem;color:var(--muted);margin:0 0 10px}
+body.gated .wrap,body.gated .drawer,body.gated .scrim{display:none!important}
+.gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.gate-card{max-width:420px;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px 24px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.gate-card h1{font-family:var(--font-serif,serif);font-size:1.8rem;margin:0}
+.gate-card p{margin:0;color:var(--muted);line-height:1.7}
+.gate-k{font-size:.8rem;letter-spacing:.12em}
+.gate .g{background:#1a73e8;color:#fff;border:0;border-radius:999px;padding:10px 24px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:6px}
+.gate .g:disabled{opacity:.6;cursor:wait}
+.gate-s{font-size:.82rem}
+.copy{font-size:.76rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.acct button.g{background:#1a73e8;color:#fff;border-color:#1a73e8;font-weight:700;padding:6px 16px}
+.acct button.g:disabled{opacity:.6;cursor:wait}
 .acct img{width:24px;height:24px;border-radius:50%}
 .acct button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.85rem}
 .acct .g{font-weight:700;color:var(--ink)}
@@ -251,7 +263,18 @@ button.era{border:0;cursor:pointer;font-family:inherit}
 .card .xc{grid-column:2;font-size:.74rem;color:var(--c);font-weight:700}
 </style>
 
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <p class="gate-k">國中社會．歷史</p>
+    <h1>歷史互動時間軸</h1>
+    <p>請先用 Google 帳號登入。登入後就能看時間軸，並把自己的口訣和筆記存在帳號裡，換手機也看得到。</p>
+    <button class="g" id="gateSignIn" disabled>用 Google 登入</button>
+    <p class="gate-s" id="gateStatus">正在連線登入服務…</p>
+    <p class="copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於課本的出版者及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
+  </div>
+</section>
 <div class="wrap">
+  <div class="acct" id="acct" aria-live="polite"></div>
   <nav class="switch" id="switch" aria-label="選擇時間軸"></nav>
   <header>
     <div>
@@ -260,7 +283,6 @@ button.era{border:0;cursor:pointer;font-family:inherit}
       <p id="hIntro"></p>
     </div>
     <div class="filters" id="filters" aria-label="依類別篩選"></div>
-    <div class="acct" id="acct" aria-live="polite"></div>
   </header>
 
   <section class="chapters" id="chapters" aria-label="這幾章在學什麼"></section>
@@ -294,6 +316,7 @@ button.era{border:0;cursor:pointer;font-family:inherit}
   </section>
 
   <p class="note" id="srcnote"></p>
+  <p class="note copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於課本的出版者及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -664,10 +687,20 @@ function buildNotesView(){
   v.innerHTML = NOTES.list.map(n=>stickyHTML(n,null)).join('');
   wireNotes(v);
 }
+function renderGate(){
+  const cfg=!!window.FIREBASE_CONFIG; const g=$('gate');
+  const locked = cfg && !NOTES.user; g.hidden=!locked; document.body.classList.toggle('gated', locked);
+  if(!locked) return;
+  const b=$('gateSignIn'), st=$('gateStatus');
+  b.disabled = !NOTES.ready; b.onclick=()=>NOTES.signIn&&NOTES.signIn();
+  st.textContent = NOTES.err ? `登入服務載入失敗（${NOTES.err}），請重新整理頁面再試一次。` : (NOTES.ready ? '只會用到你的名字和大頭貼，筆記只有你自己看得到。' : '正在連線登入服務…');
+}
 function renderAcct(){
+  renderGate();
   const a=$('acct');
   if(!window.FIREBASE_CONFIG){ a.innerHTML='<span>✎ 筆記存在這台裝置的瀏覽器</span>'; return; }
-  if(!NOTES.ready){ a.innerHTML='<span>連線中…</span>'; return; }
+  if(NOTES.err){ a.innerHTML=`<span>登入服務載入失敗（${esc(NOTES.err)}），筆記先存在這台裝置</span><button class="g" id="retry">重新連線</button>`; $('retry').onclick=()=>location.reload(); return; }
+  if(!NOTES.ready){ a.innerHTML='<span>正在連線登入服務…</span><button class="g" disabled>用 Google 登入</button>'; return; }
   if(NOTES.user){ const u=NOTES.user;
     a.innerHTML=`${u.photoURL&&/^https:\/\//.test(u.photoURL)?`<img src="${esc(u.photoURL)}" alt="" referrerpolicy="no-referrer">`:''}<span class="g">${esc(u.displayName||u.email||'已登入')}</span><span>筆記存在你的帳號</span><button id="signOut">登出</button>`;
     $('signOut').onclick=()=>NOTES.signOut&&NOTES.signOut();
@@ -681,6 +714,7 @@ async function initCloud(){
   renderAcct();
   const cfg=window.FIREBASE_CONFIG; if(!cfg) return;
   const V='10.12.2', base=`https://www.gstatic.com/firebasejs/${V}/`;
+  setTimeout(()=>{ if(!NOTES.ready&&!NOTES.err){ NOTES.err='連線逾時'; renderAcct(); } },15000);
   try{
     const [{initializeApp},A,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
     const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
@@ -691,7 +725,7 @@ async function initCloud(){
     A.onAuthStateChanged(auth, async u=>{
       if(unsub){ unsub(); unsub=null; }
       const google = u && u.providerData.some(p=>p.providerId==='google.com');
-      NOTES.ready=true; NOTES.user = google ? u : null;
+      NOTES.ready=true; NOTES.err=null; NOTES.user = google ? u : null;
       if(!NOTES.user){ NOTES.mode='local'; NB=localBackend; setNotes(localBackend.load()); renderAcct(); return; }
       NOTES.mode='cloud';
       const col=F.collection(db,'historyNotes',u.uid,'notes');
@@ -702,7 +736,7 @@ async function initCloud(){
       unsub=F.onSnapshot(col, snap=>setNotes(snap.docs.map(d=>d.data())), err=>{ console.error(err); toast('讀取帳號筆記失敗'); });
       renderAcct();
     });
-  }catch(err){ console.error(err); NOTES.ready=true; $('acct').innerHTML='<span>無法連線到登入服務，筆記先存在這台裝置</span>'; }
+  }catch(err){ console.error(err); NOTES.err=(err&&(err.code||err.message)||'unknown').slice(0,80); renderAcct(); }
 }
 
 
