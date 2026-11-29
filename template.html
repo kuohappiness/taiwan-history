@@ -1,4 +1,4 @@
-<title>清代臺灣時間軸</title>
+<title>歷史互動時間軸</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,19 +188,41 @@ svg.links{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visib
 .lb-nav{display:flex;gap:8px}
 .lb-nav button{background:#26302c;color:#eef1ee;border:1px solid #47534e;border-radius:6px;padding:6px 14px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* chart switcher */
+.switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-width:0;border-top:3px solid var(--line)}
+.sw small{display:block;font-size:.74rem;color:var(--muted);letter-spacing:.06em}
+.sw b{display:block;font-family:var(--font-display);font-size:1rem;line-height:1.3}
+.sw[aria-pressed="true"]{border-color:var(--ink);border-top-color:var(--qing);box-shadow:0 2px 10px rgba(20,30,25,.1)}
+@media (max-width:760px){.switch{grid-template-columns:repeat(2,minmax(0,1fr))}}
+button.era{border:0;cursor:pointer;font-family:inherit}
+.era.link{background:var(--sunk);border:1px dashed var(--muted);color:var(--ink);font-weight:500}
+.era.link:hover{background:color-mix(in srgb,var(--qing) 22%,var(--sunk))}
+.themes{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px 10px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.themes>span{position:sticky;left:10px;font-size:.78rem;color:var(--muted);margin-right:4px}
+.ev.static{position:relative}
+.ev.static::before{display:none}
+.ev .x{font-size:.72rem;color:var(--c);margin-left:-2px}
+.chart.focus .ev.sel .x{color:inherit}
+.kw{font-weight:700;color:var(--c)}
+.term{font-weight:700;color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.date{font-weight:700;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:3px;padding:0 3px}
+.sec li{line-height:1.7}
+.card .xc{grid-column:2;font-size:.74rem;color:var(--c);font-weight:700}
 </style>
 
 <div class="wrap">
+  <nav class="switch" id="switch" aria-label="選擇時間軸"></nav>
   <header>
     <div>
-      <div class="eyebrow">1上 第二篇 臺灣的歷史（上）· 第4–6章</div>
-      <h1>清帝國時期的臺灣</h1>
-      <p>1684–1895 年。把政治、農業、商業、社會文化的事件放在同一條時間軸上，點任何一個事件，看它的前因後果，以及它影響了後來哪些事件。</p>
+      <div class="eyebrow" id="hEyebrow"></div>
+      <h1 id="hTitle"></h1>
+      <p id="hIntro"></p>
     </div>
     <div class="filters" id="filters" aria-label="依類別篩選"></div>
   </header>
 
-  <section class="chapters" id="chapters" aria-label="這三章在學什麼"></section>
+  <section class="chapters" id="chapters" aria-label="這幾章在學什麼"></section>
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
@@ -214,7 +236,8 @@ svg.links{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visib
         <span>點選事件後：</span>
         <span class="key"><i></i>影響了後來的事件</span>
         <span class="key"><i class="d"></i>它的前因事件</span>
-        <span>1850 年以後事件密集，年代軸放大顯示（淺色底）</span><span>斜線區塊是之後會加入的時期</span>
+        <span>↗ 表示和另一張時間軸的事件有關</span>
+        <span id="chartNote"></span>
       </div>
     </div>
     <div class="list" id="list"></div>
@@ -236,84 +259,101 @@ svg.links{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visib
 (function(){
 const D = JSON.parse(document.getElementById('timeline-data').textContent);
 const CATS = D.categories, LEVELS = D.levels;
-const EV = D.events.slice().sort((a,b)=>a.year-b.year || (a.track==='world')-(b.track==='world'));
-const byId = Object.fromEntries(EV.map(e=>[e.id,e]));
-const nodes = {}; // id -> {node, parent}
-(function walk(list, parent){ list.forEach(n=>{ nodes[n.id]={n,parent}; if(n.children) walk(n.children,n.id); }); })(D.outline, null);
-const prevOf = {}; EV.forEach(e=>e.next.forEach(x=>{ (prevOf[x.id]=prevOf[x.id]||[]).push({id:e.id,why:x.why}); }));
-const active = new Set(Object.keys(CATS));
+const chartOf = Object.fromEntries(D.charts.map(c=>[c.id,c]));
+const byId = {}, nodes = {}, prevOf = {};
+D.charts.forEach(c=>{
+  c.events.forEach(e=>{ e.chart=c.id; e.next=e.next||[]; byId[e.id]=e; });
+  (function walk(list, parent){ list.forEach(n=>{ nodes[n.id]={n,parent}; if(n.children) walk(n.children,n.id); }); })(c.outline, null);
+});
+Object.values(byId).forEach(e=>{ e.next=e.next.filter(x=>byId[x.id]); e.next.forEach(x=>{ (prevOf[x.id]=prevOf[x.id]||[]).push({id:e.id,why:x.why}); }); });
+const isCross = e => e.next.some(n=>byId[n.id].chart!==e.chart) || (prevOf[e.id]||[]).some(p=>byId[p.id].chart!==e.chart);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pathOf = id => { const out=[]; let cur=id; while(cur){ out.unshift(nodes[cur].n); cur=nodes[cur].parent; } return out; };
-const shortWhere = e => pathOf(e.path).slice(1).map((n,i)=> i===0 ? n.num : n.num+' '+n.title).join(' › ');
+const shortWhere = e => pathOf(e.path).slice(1).map((n,i)=> i===0 ? n.num : (n.num+' '+n.title).trim()).join(' › ');
 const tag = c => `<span class="tag" data-c="${c}" aria-hidden="true">${c}</span>`;
+const yl = e => e.short || e.yearLabel.replace(/年$/,'');
+const $ = id => document.getElementById(id);
 
-document.getElementById('srcnote').textContent = '資料來源：' + D.meta.sourceRule;
-
-/* filters */
-const fWrap = document.getElementById('filters');
-Object.entries(CATS).forEach(([c,info])=>{
-  const b=document.createElement('button'); b.className='chip'; b.dataset.c=c; b.setAttribute('aria-pressed','true');
-  b.innerHTML = `${tag(c)}${esc(info.name)}`;
-  b.onclick=()=>{ if(active.has(c)) active.delete(c); else active.add(c); b.setAttribute('aria-pressed', active.has(c)); applyFilter(); };
-  fWrap.appendChild(b);
-});
-
-/* chapter map: the three 1上 chapters with their 大標題 */
-const chapWrap = document.getElementById('chapters');
-D.outline[0].children.forEach(ch=>{
-  const cats=[...new Set(EV.filter(e=>pathOf(e.path)[1]===ch).map(e=>e.cat))];
-  const el=document.createElement('div'); el.className='chap';
-  el.innerHTML = `<div class="k">${esc(ch.num)}</div><h3>${esc(ch.title)}</h3><ol>${(ch.children||[]).map(s=>`<li><b>${esc(s.num)}</b>${esc(s.title)}</li>`).join('')}</ol><div class="cats">${cats.map(tag).join('')}</div>`;
-  chapWrap.appendChild(el);
-});
-
-/* lane chart */
-const [Y0,Y1] = D.meta.range;
-const chart = document.getElementById('chart'), scroller=document.getElementById('chartScroll');
+let C=null, EV=[], UND=[], active=new Set(), current=null, lastFocus=null;
+const chart = $('chart'), scroller=$('chartScroll');
 const LANE_LABEL = 96, PAD_R = 150;
-/* 1850 年以後事件密集，這一段放大 3 倍（軸上有標示） */
-const ZOOM_AT = 1850, ZOOM = 3;
-let PX = 4;
-const units = y => y <= ZOOM_AT ? (y - Y0) : (ZOOM_AT - Y0) + (y - ZOOM_AT) * ZOOM;
-function X(y){ return LANE_LABEL + units(y) * PX; }
 const laneCats = ['政','農','商','文'];
+
+/* switcher */
+$('switch').innerHTML = D.charts.map(c=>`<button class="sw" data-chart="${c.id}" aria-pressed="false"><small>${esc(c.meta.book)}</small><b>${esc(c.meta.short)}</b></button>`).join('');
+$('switch').querySelectorAll('.sw').forEach(b=>b.onclick=()=>{ if(!drawer.hidden) close(); setChart(b.dataset.chart); });
+
+function setChart(id){
+  C = chartOf[id] || D.charts[0];
+  const all = C.events.slice().sort((a,b)=>(a.year-b.year) || (a.track==='world')-(b.track==='world'));
+  EV = all.filter(e=>!e.undated); UND = C.events.filter(e=>e.undated);
+  active = new Set(Object.keys(CATS).filter(c=>C.events.some(e=>e.cat===c)));
+  document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed', b.dataset.chart===C.id));
+  $('hEyebrow').textContent=C.meta.eyebrow; $('hTitle').textContent=C.meta.title; $('hIntro').textContent=C.meta.intro;
+  $('chartNote').textContent=C.meta.note||''; $('srcnote').textContent='資料來源：'+C.meta.sourceRule;
+  const fWrap=$('filters'); fWrap.innerHTML='';
+  Object.entries(CATS).forEach(([c,info])=>{ if(!active.has(c)) return;
+    const b=document.createElement('button'); b.className='chip'; b.dataset.c=c; b.setAttribute('aria-pressed','true');
+    b.innerHTML = `${tag(c)}${esc(info.name)}`;
+    b.onclick=()=>{ if(active.has(c)) active.delete(c); else active.add(c); b.setAttribute('aria-pressed', active.has(c)); applyFilter(); };
+    fWrap.appendChild(b); });
+  const chapWrap=$('chapters'); chapWrap.innerHTML='';
+  C.outline[0].children.forEach(ch=>{
+    const cats=[...new Set(C.events.filter(e=>pathOf(e.path)[1]===ch).map(e=>e.cat))];
+    const el=document.createElement('div'); el.className='chap';
+    el.innerHTML = `<div class="k">${esc(ch.num)}</div><h3>${esc(ch.title)}</h3><ol>${(ch.children||[]).map(s=>`<li><b>${esc(s.num)}</b>${esc(s.title)}</li>`).join('')}</ol><div class="cats">${cats.map(tag).join('')}</div>`;
+    chapWrap.appendChild(el); });
+  current=null;
+  buildList(); buildOutline();
+  if(!$('view-time').hidden) buildChart();
+  scroller.scrollLeft=0;
+  try{ localStorage.setItem('hist-chart', C.id);}catch(_){}
+}
+
+/* piecewise time scale: each segment of meta.scale gets a share (w) of the width */
+let INNER=900;
+function X(y){
+  const S=C.meta.scale, tot=S.reduce((a,s)=>a+s.w,0); let acc=0;
+  if(y<=S[0].from) return LANE_LABEL;
+  for(const s of S){ if(y<=s.to) return LANE_LABEL + INNER*(acc + s.w*(y-s.from)/(s.to-s.from))/tot; acc+=s.w; }
+  return LANE_LABEL+INNER;
+}
 function buildChart(){
-  const w = scroller.clientWidth;
-  PX = Math.max(2.8, (w - LANE_LABEL - PAD_R) / units(Y1));
-  const W = X(Y1) + PAD_R;
-  chart.style.width = W+'px';
-  let h = '';
-  // era band
-  h += `<div class="band">`+ D.eras.map(e=>{ const a=Math.max(e.start,Y0), b=Math.min(e.end,Y1+12); const L=X(a), R=X(b);
-      return `<div class="era ${e.status}" style="left:${L}px;width:${R-L}px">${esc(e.name)}</div>`; }).join('') + `</div>`;
-  // reigns
-  h += `<div class="band">` + D.reigns.map(r=>{ const a=Math.max(r.start,Y0), b=Math.min(r.end+1,Y1); if(b<=a) return ''; const L=X(a), R=X(b);
-      return `<div class="reign" style="left:${L}px;width:${R-L}px">${esc(r.name)}</div>`; }).join('') + `</div>`;
-  // axis
-  const TICKS=[]; for(let y=Math.ceil(Y0/20)*20; y<ZOOM_AT-10; y+=20) TICKS.push(y); for(let y=ZOOM_AT; y<=Y1; y+=10) TICKS.push(y);
-  let ticks=TICKS.map(y=>`<span class="tick" style="left:${X(y)}px">${y}</span>`).join('');
-  ticks = `<span class="zoomband" style="left:${X(ZOOM_AT)}px;width:${X(Y1)-X(ZOOM_AT)}px"></span>` + ticks;
+  const [Y0,Y1]=C.meta.range;
+  INNER = Math.max(C.meta.minInner||900, scroller.clientWidth - LANE_LABEL - PAD_R);
+  chart.style.width = (LANE_LABEL+INNER+PAD_R)+'px';
+  const span=(a,b)=>{ const L=X(Math.max(a,Y0)), R=X(Math.min(b,Y1)) + (b>Y1?70:0); return [L,R-L]; };
+  let h = `<div class="band">`+ C.eras.map(e=>{ const [L,W]=span(e.start,e.end); if(W<=0) return '';
+      return e.chart ? `<button class="era link" data-chart="${e.chart}" style="left:${L}px;width:${W}px" title="切換到：${esc(chartOf[e.chart].meta.short)}">${esc(e.name)} ↗</button>`
+                     : `<div class="era ${e.status}" style="left:${L}px;width:${W}px" title="${esc(e.name)}">${esc(e.name)}</div>`; }).join('') + `</div>`;
+  (C.bands||[]).forEach(row=>{ h += `<div class="band">` + row.map(r=>{ const [L,W]=span(r.start,r.end); if(W<=0) return '';
+      return `<div class="reign" style="left:${L}px;width:${W}px" title="${esc(r.name)}">${esc(r.name)}</div>`; }).join('') + `</div>`; });
+  const TICKS=C.meta.ticks;
+  let ticks=C.meta.scale.filter(s=>s.hl).map(s=>`<span class="zoomband" style="left:${X(s.from)}px;width:${X(s.to)-X(s.from)}px"></span>`).join('')
+    + TICKS.map(t=>`<span class="tick" style="left:${X(t.y)}px">${esc(t.label)}</span>`).join('');
   h += `<div class="axis">${ticks}</div>`;
   h += `<div id="lanes" style="position:relative">`;
-  laneCats.forEach(c=> h += `<div class="lane" data-c="${c}" data-lane="${c}"><span class="lane-label">${tag(c)}${esc(CATS[c].name)}</span></div>`);
-  h += `<div class="world-divider"><span>同時期的東亞與世界（2上、3上）</span></div>`;
-  h += `<div class="lane" data-c="世" data-lane="世"><span class="lane-label">${tag('世')}${esc(CATS['世'].name)}</span></div>`;
+  const lanes=laneCats.filter(c=>EV.some(e=>e.cat===c));
+  lanes.forEach(c=> h += `<div class="lane" data-c="${c}" data-lane="${c}"><span class="lane-label">${tag(c)}${esc(CATS[c].name)}</span></div>`);
+  if(EV.some(e=>e.cat==='世')){ lanes.push('世');
+    h += `<div class="world-divider"><span>${esc(C.meta.worldLabel||'同時期的世界')}</span></div>`;
+    h += `<div class="lane" data-c="世" data-lane="世"><span class="lane-label">${tag('世')}${esc(CATS['世'].name)}</span></div>`; }
+  if(UND.length) h += `<div class="themes" id="themes"><span>課文主題（課本沒有標明年代）</span></div>`;
   h += `<svg class="links" id="links"></svg></div>`;
   chart.innerHTML = h;
+  chart.querySelectorAll('.era.link').forEach(b=>b.onclick=()=>{ if(!drawer.hidden) close(); setChart(b.dataset.chart); });
   const lanesEl = chart.querySelector('#lanes');
-  // grid lines
-  for(const y of TICKS){ const g=document.createElement('div'); g.className='grid'; g.style.left=X(y)+'px'; lanesEl.appendChild(g); }
-  // place events with greedy row stacking per lane
-  const ROW=40, TOP=36;
-  [...laneCats,'世'].forEach(c=>{
-    const lane = chart.querySelector(`[data-lane="${c}"]`);
-    const rows=[]; // rightmost x per row
-    EV.filter(e=>e.cat===c).forEach(e=>{
-      const b=document.createElement('button'); b.className='ev'; b.dataset.c=e.cat; b.dataset.id=e.id;
-      b.innerHTML = `${tag(e.cat)}<span class="yr">${esc(e.yearLabel.replace('年',''))}</span><span class="nm">${esc(e.title)}</span>`;
+  for(const t of TICKS){ const g=document.createElement('div'); g.className='grid'; g.style.left=X(t.y)+'px'; lanesEl.appendChild(g); }
+  const mk = e => { const b=document.createElement('button'); b.className='ev'; b.dataset.c=e.cat; b.dataset.id=e.id;
+      b.innerHTML = `${tag(e.cat)}${e.undated?'':`<span class="yr">${esc(yl(e))}</span>`}<span class="nm">${esc(e.title)}</span>${isCross(e)?'<span class="x" title="和另一張時間軸有關">↗</span>':''}`;
       b.setAttribute('aria-label', `${CATS[e.cat].name}：${e.yearLabel} ${e.title}`);
-      b.onclick=()=>open(e.id);
-      lane.appendChild(b);
+      b.onclick=()=>open(e.id); return b; };
+  const ROW=40, TOP=36;
+  lanes.forEach(c=>{
+    const lane = chart.querySelector(`[data-lane="${c}"]`);
+    const rows=[];
+    EV.filter(e=>e.cat===c).forEach(e=>{
+      const b=mk(e); lane.appendChild(b);
       const x=X(e.year), w=b.offsetWidth;
       let r=rows.findIndex(rx=>rx + 8 <= x); if(r<0){ r=rows.length; rows.push(0); }
       rows[r]=x+w;
@@ -321,30 +361,32 @@ function buildChart(){
     });
     lane.style.height = (TOP + Math.max(1,rows.length)*ROW + 4)+'px';
   });
+  if(UND.length){ const t=chart.querySelector('#themes'); UND.forEach(e=>{ const b=mk(e); b.classList.add('static'); t.appendChild(b); }); }
   applyFilter();
   if(current) highlight(current);
 }
 
-/* list grouped by reign */
+/* list grouped by period */
 function buildList(){
-  const L=document.getElementById('list'); const groups=[];
-  EV.forEach(e=>{ const r=D.reigns.find(r=>e.year>=r.start && e.year<=r.end); const k=r?r.name:'其他';
+  const L=$('list'); const groups=[];
+  EV.forEach(e=>{ const r=(C.groups||[]).find(r=>e.year>=r.start && e.year<=r.end); const k=r?r.name:'其他';
     let g=groups.find(g=>g.k===k); if(!g){ g={k,r,items:[]}; groups.push(g);} g.items.push(e); });
-  L.innerHTML = groups.map(g=>`<div class="reign-group"><h3>${esc(g.k)}年間 <small>${g.r?g.r.start+'–'+g.r.end:''}</small></h3><div class="items">`+
-    g.items.map(e=>`<button class="item" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="t"><span class="yr">${esc(e.yearLabel)}</span>${esc(e.title)}</span><span class="where">${esc(shortWhere(e))}</span></button>`).join('')+
+  if(UND.length) groups.push({k:'沒有標明年代的課文主題',items:UND});
+  L.innerHTML = groups.map(g=>`<div class="reign-group"><h3>${esc(g.k)} <small>${g.r?esc(g.r.sub||''):''}</small></h3><div class="items">`+
+    g.items.map(e=>`<button class="item" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="t"><span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}</span><span class="where">${esc(shortWhere(e))}</span></button>`).join('')+
     `</div></div>`).join('');
   L.querySelectorAll('.item').forEach(b=>b.onclick=()=>open(b.dataset.id));
 }
 
 /* outline view */
 function buildOutline(){
-  const evAt = id => EV.filter(e=>e.path===id || (e.alsoIn||[]).includes(id));
+  const evAt = id => C.events.filter(e=>e.path===id || (e.alsoIn||[]).includes(id)).sort((a,b)=>a.year-b.year);
   const render = n => { const evs=evAt(n.id);
     return `<div class="node" data-l="${n.level}"><div class="row"><span class="lvl">${esc(LEVELS[n.level])}</span><span class="h">${esc(n.num)} ${esc(n.title)}</span>${
-      evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.yearLabel)}</span>${esc(e.title)}</button>`).join('')}</div>${
+      evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}</button>`).join('')}</div>${
       n.children?`<div class="kids">${n.children.map(render).join('')}</div>`:''}</div>`; };
-  const O=document.getElementById('outline');
-  O.innerHTML = D.outline.map(b=>`<div class="ob">${render(b)}</div>`).join('');
+  const O=$('outline');
+  O.innerHTML = C.outline.map(b=>`<div class="ob">${render(b)}</div>`).join('');
   O.querySelectorAll('.mini').forEach(b=>b.onclick=()=>open(b.dataset.id));
 }
 
@@ -354,22 +396,23 @@ function applyFilter(){
   document.querySelectorAll('.reign-group').forEach(g=>g.hidden = ![...g.querySelectorAll('.item')].some(i=>!i.hidden));
 }
 
-/* link arrows */
+/* link arrows (only between events of the chart on screen) */
 function highlight(id){
-  const svg=document.getElementById('links'); if(!svg) return;
+  const svg=$('links'); if(!svg) return;
   chart.classList.add('focus');
   chart.querySelectorAll('.ev').forEach(b=>b.classList.remove('sel','rel'));
   const e=byId[id]; const me=chart.querySelector(`.ev[data-id="${id}"]`); if(!me) return;
   me.classList.add('sel');
   const host=svg.parentElement.getBoundingClientRect();
   const box = el => { const r=el.getBoundingClientRect(); return {l:r.left-host.left, r:r.right-host.left, t:r.top-host.top, b:r.bottom-host.top, cy:(r.top+r.bottom)/2-host.top}; };
-  const col = c => getComputedStyle(document.querySelector(`.chip[data-c="${c}"]`)).getPropertyValue('--c') || 'currentColor';
+  const probe=document.createElement('span'); document.body.appendChild(probe);
+  const col = c => { probe.dataset.c=c; return getComputedStyle(probe).getPropertyValue('--c') || 'currentColor'; };
   let paths='', defs='';
   const draw=(fromEl,toEl,c,dashed,i)=>{
     const a=box(fromEl), b=box(toEl);
     const x1=a.l+12, y1= b.cy>a.cy ? a.b : a.t, x2=b.l+12, y2= b.cy>a.cy ? b.t : b.b;
-    const dy = (y2-y1)/2, bend = Math.abs(dy)<8 ? -40 : 0;
-    const d = Math.abs(y2-y1)<8 ? `M${a.r},${a.cy} C${a.r+40},${a.cy-36} ${b.l-40},${b.cy-36} ${b.l},${b.cy}` : `M${x1},${y1} C${x1},${y1+dy+bend} ${x2},${y2-dy+bend} ${x2},${y2}`;
+    const dy = (y2-y1)/2;
+    const d = Math.abs(b.cy-a.cy)<8 ? `M${a.r},${a.cy} C${a.r+40},${a.cy-36} ${b.l-40},${b.cy-36} ${b.l},${b.cy}` : `M${x1},${y1} C${x1},${y1+dy} ${x2},${y2-dy} ${x2},${y2}`;
     const color=col(c).trim();
     defs += `<marker id="m${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${color}"/></marker>`;
     paths += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" ${dashed?'stroke-dasharray="5 4"':''} marker-end="url(#m${i})" opacity=".9"/>`;
@@ -377,42 +420,49 @@ function highlight(id){
   let i=0;
   e.next.forEach(n=>{ const t=chart.querySelector(`.ev[data-id="${n.id}"]`); if(t){ t.classList.add('rel'); draw(me,t,e.cat,false,i++);} });
   (prevOf[id]||[]).forEach(p=>{ const s=chart.querySelector(`.ev[data-id="${p.id}"]`); if(s){ s.classList.add('rel'); draw(s,me,byId[p.id].cat,true,i++);} });
+  probe.remove();
   svg.setAttribute('width', svg.parentElement.scrollWidth); svg.setAttribute('height', svg.parentElement.scrollHeight);
   svg.innerHTML = `<defs>${defs}</defs>${paths}`;
-  // keep the selected event in view
   const r=me.getBoundingClientRect(), s=scroller.getBoundingClientRect();
-  if(r.left < s.left+LANE_LABEL || r.right > s.right) scroller.scrollTo({left: me.offsetLeft - s.width/3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  if(!me.classList.contains('static') && (r.left < s.left+LANE_LABEL || r.right > s.right)) scroller.scrollTo({left: me.offsetLeft - s.width/3, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
-function clearHighlight(){ chart.classList.remove('focus'); chart.querySelectorAll('.ev').forEach(b=>b.classList.remove('sel','rel')); const s=document.getElementById('links'); if(s) s.innerHTML=''; }
+function clearHighlight(){ chart.classList.remove('focus'); chart.querySelectorAll('.ev').forEach(b=>b.classList.remove('sel','rel')); const s=$('links'); if(s) s.innerHTML=''; }
 
 /* drawer */
-let current=null, lastFocus=null;
-const drawer=document.getElementById('drawer'), scrim=document.getElementById('scrim');
-const KW = []; EV.forEach(e=>(e.keywords||[]).forEach(k=>KW.push({k,id:e.id})));
-KW.sort((a,b)=>b.k.length-a.k.length);
-const KW_RE = KW.length ? new RegExp(KW.map(x=>x.k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g') : null;
-const kwId = k => (KW.find(x=>x.k===k)||{}).id;
+const drawer=$('drawer'), scrim=$('scrim');
+const KWMAP = {}; Object.values(byId).forEach(e=>(e.keywords||[]).forEach(k=>{ (KWMAP[k]=KWMAP[k]||[]).push(e.id); }));
+const KWS = Object.keys(KWMAP).sort((a,b)=>b.length-a.length);
+const reEsc = k => k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/* one pass over the text: keywords (linked or emphasised), 「quoted terms」, and dates */
+const TOK_RE = new RegExp(`(${KWS.map(reEsc).join('|')})|(「[^」]{1,16}」)|((?:約)?(?:西元前|西元)?\\d{1,5}(?:[～–]\\d{1,5})?(?:年代|年|世紀)(?:前期|中期|後期|初|末|前)?)`,'g');
+const kwId = (k,self) => { const ids=KWMAP[k]||[]; return ids.find(i=>byId[i].chart===self.chart && i!==self.id) || (ids.some(i=>i===self.id) ? null : ids.find(i=>byId[i].chart!==self.chart && byId[i].track!=='world')); };
 let mentioned = new Map();
 function linkify(text, selfId){
-  if(!KW_RE) return esc(text);
-  let out='', last=0; text.replace(KW_RE,(m,i)=>{ out+=esc(text.slice(last,i)); const id=kwId(m);
-    if(id && id!==selfId && !(byId[selfId] && byId[selfId].track==='world' && byId[id].track!=='world' && m==='開港通商')){ out+=`<button class="kw" data-c="${byId[id].cat}" data-go="${id}" title="前往：${esc(byId[id].title)}">${esc(m)}</button>`; if(!mentioned.has(id)) mentioned.set(id,m); }
-    else out+=esc(m); last=i+m.length; return m; });
+  const self=byId[selfId];
+  let out='', last=0; text.replace(TOK_RE,(m,kw,quote,date,i)=>{ out+=esc(text.slice(last,i)); last=i+m.length;
+    if(kw){ const id=kwId(m,self);
+      if(id && !(self.track==='world' && byId[id].track!=='world' && m==='開港通商')){ out+=`<button class="kw" data-c="${byId[id].cat}" data-go="${id}" title="前往：${esc(byId[id].title)}">${esc(m)}</button>`; if(!mentioned.has(id)) mentioned.set(id,m); }
+      else out+=`<b class="term">${esc(m)}</b>`; }
+    else if(quote) out+=`<b class="term">${esc(m)}</b>`;
+    else out+=`<span class="date">${esc(m)}</span>`;
+    return m; });
   return out+esc(text.slice(last));
 }
 const list = (title, arr, selfId) => arr && arr.length ? `<div class="sec"><h4>${title}</h4><ul>${arr.map(x=>`<li>${linkify(x,selfId)}</li>`).join('')}</ul></div>` : '';
 const figs = e => e.images && e.images.length ? `<div class="sec"><h4>課本圖片</h4><div class="figs${e.images.length===1?' one':''}">${e.images.map((im,i)=>`<figure class="fig"><button data-lb="${i}" aria-label="放大圖片"><img src="${esc(im.src)}" alt="${esc(im.caption)}" loading="lazy"></button><figcaption>${esc(im.caption)}<small>${esc(im.page)}</small></figcaption></figure>`).join('')}</div></div>` : '';
-const card = (id, why) => { const t=byId[id]; return `<button class="card" data-c="${t.cat}" data-go="${t.id}">${tag(t.cat)}<span class="t"><span class="yr">${esc(t.yearLabel)}</span>${esc(t.title)}</span><span class="arr" aria-hidden="true">›</span><span class="why">${esc(why)}</span></button>`; };
+const card = (id, why, self) => { const t=byId[id]; const x=t.chart!==self.chart;
+  return `<button class="card" data-c="${t.cat}" data-go="${t.id}">${tag(t.cat)}<span class="t"><span class="yr">${esc(t.undated?'':t.yearLabel)}</span>${esc(t.title)}</span><span class="arr" aria-hidden="true">${x?'↗':'›'}</span>${x?`<span class="xc">另一張時間軸：${esc(chartOf[t.chart].meta.short)}</span>`:''}<span class="why">${esc(why)}</span></button>`; };
 function open(id){
   const e=byId[id]; if(!e) return;
   if(drawer.hidden) lastFocus=document.activeElement;
+  if(e.chart!==C.id) setChart(e.chart);
   current=id; mentioned=new Map();
-  const mentionCards = e => { const shown=new Set([...e.next.map(n=>n.id),...(prevOf[e.id]||[]).map(n=>n.id)]); const rest=[...mentioned].filter(([mid])=>!shown.has(mid)); return rest.length?`<div class="sec"><h4>文中提到的相關事件</h4><div class="links-grid">${rest.map(([mid,k])=>card(mid,'文中提到「'+k+'」')).join('')}</div></div>`:''; };
+  const mentionCards = e => { const shown=new Set([...e.next.map(n=>n.id),...(prevOf[e.id]||[]).map(n=>n.id)]); const rest=[...mentioned].filter(([mid])=>!shown.has(mid)); return rest.length?`<div class="sec"><h4>文中提到的相關事件</h4><div class="links-grid">${rest.map(([mid,k])=>card(mid,'文中提到「'+k+'」',e)).join('')}</div></div>`:''; };
   const p=pathOf(e.path);
   const ladder = LEVELS.map((lv,i)=>{ const n=p[i]; return n ? `<li class="${i===p.length-1?'here':''}"><span>${lv}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>` : `<li class="empty"><span>${lv}</span>—</li>`; }).join('')
     + `<li><span></span><em class="pages">課本頁碼：${esc(e.pages)}</em></li>`;
   const also = (e.alsoIn||[]).map(a=>pathOf(a)).map(pp=>pp.map(n=>n.num+' '+n.title).join(' › '));
-  const idx=EV.indexOf(e), pv=EV[idx-1], nx=EV[idx+1];
+  const idx=EV.indexOf(e), pv=idx>=0?EV[idx-1]:null, nx=idx>=0?EV[idx+1]:null;
   drawer.dataset.c=e.cat;
   drawer.innerHTML = `
     <div class="d-head" data-c="${e.cat}">
@@ -428,8 +478,8 @@ function open(id){
       ${list('經過', e.process, id)}
       ${list('結果', e.results, id)}
       ${list('對後來的影響', e.influence, id)}
-      ${e.next.length?`<div class="sec"><h4>它影響了後來的事件</h4><div class="links-grid">${e.next.map(n=>card(n.id,n.why)).join('')}</div></div>`:''}
-      ${(prevOf[id]||[]).length?`<div class="sec"><h4>它的前因事件</h4><div class="links-grid">${prevOf[id].map(n=>card(n.id,n.why)).join('')}</div></div>`:''}
+      ${e.next.length?`<div class="sec"><h4>它影響了後來的事件</h4><div class="links-grid">${e.next.map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
+      ${(prevOf[id]||[]).length?`<div class="sec"><h4>它的前因事件</h4><div class="links-grid">${prevOf[id].map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
       ${mentionCards(e)}
       <div class="d-nav">
         ${pv?`<button data-go="${pv.id}"><small>‹ 時間上的前一件</small>${esc(pv.yearLabel)} ${esc(pv.title)}</button>`:'<span></span>'}
@@ -448,30 +498,32 @@ function open(id){
 function close(){
   drawer.hidden=true; scrim.hidden=true; current=null; clearHighlight();
   history.replaceState(null,'',location.pathname+location.search);
-  if(lastFocus && lastFocus.focus) lastFocus.focus();
+  if(lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
 }
 scrim.onclick=close;
-const lb=document.getElementById('lightbox'); let lbList=[], lbI=0;
-function showLB(){ const im=lbList[lbI]; document.getElementById('lbImg').src=im.src; document.getElementById('lbImg').alt=im.caption; document.getElementById('lbCap').textContent=im.caption+'（'+im.page+'）';
+const lb=$('lightbox'); let lbList=[], lbI=0;
+function showLB(){ const im=lbList[lbI]; $('lbImg').src=im.src; $('lbImg').alt=im.caption; $('lbCap').textContent=im.caption+'（'+im.page+'）';
   document.querySelector('.lb-nav').hidden = lbList.length<2; }
-function openLB(list,i){ lbList=list; lbI=i; showLB(); lb.hidden=false; document.getElementById('lbClose').focus(); }
+function openLB(list,i){ lbList=list; lbI=i; showLB(); lb.hidden=false; $('lbClose').focus(); }
 function closeLB(){ lb.hidden=true; }
-document.getElementById('lbClose').onclick=closeLB;
+$('lbClose').onclick=closeLB;
 lb.onclick=ev=>{ if(ev.target===lb) closeLB(); };
-document.getElementById('lbPrev').onclick=()=>{ lbI=(lbI-1+lbList.length)%lbList.length; showLB(); };
-document.getElementById('lbNext').onclick=()=>{ lbI=(lbI+1)%lbList.length; showLB(); };
-document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') closeLB(); if(ev.key==='ArrowRight') document.getElementById('lbNext').click(); if(ev.key==='ArrowLeft') document.getElementById('lbPrev').click(); return; } if(ev.key==='Escape' && !drawer.hidden) close(); });
+$('lbPrev').onclick=()=>{ lbI=(lbI-1+lbList.length)%lbList.length; showLB(); };
+$('lbNext').onclick=()=>{ lbI=(lbI+1)%lbList.length; showLB(); };
+document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') closeLB(); if(ev.key==='ArrowRight') $('lbNext').click(); if(ev.key==='ArrowLeft') $('lbPrev').click(); return; } if(ev.key==='Escape' && !drawer.hidden) close(); });
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
 const tabs=[['tab-time','view-time'],['tab-book','view-book']];
-tabs.forEach(([t,v])=>document.getElementById(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ document.getElementById(t2).setAttribute('aria-selected', t2===t); document.getElementById(v2).hidden = v2!==v; });
-  try{ localStorage.setItem('qing-tab', t);}catch(_){} if(t==='tab-time') buildChart(); });
+tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
+  try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); });
 
-buildList(); buildOutline();
-const startChart=()=>{ buildChart(); const id=location.hash.slice(1); if(byId[id]) open(id); };
+const hashId=location.hash.slice(1);
+let startId=null; try{ startId=localStorage.getItem('hist-chart'); }catch(_){}
+setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.charts[0].id));
+const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
-let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!document.getElementById('view-time').hidden) buildChart(); },150); });
-try{ if(localStorage.getItem('qing-tab')==='tab-book') document.getElementById('tab-book').click(); }catch(_){}
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
+try{ if(localStorage.getItem('hist-tab')==='tab-book') $('tab-book').click(); }catch(_){}
 })();
 </script>
