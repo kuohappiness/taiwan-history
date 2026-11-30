@@ -70,6 +70,7 @@ header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 .chart-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 .chart{position:relative}
 .band{position:relative;height:30px}
+.band-label{position:sticky;left:0;z-index:2;display:inline-flex;align-items:center;height:30px;width:92px;padding-left:10px;font-size:.74rem;font-weight:700;color:var(--muted);background:var(--bg)}
 .era{position:absolute;top:4px;height:24px;display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;border-radius:3px;white-space:nowrap;overflow:hidden}
 .era.active{background:var(--qing);color:var(--qing-ink);letter-spacing:.3em}
 .era.planned{background:repeating-linear-gradient(135deg,var(--sunk) 0 6px,transparent 6px 12px);border:1px dashed var(--planned);color:var(--muted);font-weight:500}
@@ -413,7 +414,8 @@ function buildChart(){
   let h = `<div class="band">`+ C.eras.map(e=>{ const [L,W]=span(e.start,e.end); if(W<=0) return '';
       return e.chart ? `<button class="era link" data-chart="${e.chart}" style="left:${L}px;width:${W}px" title="切換到：${esc(chartOf[e.chart].meta.short)}">${esc(e.name)} ↗</button>`
                      : `<div class="era ${e.status}" style="left:${L}px;width:${W}px" title="${esc(e.name)}">${esc(e.name)}</div>`; }).join('') + `</div>`;
-  (C.bands||[]).forEach(row=>{ h += `<div class="band">` + row.map(r=>{ const [L,W]=span(r.start,r.end); if(W<=0) return '';
+  (C.bands||[]).forEach(row=>{ const lab=Array.isArray(row)?'':row.label; if(!Array.isArray(row)) row=row.items;
+    h += `<div class="band">` + (lab?`<span class="band-label">${esc(lab)}</span>`:'') + row.map(r=>{ const [L,W]=span(r.start,r.end); if(W<=0) return '';
       return `<div class="reign" style="left:${L}px;width:${W}px" title="${esc(r.name)}">${esc(r.name)}</div>`; }).join('') + `</div>`; });
   const TICKS=C.meta.ticks;
   let ticks=C.meta.scale.filter(s=>s.hl).map(s=>`<span class="zoomband" style="left:${X(s.from)}px;width:${X(s.to)-X(s.from)}px"></span>`).join('')
