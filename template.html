@@ -259,6 +259,19 @@ body.gated .wrap,body.gated .drawer,body.gated .scrim{display:none!important}
 .editor small{opacity:.8}
 .notes-view{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
 .notes-empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:18px}
+mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl-y{background:#fff06b}.hl-g{background:#b6f2a6}.hl-p{background:#ffc2dc}
+:root[data-theme="dark"] .hl-y{background:#7a6a10}:root[data-theme="dark"] .hl-g{background:#2f6a2a}:root[data-theme="dark"] .hl-p{background:#7a2f52}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hl-y{background:#7a6a10}:root:not([data-theme="light"]) .hl-g{background:#2f6a2a}:root:not([data-theme="light"]) .hl-p{background:#7a2f52}}
+.hlbar{position:fixed;z-index:60;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:.82rem}
+.hlbar[hidden]{display:none}
+.hlbar button{border:2px solid var(--bg);width:26px;height:26px;border-radius:50%;cursor:pointer;padding:0}
+.hlbar .sw-y{background:#fff06b}.hlbar .sw-g{background:#b6f2a6}.hlbar .sw-p{background:#ffc2dc}
+.hlbar .rm{width:auto;height:auto;border-radius:999px;padding:3px 10px;background:transparent;color:var(--bg);border:1px solid var(--bg)}
+.hl-list{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.hl-list h4{margin:6px 0 0;font-size:.9rem;color:var(--muted)}
+.hl-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.hl-item small{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:50;max-width:calc(100% - 32px)}
 .card .xc{grid-column:2;font-size:.74rem;color:var(--c);font-weight:700}
 </style>
@@ -523,7 +536,7 @@ function linkify(text, selfId){
     return m; });
   return out+esc(text.slice(last));
 }
-const list = (title, arr, selfId) => arr && arr.length ? `<div class="sec"><h4>${title}</h4><ul>${arr.map(x=>`<li>${linkify(x,selfId)}</li>`).join('')}</ul></div>` : '';
+const list = (title, arr, selfId, key) => arr && arr.length ? `<div class="sec"><h4>${title}</h4><ul>${arr.map((x,i)=>`<li data-hk="${key}.${i}">${linkify(x,selfId)}</li>`).join('')}</ul></div>` : '';
 const figs = e => e.images && e.images.length ? `<div class="sec"><h4>課本圖片</h4><div class="figs${e.images.length===1?' one':''}">${e.images.map((im,i)=>`<figure class="fig"><button data-lb="${i}" aria-label="放大圖片"><img src="${esc(im.src)}" alt="${esc(im.caption)}" loading="lazy"></button><figcaption>${esc(im.caption)}<small>${esc(im.page)}</small></figcaption></figure>`).join('')}</div></div>` : '';
 const card = (id, why, self) => { const t=byId[id]; const x=t.chart!==self.chart;
   return `<button class="card" data-c="${t.cat}" data-go="${t.id}">${tag(t.cat)}<span class="t"><span class="yr">${esc(t.undated?'':t.yearLabel)}</span>${esc(t.title)}</span><span class="arr" aria-hidden="true">${x?'↗':'›'}</span>${x?`<span class="xc">另一張時間軸：${esc(chartOf[t.chart].meta.short)}</span>`:''}<span class="why">${esc(why)}</span></button>`; };
@@ -546,14 +559,14 @@ function open(id){
       <h2 id="dTitle">${esc(e.title)}</h2>
     </div>
     <div class="d-body">
-      <p class="summary">${linkify(e.summary,id)}</p>
+      <p class="summary" data-hk="summary">${linkify(e.summary,id)}</p>
       <div class="sec" id="myNotesTop" hidden></div>
       ${figs(e)}
       <div class="sec"><h4>你現在在課本的這裡</h4><ol class="ladder" data-c="${e.cat}">${ladder}</ol>${also.length?`<p class="note" style="margin-top:6px">也出現在：${also.map(esc).join('；')}</p>`:''}</div>
-      ${list('前因', e.causes, id)}
-      ${list('經過', e.process, id)}
-      ${list('結果', e.results, id)}
-      ${list('對後來的影響', e.influence, id)}
+      ${list('前因', e.causes, id, 'causes')}
+      ${list('經過', e.process, id, 'process')}
+      ${list('結果', e.results, id, 'results')}
+      ${list('對後來的影響', e.influence, id, 'influence')}
       ${e.next.length?`<div class="sec"><h4>它影響了後來的事件</h4><div class="links-grid">${e.next.map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
       ${(prevOf[id]||[]).length?`<div class="sec"><h4>它的前因事件</h4><div class="links-grid">${prevOf[id].map(n=>card(n.id,n.why,e)).join('')}</div></div>`:''}
       ${mentionCards(e)}
@@ -566,7 +579,7 @@ function open(id){
   drawer.hidden=false; scrim.hidden=false;
   drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
   drawer.querySelector('#dClose').onclick=close;
-  renderMyNotes(id);
+  renderMyNotes(id); applyHighlights(id);
   drawer.querySelectorAll('[data-lb]').forEach(b=>b.onclick=()=>openLB(e.images,+b.dataset.lb));
   drawer.querySelector('.d-body').scrollTop=0;
   drawer.querySelector('#dClose').focus({preventScroll:true});
@@ -618,7 +631,7 @@ function setNotes(list){
 function notesChanged(){
   refreshMarkers();
   $('noteCount').textContent = NOTES.list.length ? `(${NOTES.list.length})` : '';
-  if(current && !drawer.hidden && !editing) renderMyNotes(current);
+  if(current && !drawer.hidden && !editing){ const b=drawer.querySelector('.d-body'), st=b?b.scrollTop:0; open(current); const b2=drawer.querySelector('.d-body'); if(b2) b2.scrollTop=st; }
   if(!$('view-notes').hidden) buildNotesView();
 }
 function refreshMarkers(){
@@ -642,7 +655,7 @@ function wireNotes(root){
 }
 function renderMyNotes(id){
   const top=drawer.querySelector('#myNotesTop'), bot=drawer.querySelector('#myNotesBottom'); if(!top||!bot) return;
-  const ns=NOTES.byEvent[id]||[];
+  const ns=notesOf(id);
   top.hidden=!ns.length;
   top.innerHTML = ns.length ? `<div class="notes">${ns.map(n=>stickyHTML(n,id)).join('')}</div>` : '';
   wireNotes(top);
@@ -683,8 +696,10 @@ function startEdit(n){
 }
 function buildNotesView(){
   const v=$('notesView');
-  if(!NOTES.list.length){ v.innerHTML=`<div class="notes-empty">還沒有筆記。打開任何一個事件卡片，在最下面按「＋ 新增口訣／筆記」，就可以寫下自己的口訣。同一個口訣可以連到好幾個事件。</div>`; return; }
-  v.innerHTML = NOTES.list.map(n=>stickyHTML(n,null)).join('');
+  if(!NOTES.list.length){ v.innerHTML=`<div class="notes-empty">還沒有筆記。打開任何一個事件卡片，在最下面按「＋ 新增口訣／筆記」，就可以寫下自己的口訣；也可以直接選取卡片裡的文字，用螢光筆畫重點。</div>`; return; }
+  const ns=NOTES.list.filter(n=>!isHL(n)), hs=NOTES.list.filter(isHL);
+  v.innerHTML = ns.map(n=>stickyHTML(n,null)).join('') + (hs.length?`<div class="hl-list"><h4>我畫的螢光筆（${hs.length}）</h4>${hs.map(n=>{ const d=hlData(n); const e=byId[n.events[0]]; if(!d||!e) return '';
+      return `<button class="hl-item" data-go="${e.id}"><mark class="hl hl-${HL_COLORS[d.c]?d.c:'y'}">${esc(d.q)}</mark><small>${esc(evLabel(e.id))}</small></button>`; }).join('')}</div>`:'');
   wireNotes(v);
 }
 function renderGate(){
@@ -709,6 +724,79 @@ function renderAcct(){
     $('signIn').onclick=()=>NOTES.signIn&&NOTES.signIn();
   }
 }
+/* ===== 螢光筆 =====
+   A highlight is stored like a note (same storage, same Firestore rule):
+   {id, kind:'螢光', events:[eventId], text: JSON {q:quote, k:block key, s:start, e:end, c:color}, updated}. */
+const HL_COLORS={y:'黃',g:'綠',p:'粉'};
+const isHL = n => n.kind==='螢光';
+const hlData = n => { try{ const d=JSON.parse(n.text); return (d&&typeof d.q==='string')?d:null; }catch(_){ return null; } };
+const hlOf = id => (NOTES.byEvent[id]||[]).filter(isHL);
+const notesOf = id => (NOTES.byEvent[id]||[]).filter(n=>!isHL(n));
+function textNodesIn(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); const out=[]; let n; while((n=w.nextNode())) out.push(n); return out; }
+function wrapRange(el, s, e, cls, nid){
+  let pos=0;
+  for(const t of textNodesIn(el)){
+    const a=pos, b=pos+t.data.length; pos=b;
+    if(b<=s || a>=e) continue;
+    const from=Math.max(s,a)-a, to=Math.min(e,b)-a;
+    let node=t; if(from>0) node=node.splitText(from);
+    if(to-from<node.data.length) node.splitText(to-from);
+    const m=document.createElement('mark'); m.className='hl '+cls; m.dataset.hl=nid; node.parentNode.insertBefore(m,node); m.appendChild(node);
+  }
+}
+function applyHighlights(id){
+  const body=drawer.querySelector('.d-body'); if(!body) return;
+  hlOf(id).forEach(n=>{ const d=hlData(n); if(!d) return;
+    const el=body.querySelector(`[data-hk="${CSS.escape(d.k)}"]`); if(!el) return;
+    const txt=el.textContent; let s=d.s, e=d.e;
+    if(txt.slice(s,e)!==d.q){ const i=txt.indexOf(d.q); if(i<0) return; s=i; e=i+d.q.length; }
+    wrapRange(el,s,e,'hl-'+(HL_COLORS[d.c]?d.c:'y'),n.id);
+  });
+  body.querySelectorAll('mark.hl').forEach(m=>m.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); showHLMenu(m); });
+}
+function offsetIn(el, node, off){ let pos=0; for(const t of textNodesIn(el)){ if(t===node) return pos+off; pos+=t.data.length; } return -1; }
+const hlBar=document.createElement('div'); hlBar.className='hlbar'; hlBar.hidden=true; document.body.appendChild(hlBar);
+function placeBar(rect){ const W=window.innerWidth; hlBar.hidden=false;
+  const bw=hlBar.offsetWidth||180; let x=rect.left+rect.width/2-bw/2; x=Math.max(8,Math.min(W-bw-8,x));
+  const bh=hlBar.offsetHeight||40; const touch=matchMedia('(pointer: coarse)').matches; let y=touch?rect.bottom+14:rect.top-bh-10; if(!touch&&y<8) y=rect.bottom+10; if(touch&&y>window.innerHeight-bh-8) y=rect.top-bh-10; y=Math.max(8,Math.min(window.innerHeight-bh-8,y));
+  hlBar.style.left=x+'px'; hlBar.style.top=y+'px'; }
+function hideBar(){ hlBar.hidden=true; }
+let pendingSel=null;
+function checkSelection(){
+  if(drawer.hidden || editing) return;
+  const sel=window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount){ if(!hlBar.dataset.menu) hideBar(); return; }
+  const r=sel.getRangeAt(0);
+  const host=n=> (n.nodeType===1?n:n.parentElement)?.closest('[data-hk]');
+  const el=host(r.startContainer); if(!el || el!==host(r.endContainer) || !drawer.contains(el)){ hideBar(); return; }
+  let s=offsetIn(el,r.startContainer,r.startOffset), e=offsetIn(el,r.endContainer,r.endOffset);
+  if(r.startContainer.nodeType!==3 || r.endContainer.nodeType!==3){ hideBar(); return; }
+  const raw=el.textContent.slice(s,e); const lt=raw.length-raw.trimStart().length, rt=raw.length-raw.trimEnd().length;
+  s+=lt; e-=rt; if(e-s<1){ hideBar(); return; }
+  pendingSel={k:el.dataset.hk, s, e, q:el.textContent.slice(s,e)};
+  delete hlBar.dataset.menu;
+  hlBar.innerHTML=`<span>螢光筆</span>${Object.entries(HL_COLORS).map(([c,n])=>`<button class="sw-${c}" data-c="${c}" aria-label="${n}色螢光筆"></button>`).join('')}`;
+  hlBar.querySelectorAll('[data-c]').forEach(b=>{ b.onmousedown=ev=>ev.preventDefault(); b.onclick=()=>saveHL(b.dataset.c); });
+  placeBar(r.getBoundingClientRect());
+}
+async function saveHL(c){
+  const p=pendingSel; if(!p||!current) return; pendingSel=null; hideBar();
+  window.getSelection().removeAllRanges();
+  const note={id:newId(), kind:'螢光', text:JSON.stringify({q:p.q.slice(0,600),k:p.k,s:p.s,e:p.e,c}).slice(0,2000), events:[current], updated:Date.now()};
+  try{ await NB.save(note); }catch(err){ console.error(err); toast('螢光筆儲存失敗'); }
+}
+function showHLMenu(m){
+  const n=NOTES.list.find(x=>x.id===m.dataset.hl); if(!n) return;
+  hlBar.dataset.menu='1';
+  hlBar.innerHTML=`${Object.entries(HL_COLORS).map(([c,nm])=>`<button class="sw-${c}" data-c="${c}" aria-label="改成${nm}色"></button>`).join('')}<button class="rm">移除螢光</button>`;
+  hlBar.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{ hideBar(); delete hlBar.dataset.menu; const d=hlData(n); d.c=b.dataset.c;
+    try{ await NB.save({...n, text:JSON.stringify(d), updated:Date.now()}); }catch(err){ toast('儲存失敗'); } });
+  hlBar.querySelector('.rm').onclick=async()=>{ hideBar(); delete hlBar.dataset.menu; try{ await NB.remove(n.id); toast('已移除螢光'); }catch(err){ toast('移除失敗'); } };
+  placeBar(m.getBoundingClientRect());
+}
+document.addEventListener('selectionchange',()=>{ clearTimeout(checkSelection.t); checkSelection.t=setTimeout(checkSelection,250); });
+document.addEventListener('pointerdown',ev=>{ if(!hlBar.hidden && !hlBar.contains(ev.target) && !ev.target.closest('mark.hl')){ delete hlBar.dataset.menu; hideBar(); } });
+drawer.addEventListener('scroll',hideBar,true);
+
 NB=localBackend; setNotes(localBackend.load());
 async function initCloud(){
   renderAcct();
