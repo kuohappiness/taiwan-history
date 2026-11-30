@@ -1,6 +1,6 @@
 import json, pathlib
 root = pathlib.Path(__file__).parent
-ORDER = ['taiwan-early', 'qing-taiwan', 'japan-taiwan', 'postwar-taiwan', 'china-ancient', 'roc-mainland', 'prc-eastasia', 'world-ancient']
+ORDER = ['taiwan-early', 'qing-taiwan', 'japan-taiwan', 'postwar-taiwan', 'china-ancient', 'ming-qing', 'late-qing', 'roc-mainland', 'prc-eastasia', 'world-ancient', 'world-modern']
 charts = [json.loads((root/'data'/f'{n}.json').read_text()) for n in ORDER]
 shared = {k: charts[1].pop(k) for k in ('levels', 'categories')}
 for c in charts:
