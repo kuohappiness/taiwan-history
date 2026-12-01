@@ -61,6 +61,20 @@ header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 @media (max-width:760px){.chapters{grid-template-columns:1fr}}
 
 /* tabs */
+.search{position:relative;margin:4px 0 14px}
+.search input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 38px 10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.search input:focus{outline:2px solid var(--muted);outline-offset:1px}
+.search .clr{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px 8px}
+.sres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:min(70vh,560px);overflow:auto}
+.sres .cnt{font-size:.8rem;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.sres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit}
+.sres button:hover,.sres button.on{background:var(--sunk)}
+.sres .t{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sres .y{color:var(--muted);font-weight:400;font-size:.85rem}
+.sres .w{font-size:.78rem;color:var(--muted);margin-top:3px}
+.sres .sn{font-size:.85rem;margin-top:4px;color:var(--ink);opacity:.85}
+.sres mark{background:#ffe27a;color:#1c2220;border-radius:2px;padding:0 1px}
+.sres .none{padding:14px;color:var(--muted);font-size:.9rem}
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 14px;cursor:pointer;color:var(--muted);font-weight:500}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
@@ -290,6 +304,11 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box
 <div class="wrap">
   <div class="acct" id="acct" aria-live="polite"></div>
   <nav class="switch" id="switch" aria-label="選擇時間軸"></nav>
+  <div class="search" role="search">
+    <input id="q" type="text" enterkeyhint="search" placeholder="搜尋關鍵字：例如 鄭成功、白銀、啟蒙運動（搜尋全部年表）" aria-label="搜尋事件關鍵字" autocomplete="off" aria-controls="sres">
+    <button class="clr" id="qClr" aria-label="清除搜尋" hidden>✕</button>
+    <div class="sres" id="sres" hidden></div>
+  </div>
   <header>
     <div>
       <div class="eyebrow" id="hEyebrow"></div>
@@ -604,6 +623,45 @@ lb.onclick=ev=>{ if(ev.target===lb) closeLB(); };
 $('lbPrev').onclick=()=>{ lbI=(lbI-1+lbList.length)%lbList.length; showLB(); };
 $('lbNext').onclick=()=>{ lbI=(lbI+1)%lbList.length; showLB(); };
 document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') closeLB(); if(ev.key==='ArrowRight') $('lbNext').click(); if(ev.key==='ArrowLeft') $('lbPrev').click(); return; } if(ev.key==='Escape' && !drawer.hidden) close(); });
+
+/* keyword search across all charts */
+(function(){
+  const q=$('q'), box=$('sres'), clr=$('qClr');
+  const F=[['title',8],['keywords',6],['yearLabel',4],['summary',3],['causes',2],['process',2],['results',2],['influence',2]];
+  const txt=v=>Array.isArray(v)?v.join('　'):(v||'');
+  const IDX=Object.values(byId).map(e=>{ const parts=F.map(([k,w])=>[txt(e[k]),w]); parts.push([(e.images||[]).map(i=>i.caption).join('　'),1]); parts.push([pathOf(e.path).map(n=>n.title).join('　'),1]); return {e,parts,all:parts.slice(3).map(p=>p[0]).join('　'),head:parts.slice(0,3).map(p=>p[0]).join('　')}; });
+  let hits=[], sel=-1;
+  const hl=(t,terms)=>{ let h=esc(t); terms.forEach(w=>{ const ew=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); h=h.replace(new RegExp(ew,'gi'),m=>'<mark>'+m+'</mark>'); }); return h; };
+  const snip=(all,w)=>{ const i=all.toLowerCase().indexOf(w.toLowerCase()); if(i<0) return ''; const a=Math.max(0,i-24), b=Math.min(all.length,i+w.length+40); return (a?'…':'')+all.slice(a,b)+(b<all.length?'…':''); };
+  function run(){
+    const v=q.value.trim(); clr.hidden=!v;
+    if(!v){ box.hidden=true; return; }
+    const terms=v.split(/\s+/).filter(Boolean);
+    hits=IDX.map(r=>{ let sc=0; for(const w of terms){ const lw=w.toLowerCase(); let ok=false; for(const [t,wt] of r.parts){ if(t.toLowerCase().includes(lw)){ sc+=wt; ok=true; } } if(!ok) return null; } return {r,sc}; })
+      .filter(Boolean).sort((a,b)=>b.sc-a.sc || a.r.e.year-b.r.e.year).slice(0,60);
+    sel=-1;
+    box.innerHTML = hits.length ? `<div class="cnt">找到 ${hits.length===60?'60+':hits.length} 個事件（依相關程度排列）</div>`+hits.map(({r},i)=>{ const e=r.e, c=chartOf[e.chart];
+      return `<button data-id="${e.id}" data-i="${i}">
+        <div class="t">${tag(e.cat)}<span class="y">${esc(e.yearLabel)}</span><span>${hl(e.title,terms)}</span></div>
+        <div class="w">${esc(c.meta.book)}｜${esc(c.meta.short)}　›　${esc(shortWhere(e))}</div>
+        <div class="sn">${hl(snip(r.all,terms[0])||snip(r.all,terms[terms.length-1])||(e.summary||'').slice(0,70),terms)}</div></button>`; }).join('')
+      : `<div class="none">找不到「${esc(v)}」。試試較短的關鍵字，或換個說法。</div>`;
+    box.hidden=false;
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.id));
+  }
+  function go(id){ box.hidden=true; open(id); }
+  function mark(){ box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel)); const b=box.querySelector('button.on'); if(b) b.scrollIntoView({block:'nearest'}); }
+  let t; q.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(run,120); });
+  q.addEventListener('focus',()=>{ if(q.value.trim()) run(); });
+  q.addEventListener('keydown',ev=>{
+    if(ev.key==='ArrowDown'){ ev.preventDefault(); sel=Math.min(hits.length-1,sel+1); mark(); }
+    else if(ev.key==='ArrowUp'){ ev.preventDefault(); sel=Math.max(0,sel-1); mark(); }
+    else if(ev.key==='Enter'){ ev.preventDefault(); const h=hits[sel<0?0:sel]; if(h) go(h.r.e.id); }
+    else if(ev.key==='Escape'){ box.hidden=true; }
+  });
+  clr.onclick=()=>{ q.value=''; run(); q.focus(); };
+  document.addEventListener('click',ev=>{ if(!ev.target.closest('.search')) box.hidden=true; });
+})();
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
