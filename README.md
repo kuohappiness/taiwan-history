@@ -70,3 +70,4 @@ python3 build.py
 - 每題的作答畫面可由 `quiz-view/quiz-view.js` + `.css`（`window.QuizView.renderQuestion(el, q, ctx)`）提供，用在有 `keySpans` 的題目；其他題目用內建的簡易版。
 - 作答紀錄：沒登入存在瀏覽器（localStorage `hist-quiz`），登入後存在 Google 帳號，和筆記同一個 Firestore 位置 `historyNotes/{uid}/notes/r:<題目id>`（kind `作答`），不用改 Firebase 規則。
 - 錯題本：答錯就放進來；複習答對後隔 1、3、7 天再出現，連續答對 3 次移到「已學會」。
+- 課文面板（題目的「看課文」、課本架構的「📖 看課文」）可以選字畫螢光筆、加筆記：螢光筆存成 kind `螢光`（多一個欄位 `t` = 課文段落的標題 id，events 為空），筆記存成 kind `課文筆記`（text = JSON {t, k, x}），都和我的筆記一起同步，列在「我的筆記」。

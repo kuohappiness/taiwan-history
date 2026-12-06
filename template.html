@@ -374,7 +374,8 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 @keyframes flash{0%,40%{background:color-mix(in srgb,var(--shang) 30%,transparent)}100%{background:transparent}}
 .txtpanel{display:flex;flex-direction:column;gap:10px}
 .txtpanel .para{margin:0;line-height:1.85}
-.txtpanel mark{background:color-mix(in srgb,var(--shang) 35%,transparent);color:inherit}
+.txtpanel mark.kwm{background:none;color:inherit;border-bottom:3px solid var(--shang)}
+.txtbtn{display:inline-flex;align-items:center;border:1px dashed var(--wen);color:var(--wen);background:var(--surface);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:.85rem}
 </style>
 
 <section class="gate" id="gate" hidden>
@@ -590,6 +591,9 @@ function buildOutline(){
   const O=$('outline');
   O.innerHTML = C.outline.map(b=>`<div class="ob">${render(b)}</div>`).join('');
   O.querySelectorAll('.mini').forEach(b=>b.onclick=()=>open(b.dataset.id));
+  if(typeof QZ!=='undefined') O.querySelectorAll('.node').forEach(el=>{ const id=el.dataset.nid; if(!QZ.hasText(id)) return;
+    const b=document.createElement('button'); b.className='txtbtn'; b.textContent='📖 看課文'; b.onclick=()=>QZ.openTextPath(id, null);
+    el.querySelector('.row').appendChild(b); });
 }
 
 function applyFilter(){
@@ -656,7 +660,7 @@ const figs = e => e.images && e.images.length ? `<div class="sec"><h4>課本圖�
 const card = (id, why, self) => { const t=byId[id]; const x=t.chart!==self.chart;
   return `<button class="card" data-c="${t.cat}" data-go="${t.id}">${tag(t.cat)}<span class="t"><span class="yr">${esc(t.undated?'':t.yearLabel)}</span>${esc(t.title)}</span><span class="arr" aria-hidden="true">${x?'↗':'›'}</span>${x?`<span class="xc">另一張時間軸：${esc(chartOf[t.chart].meta.short)}</span>`:''}<span class="why">${esc(why)}</span></button>`; };
 function open(id){
-  const e=byId[id]; if(!e) return;
+  const e=byId[id]; if(!e) return; if(typeof QZ!=='undefined') QZ.clearText();
   if(drawer.hidden) lastFocus=document.activeElement;
   if(e.chart!==C.id) setChart(e.chart);
   current=id; mentioned=new Map();
@@ -788,6 +792,7 @@ function setNotes(list){
 function notesChanged(){
   refreshMarkers();
   $('noteCount').textContent = NOTES.list.length ? `(${NOTES.list.length})` : '';
+  if(!current && !drawer.hidden && !editing && typeof QZ!=='undefined' && QZ.textOpen()) QZ.rerenderText();
   if(current && !drawer.hidden && !editing){ const b=drawer.querySelector('.d-body'), st=b?b.scrollTop:0; open(current); const b2=drawer.querySelector('.d-body'); if(b2) b2.scrollTop=st; }
   if(!$('view-notes').hidden) buildNotesView();
 }
@@ -854,10 +859,16 @@ function startEdit(n){
 function buildNotesView(){
   const v=$('notesView');
   if(!NOTES.list.length){ v.innerHTML=`<div class="notes-empty">還沒有筆記。打開任何一個事件卡片，在最下面按「＋ 新增口訣／筆記」，就可以寫下自己的口訣；也可以直接選取卡片裡的文字，用螢光筆畫重點。</div>`; return; }
-  const ns=NOTES.list.filter(n=>!isHL(n)), hs=NOTES.list.filter(isHL);
+  const ns=NOTES.list.filter(n=>!isHL(n)&&!isTN(n)), hs=NOTES.list.filter(n=>isHL(n)&&!(hlData(n)||{}).t);
+  const tns=NOTES.list.filter(isTN), ths=NOTES.list.filter(n=>isHL(n)&&(hlData(n)||{}).t);
+  const secLabel = path => pathOf(path).slice(1).map(n=>(n.num+' '+n.title).trim()).join(' › ');
   v.innerHTML = ns.map(n=>stickyHTML(n,null)).join('') + (hs.length?`<div class="hl-list"><h4>我畫的螢光筆（${hs.length}）</h4>${hs.map(n=>{ const d=hlData(n); const e=byId[n.events[0]]; if(!d||!e) return '';
-      return `<button class="hl-item" data-go="${e.id}"><mark class="hl hl-${HL_COLORS[d.c]?d.c:'y'}">${esc(d.q)}</mark><small>${esc(evLabel(e.id))}</small></button>`; }).join('')}</div>`:'');
+      return `<button class="hl-item" data-go="${e.id}"><mark class="hl hl-${HL_COLORS[d.c]?d.c:'y'}">${esc(d.q)}</mark><small>${esc(evLabel(e.id))}</small></button>`; }).join('')}</div>`:'')
+    + (tns.length||ths.length?`<div class="hl-list"><h4>課文上的筆記與螢光筆（${tns.length+ths.length}）</h4>${tns.map(n=>{ const d=tnData(n);
+      return `<button class="hl-item" data-tpath="${esc(d.t||'')}" data-tkey="${esc(d.k||'')}"><span class="sticky" style="display:block;padding:6px 10px">${esc(d.x)}</span><small>課文：${esc(secLabel(d.t||''))}</small></button>`; }).join('')}${ths.map(n=>{ const d=hlData(n);
+      return `<button class="hl-item" data-tpath="${esc(d.t)}" data-tkey="${esc(d.x||'')}"><mark class="hl hl-${HL_COLORS[d.c]?d.c:'y'}">${esc(d.q)}</mark><small>課文：${esc(secLabel(d.t))}</small></button>`; }).join('')}</div>`:'');
   wireNotes(v);
+  v.querySelectorAll('[data-tpath]').forEach(b=>b.onclick=()=>QZ.openTextPath(b.dataset.tpath, b.dataset.tkey));
 }
 function renderGate(){
   const cfg=!!window.FIREBASE_CONFIG; const g=$('gate');
@@ -886,9 +897,12 @@ function renderAcct(){
    {id, kind:'螢光', events:[eventId], text: JSON {q:quote, k:block key, s:start, e:end, c:color}, updated}. */
 const HL_COLORS={y:'黃',g:'綠',p:'粉'};
 const isHL = n => n.kind==='螢光';
+const TN_KIND='課文筆記'; const isTN = n => n.kind===TN_KIND;
+const tnData = n => { try{ const d=JSON.parse(n.text); return d&&typeof d.x==='string'?d:{x:''}; }catch(_){ return {x:''}; } };
+const textNotes = path => NOTES.list.filter(n=>isTN(n)&&tnData(n).t===path);
 const hlData = n => { try{ const d=JSON.parse(n.text); return (d&&typeof d.q==='string')?d:null; }catch(_){ return null; } };
 const hlOf = id => (NOTES.byEvent[id]||[]).filter(isHL);
-const notesOf = id => (NOTES.byEvent[id]||[]).filter(n=>!isHL(n));
+const notesOf = id => (NOTES.byEvent[id]||[]).filter(n=>!isHL(n)&&!isTN(n));
 function textNodesIn(el){ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); const out=[]; let n; while((n=w.nextNode())) out.push(n); return out; }
 function wrapRange(el, s, e, cls, nid){
   let pos=0;
@@ -936,9 +950,11 @@ function checkSelection(){
   placeBar(r.getBoundingClientRect());
 }
 async function saveHL(c){
-  const p=pendingSel; if(!p||!current) return; pendingSel=null; hideBar();
+  const tx=!current&&QZ.textOpen();
+  const p=pendingSel; if(!p||(!current&&!tx)) return; pendingSel=null; hideBar();
   window.getSelection().removeAllRanges();
-  const note={id:newId(), kind:'螢光', text:JSON.stringify({q:p.q.slice(0,600),k:p.k,s:p.s,e:p.e,c}).slice(0,2000), events:[current], updated:Date.now()};
+  const note=current?{id:newId(), kind:'螢光', text:JSON.stringify({q:p.q.slice(0,600),k:p.k,s:p.s,e:p.e,c}).slice(0,2000), events:[current], updated:Date.now()}
+    :{id:newId(), kind:'螢光', text:JSON.stringify({q:p.q.slice(0,600),k:p.k,s:p.s,e:p.e,c,t:tx.sec.path,x:tx.key}).slice(0,2000), events:[], updated:Date.now()};
   try{ await NB.save(note); }catch(err){ console.error(err); toast('螢光筆儲存失敗'); }
 }
 function showHLMenu(m){
@@ -1064,11 +1080,19 @@ const QZ=(()=>{
   function leave(){ away=true; $('backQ').hidden=false; }
   function goEvent(id){ if(!byId[id]) return; leave(); $('tab-time').click(); open(id); }
   function whereOf(path){ if(!path||!nodes[path]) return ''; return pathOf(path).slice(1).map((n,i)=>i===0?n.num+' '+n.title:(n.num+' '+n.title).trim()).join(' › '); }
+  // 課文 sections from data/text/<冊>-L<nn>.json. A question may point into another lesson, so search every text file,
+  // preferring the question's own lesson; an exact section wins, else the deepest section that contains the heading.
+  function findSection(path, preferKey){
+    const keys=[preferKey, ...Object.keys(TEXTS).filter(k=>k!==preferKey)].filter(k=>k&&TEXTS[k]);
+    for(const k of keys){ const s=(TEXTS[k].sections||[]).find(x=>x.path===path); if(s) return {sec:s, key:k}; }
+    const anc=pathOf(path).map(n=>n.id).reverse().slice(1);
+    for(const a of anc) for(const k of keys){ const s=(TEXTS[k].sections||[]).find(x=>x.path===a&&(x.paras||[]).length); if(s) return {sec:s, key:k}; }
+    return null;
+  }
   function goText(path, kw, q){
     leave();
-    const key=q&&lessonKey(q.L), T=key&&TEXTS[key];
-    const sec=T&&(T.sections||[]).find(s=>s.path===path) || (T&&(T.sections||[]).find(s=>pathOf(s.path||'').some(n=>n.id===path)));
-    if(sec) return showTextPanel(sec, kw, path);
+    const f=findSection(path, q&&lessonKey(q.L));
+    if(f) return showTextPanel(f.sec, kw, f.key);
     const cid=chartOfNode(path, q&&q.L.chart);
     if(cid) setChart(cid); $('tab-book').click();
     const n=pathOf(path).length?[...document.querySelectorAll('#outline .node')].find(el=>el.dataset.nid===path):null;
@@ -1077,20 +1101,57 @@ const QZ=(()=>{
   function chartOfNode(path, prefer){ // outline ids can repeat across charts (e.g. the 篇 node), so search each chart's own tree
     const has=c=>{ const walk=l=>l.some(n=>n.id===path||(n.children&&walk(n.children))); return walk(c.outline); };
     if(prefer&&chartOf[prefer]&&has(chartOf[prefer])) return prefer; const c=D.charts.find(has); return c?c.id:prefer; }
-  function showTextPanel(sec, kw, path){
+  /* 課文 panel: same 螢光筆 as event cards (highlight note gets t = section path, events = []),
+     plus 課文筆記 notes {kind:'課文筆記', text: JSON {t: path, x: note}}. Both sync like 我的筆記. */
+  let TXT=null; // {sec, kw, key}
+  function showTextPanel(sec, kw, key, keepScroll){
     if(drawer.hidden) lastFocus=document.activeElement;
-    const kws=(kw||[]).filter(Boolean); const mk=s=>{ let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); kws.forEach(k=>{ h=h.split(esc(k)).join(`<mark>${esc(k)}</mark>`); }); return h; };
-    drawer.dataset.c='文'; current=null;
+    const st=keepScroll&&drawer.querySelector('.d-body')?drawer.querySelector('.d-body').scrollTop:null;
+    TXT={sec, kw, key};
+    const kws=(kw||[]).filter(Boolean); const mk=s=>{ let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); kws.forEach(k=>{ h=h.split(esc(k)).join(`<mark class="kwm">${esc(k)}</mark>`); }); return h; };
+    drawer.dataset.c='文'; current=null; editing=null;
+    const pp=pathOf(sec.path);
+    const tnotes=textNotes(sec.path);
     drawer.innerHTML=`<div class="d-head" data-c="文"><div class="d-meta"><span>課文</span><span>·</span><span>${esc(sec.page||'')}</span></div><button class="close" id="dClose" aria-label="關閉">✕</button><h2 id="dTitle">${esc(sec.title||'')}</h2></div>
-      <div class="d-body txtpanel"><ol class="ladder" data-c="文">${pathOf(sec.path||path).map((n,i)=>`<li class="${i===pathOf(sec.path||path).length-1?'here':''}"><span>${LEVELS[i]||''}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>`).join('')}</ol>
-      ${(sec.paras||[]).map(p=>`<p class="para">${mk(p)}</p>`).join('')}
-      ${(sec.helpers||[]).map(([t,x])=>`<div class="fq-box"><h4>${esc(t)}</h4><p>${mk(x)}</p></div>`).join('')}
-      ${(sec.events||[]).length?`<div class="sec"><h4>時間軸上的事件</h4><div class="links-grid">${sec.events.filter(id=>byId[id]).map(id=>`<button class="card" data-c="${byId[id].cat}" data-go="${id}">${tag(byId[id].cat)}<span class="t"><span class="yr">${esc(byId[id].yearLabel||'')}</span>${esc(byId[id].title)}</span><span class="arr">›</span></button>`).join('')}</div></div>`:''}</div>`;
+      <div class="d-body txtpanel"><ol class="ladder" data-c="文">${pp.map((n,i)=>`<li class="${i===pp.length-1?'here':''}"><span>${LEVELS[i]||''}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>`).join('')}</ol>
+      ${tnotes.length?`<div class="notes">${tnotes.map(n=>`<div class="sticky"><span class="k">✎ 我的筆記</span><div class="txt">${esc(tnData(n).x)}</div><div class="act"><button data-tedit="${esc(n.id)}">修改</button></div></div>`).join('')}</div>`:''}
+      ${(sec.paras||[]).map((p,i)=>`<p class="para" data-hk="p${i}">${mk(p)}</p>`).join('')}
+      ${(sec.helpers||[]).map(([t,x],i)=>`<div class="fq-box"><h4>${esc(t)}</h4><p data-hk="h${i}">${mk(x)}</p></div>`).join('')}
+      <p class="note">選取課文的字，就可以用螢光筆畫重點。</p>
+      <div id="txtNoteBox"><button class="addnote" id="txtAdd">＋ 在這段課文加筆記</button></div>
+      ${(sec.events||[]).filter(id=>byId[id]).length?`<div class="sec"><h4>時間軸上的事件</h4><div class="links-grid">${sec.events.filter(id=>byId[id]).map(id=>`<button class="card" data-c="${byId[id].cat}" data-go="${id}">${tag(byId[id].cat)}<span class="t"><span class="yr">${esc(byId[id].yearLabel||'')}</span>${esc(byId[id].title)}</span><span class="arr">›</span></button>`).join('')}</div></div>`:''}</div>`;
     drawer.hidden=false; scrim.hidden=false;
     drawer.querySelector('#dClose').onclick=close;
-    drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
-    const m=drawer.querySelector('mark'); if(m) m.scrollIntoView({block:'center'});
+    drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ TXT=null; open(b.dataset.go); });
+    $('txtAdd').onclick=()=>editTextNote({id:null, x:''});
+    drawer.querySelectorAll('[data-tedit]').forEach(b=>b.onclick=()=>{ const n=NOTES.list.find(x=>x.id===b.dataset.tedit); if(n) editTextNote({id:n.id, x:tnData(n).x}); });
+    applyTextHighlights(sec.path);
+    const body=drawer.querySelector('.d-body');
+    if(st!=null) body.scrollTop=st; else { const m=drawer.querySelector('mark.kwm'); if(m) m.scrollIntoView({block:'center'}); }
   }
+  function editTextNote(n){
+    const box=$('txtNoteBox'); editing={text:true};
+    box.innerHTML=`<div class="editor"><textarea id="tnText" maxlength="1800" placeholder="寫下這段課文的重點、口訣或自己的理解">${esc(n.x)}</textarea>
+      <div class="row">${n.id?'<button id="tnDel">刪除</button>':''}<button id="tnCancel">取消</button><button class="primary" id="tnSave">儲存</button></div>
+      <small>${NOTES.mode==='cloud'&&NOTES.user?'存在你的 Google 帳號，只有你看得到。':'存在這台裝置的瀏覽器。'}</small></div>`;
+    const ta=$('tnText'); ta.focus();
+    $('tnCancel').onclick=()=>{ editing=null; showTextPanel(TXT.sec, TXT.kw, TXT.key, true); };
+    $('tnSave').onclick=async()=>{ const x=ta.value.trim(); if(!x){ ta.focus(); return; } editing=null;
+      const note={id:n.id||newId(), kind:TN_KIND, text:JSON.stringify({t:TXT.sec.path, k:TXT.key, x:x.slice(0,1800)}), events:[], updated:Date.now()};
+      try{ await NB.save(note); toast('已儲存'); }catch(err){ console.error(err); toast('儲存失敗，請稍後再試'); } showTextPanel(TXT.sec, TXT.kw, TXT.key, true); };
+    if($('tnDel')) $('tnDel').onclick=async()=>{ editing=null; try{ await NB.remove(n.id); toast('已刪除'); }catch(err){ toast('刪除失敗'); } showTextPanel(TXT.sec, TXT.kw, TXT.key, true); };
+  }
+  function applyTextHighlights(path){
+    const body=drawer.querySelector('.d-body'); if(!body) return;
+    NOTES.list.filter(n=>isHL(n)&&(hlData(n)||{}).t===path).forEach(n=>{ const d=hlData(n);
+      const el=body.querySelector(`[data-hk="${CSS.escape(d.k)}"]`); if(!el) return;
+      const txt=el.textContent; let s=d.s, e=d.e;
+      if(txt.slice(s,e)!==d.q){ const i=txt.indexOf(d.q); if(i<0) return; s=i; e=i+d.q.length; }
+      wrapRange(el,s,e,'hl-'+(HL_COLORS[d.c]?d.c:'y'),n.id); });
+    body.querySelectorAll('mark.hl').forEach(m=>m.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); showHLMenu(m); });
+  }
+  function openTextPath(path, key){ const f=findSection(path, key); if(f) showTextPanel(f.sec, [], f.key); }
+  const hasText = path => Object.values(TEXTS).some(T=>(T.sections||[]).some(x=>x.path===path&&(x.paras||[]).length));
   $('backQ').onclick=()=>{ if(!drawer.hidden) close(); $(lastView).click(); requestAnimationFrame(()=>{ const c=$('qsCard'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); }); };
 
   /* ---------- fallback question view ---------- */
@@ -1156,7 +1217,8 @@ const QZ=(()=>{
     if($('wbGo')) $('wbGo').onclick=()=>start('錯題本：今天要複習', withGroups(nowL.map(r=>r.q)));
     wireItems(v);
   }
-  return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;}};
+  return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;},
+    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText};
 })();
 
 NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
