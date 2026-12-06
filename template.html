@@ -289,6 +289,92 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box
 .hl-item small{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:50;max-width:calc(100% - 32px)}
 .card .xc{grid-column:2;font-size:.74rem;color:var(--c);font-weight:700}
+/* ===== 題庫練習／錯題本 ===== */
+body.quizmode #switch, body.quizmode header, body.quizmode #chapters, body.quizmode #srcnote{display:none!important}
+.tabs .qtab{margin-left:auto}
+.qz{display:flex;flex-direction:column;gap:16px}
+.qz-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between}
+.qz-top h2{font-size:1.4rem}
+.qz-top p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.qz-stats{display:flex;gap:8px;flex-wrap:wrap}
+.qz-stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:.82rem;color:var(--muted)}
+.qz-stat b{display:block;font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.qz-mix{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qz-mix h3{font-size:1rem;margin-right:4px}
+.qz-mix label{display:inline-flex;align-items:center;gap:4px;font-size:.88rem;border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.qz-mix select{font:inherit;padding:3px 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.qbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.qbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.qbtn:disabled{opacity:.45;cursor:default}
+.qz-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.qz-book{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.qz-book h3{font-size:1.1rem;display:flex;align-items:baseline;gap:8px}
+.qz-book h3 small{font-family:var(--font-body);font-weight:400;font-size:.8rem;color:var(--muted)}
+.qz-les{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.qz-les .n{font-weight:700;color:var(--muted);font-size:.85rem}
+.qz-les .t{min-width:0;font-weight:500}
+.qz-les .m{grid-column:2;font-size:.78rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.qz-les .m .bad{color:var(--zheng);font-weight:700}
+.qz-les .go{grid-row:span 2;display:flex;gap:6px}
+.qz-les.empty .t{color:var(--muted);font-weight:400}
+.qz-bar{height:5px;border-radius:3px;background:var(--sunk);overflow:hidden;grid-column:2}
+.qz-bar i{display:block;height:100%;background:var(--nong)}
+/* session */
+.qs{display:flex;flex-direction:column;gap:12px;max-width:820px;width:100%;margin:0 auto}
+.qs-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.qs-head .where{font-size:.85rem;color:var(--muted);flex:1;min-width:0}
+.qs-prog{height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}
+.qs-prog i{display:block;height:100%;background:var(--wen);transition:width .2s}
+.qs-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.qs-nav{display:flex;justify-content:space-between;gap:8px}
+.qs-end{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.qs-end .score{font-family:var(--font-display);font-size:2rem;font-weight:800}
+/* fallback question view (replaced by quiz-view.js when present) */
+.fq-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}
+.fq-type{background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 8px;font-weight:700}
+.fq-where{cursor:pointer;border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0;font-size:.8rem}
+.fq-mat{background:var(--sunk);border-left:4px solid var(--muted);border-radius:6px;padding:10px 12px;white-space:pre-line}
+.fq-stem{font-size:1.08rem;font-weight:500;white-space:pre-line}
+.fq-opts{display:flex;flex-direction:column;gap:8px}
+.fq-opt{display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;align-items:start;text-align:left;border:1px solid var(--line);background:var(--surface);
+  border-radius:8px;padding:9px 12px;cursor:pointer;font-size:1rem}
+.fq-opt b{font-variant-numeric:tabular-nums}
+.fq-opt:hover:not(:disabled){border-color:var(--ink)}
+.fq-opt:disabled{cursor:default}
+.fq-opt.right{border-color:var(--nong);background:color-mix(in srgb,var(--nong) 12%,var(--surface))}
+.fq-opt.wrong{border-color:var(--zheng);background:color-mix(in srgb,var(--zheng) 12%,var(--surface))}
+.fq-opt small{display:block;color:var(--muted);font-size:.84rem;margin-top:2px}
+.fq-hintbtn{align-self:flex-start}
+.fq-box{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.fq-box h4{margin:0;font-size:.8rem;letter-spacing:.08em;color:var(--muted)}
+.fq-box p{margin:0;white-space:pre-line}
+.fq-res{font-weight:800;font-size:1.1rem}
+.fq-res.ok{color:var(--nong)} .fq-res.no{color:var(--zheng)}
+.fq-tip{background:var(--sticky);color:var(--sticky-ink);border-radius:6px;padding:8px 12px}
+.fq-links{display:flex;flex-wrap:wrap;gap:6px}
+.fq-links button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px 3px 4px;cursor:pointer;font-size:.85rem}
+.fq-links button.book{padding-left:12px}
+mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding:0 1px}
+/* 錯題本 */
+.wb-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.wb-sec h3{font-size:1rem;margin:4px 0 8px;display:flex;align-items:baseline;gap:8px}
+.wb-sec h3 small{font-family:var(--font-body);font-weight:400;color:var(--muted);font-size:.8rem}
+.wb-list{display:flex;flex-direction:column;gap:8px}
+.wb-item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--zheng);border-radius:8px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.wb-item.later{border-left-color:var(--shang)} .wb-item.done{border-left-color:var(--nong)}
+.wb-item .s{min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wb-item .m{font-size:.78rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.wb-item .a{grid-row:span 2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.wb-empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:18px}
+.etag{display:inline-block;border:1px solid color-mix(in srgb,var(--zheng) 50%,var(--line));color:var(--zheng);border-radius:4px;padding:0 6px;font-size:.75rem}
+/* 返回題目 */
+.backq{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:35;background:var(--wen);color:#fff;border:0;
+  border-radius:999px;padding:8px 18px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;font-size:.95rem}
+.node.flash>.row{animation:flash 2.2s ease-out}
+@keyframes flash{0%,40%{background:color-mix(in srgb,var(--shang) 30%,transparent)}100%{background:transparent}}
+.txtpanel{display:flex;flex-direction:column;gap:10px}
+.txtpanel .para{margin:0;line-height:1.85}
+.txtpanel mark{background:color-mix(in srgb,var(--shang) 35%,transparent);color:inherit}
 </style>
 
 <section class="gate" id="gate" hidden>
@@ -324,6 +410,8 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
     <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
     <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
+    <button role="tab" id="tab-quiz" class="qtab" aria-selected="false" aria-controls="view-quiz">題庫練習</button>
+    <button role="tab" id="tab-wrong" aria-selected="false" aria-controls="view-wrong">錯題本 <span id="wrongCount"></span></button>
   </div>
 
   <section id="view-time" role="tabpanel" aria-labelledby="tab-time" style="display:flex;flex-direction:column;gap:22px">
@@ -348,6 +436,9 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box
     <div class="notes-view" id="notesView"></div>
   </section>
 
+  <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden><div class="qz" id="quizView"></div></section>
+  <section id="view-wrong" role="tabpanel" aria-labelledby="tab-wrong" hidden><div class="qz" id="wrongView"></div></section>
+
   <p class="note" id="srcnote"></p>
   <p class="note copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於翰林出版及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
 </div>
@@ -357,6 +448,8 @@ mark.hl{color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;-webkit-box
 <div class="toast" id="toast" hidden role="status"></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
 
+<button class="backq" id="backQ" hidden>↩ 返回題目</button>
+<script>/*__QUIZVIEW__*/</script>
 <script type="application/json" id="timeline-data">/*__DATA__*/</script>
 <script>
 (function(){
@@ -490,7 +583,7 @@ function buildList(){
 function buildOutline(){
   const evAt = id => C.events.filter(e=>e.path===id || (e.alsoIn||[]).includes(id)).sort((a,b)=>a.year-b.year);
   const render = n => { const evs=evAt(n.id);
-    return `<div class="node" data-l="${n.level}"><div class="row"><span class="lvl">${esc(LEVELS[n.level])}</span><span class="h">${esc(n.num)} ${esc(n.title)}</span>${
+    return `<div class="node" data-l="${n.level}" data-nid="${n.id}"><div class="row"><span class="lvl">${esc(LEVELS[n.level])}</span><span class="h">${esc(n.num)} ${esc(n.title)}</span>${
       evs.map(e=>`<button class="mini" data-c="${e.cat}" data-id="${e.id}">${tag(e.cat)}<span class="yr">${esc(e.undated?'':e.yearLabel)}</span>${esc(e.title)}<span class="nmark" hidden>✎</span></button>`).join('')}</div>${
       n.children?`<div class="kids">${n.children.map(render).join('')}</div>`:''}</div>`; };
   const O=$('outline');
@@ -665,9 +758,11 @@ document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') 
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
-const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-notes','view-notes']];
+const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
-  try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView(); });
+  document.body.classList.toggle('quizmode', t==='tab-quiz'||t==='tab-wrong');
+  try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView();
+  if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
 /* ===== 我的筆記／口訣 =====
    A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
    One note can link several events (e.g. one 口訣 for three 民變).
@@ -684,6 +779,7 @@ const localBackend={
 };
 const newId=()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function setNotes(list){
+  if(NOTES.mode==='cloud') QZ.setRecs(list.filter(n=>n&&n.kind===REC_KIND)); list=list.filter(n=>n&&n.kind!==REC_KIND);
   NOTES.list=list.filter(n=>Array.isArray(n.events)).map(n=>({...n, events:n.events.filter(id=>byId[id])})).sort((a,b)=>(b.updated||0)-(a.updated||0));
   NOTES.byEvent={}; NOTES.list.forEach(n=>n.events.forEach(id=>(NOTES.byEvent[id]=NOTES.byEvent[id]||[]).push(n)));
   notesChanged();
@@ -857,7 +953,211 @@ document.addEventListener('selectionchange',()=>{ clearTimeout(checkSelection.t)
 document.addEventListener('pointerdown',ev=>{ if(!hlBar.hidden && !hlBar.contains(ev.target) && !ev.target.closest('mark.hl')){ delete hlBar.dataset.menu; hideBar(); } });
 drawer.addEventListener('scroll',hideBar,true);
 
-NB=localBackend; setNotes(localBackend.load());
+/* ===== 題庫練習／錯題本 =====
+   Questions: D.lessons[{book,lesson,title,chart,node,questions:[...]}] from data/quiz/<冊>-L<nn>.json.
+   One answer record per question, stored like a note (same storage + Firestore rule as 我的筆記):
+   {id:'r:'+qid, kind:'作答', events:[...], updated, text: JSON {q,n:tries,w:wrongs,c:last choice,ok,s:streak since wrong,d:due ms,m:mastered,e:錯因}}.
+   錯題本 = records with w>0. Review: wrong → due now; right in review → +1, +3, +7 days; 3 in a row → 已學會.
+   The per-question view comes from window.QuizView.renderQuestion (quiz-view.js) when present, else the fallback below. */
+const REC_KIND='作答', QLOCAL='hist-quiz', DAY=864e5, GAPS=[1,3,7];
+const QZ=(()=>{
+  const LESSONS=D.lessons||[], BOOKS=D.books||[], TEXTS=D.texts||{};
+  const QS={}; LESSONS.forEach(L=>(L.questions||[]).forEach(q=>{ q.L=L; QS[q.id]=q; }));
+  const lessonKey=L=>`${L.book}-L${String(L.lesson).padStart(2,'0')}`;
+  let REC={};                    // qid -> record data
+  let S=null;                    // current session {title, list:[qid], i, answers:{qid:{chosen,ok}}}
+  let away=false, lastView='tab-quiz';
+  const localQuiz={ load(){ try{ return JSON.parse(localStorage.getItem(QLOCAL)||'[]'); }catch(_){ return []; } },
+    persist(){ try{ localStorage.setItem(QLOCAL, JSON.stringify(Object.values(REC).map(toDoc))); }catch(_){ toast('這個瀏覽器不能儲存作答紀錄'); } } };
+  const toDoc=r=>({id:'r:'+r.q, kind:REC_KIND, text:JSON.stringify(r), events:((QS[r.q]||{}).events||[]).slice(0,30), updated:r.t||Date.now()});
+  function setRecs(docs){ const m={}; docs.forEach(d=>{ try{ const r=JSON.parse(d.text); if(r&&r.q) m[r.q]=r; }catch(_){ } }); REC=m; changed(); }
+  async function saveRec(r){ REC[r.q]=r; changed();
+    if(NOTES.mode==='cloud'&&NB&&NB.saveRaw){ try{ await NB.saveRaw(toDoc(r)); }catch(err){ console.error(err); toast('作答紀錄沒有存進帳號，請檢查網路'); } }
+    else localQuiz.persist(); }
+  function record(qid, ok, chosen, err){
+    const now=Date.now(), r={q:qid,n:0,w:0,s:0,d:0,m:false,...(REC[qid]||{})};
+    r.n++; r.c=chosen; r.ok=ok; r.t=now;
+    if(!ok){ r.w++; r.s=0; r.d=now; r.m=false; if(err) r.e=err; }
+    else if(r.w>0 && !r.m){ r.s++; if(r.s>=GAPS.length){ r.m=true; r.d=0; } else r.d=now+GAPS[r.s-1]*DAY; }
+    saveRec(r);
+  }
+  const wrongs=()=>Object.values(REC).filter(r=>r.w>0&&QS[r.q]);
+  const due=()=>wrongs().filter(r=>!r.m&&r.d<=Date.now());
+  function changed(){ const n=due().length; $('wrongCount').textContent=n?`(${n})`:''; 
+    if(!$('view-wrong').hidden) showWrong(); if(!$('view-quiz').hidden&&!S) showQuiz(); }
+  const stat=L=>{ const qs=L.questions||[]; const rs=qs.map(q=>REC[q.id]).filter(Boolean);
+    return {n:qs.length, done:rs.length, ok:rs.filter(r=>r.ok).length, wrong:rs.filter(r=>r.w>0&&!r.m).length}; };
+  const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  // keep 題組 members together and in order
+  function withGroups(ids){ const out=[], seen=new Set();
+    ids.forEach(id=>{ const q=QS[id]; if(seen.has(id)) return;
+      if(q.group){ const g=q.L.questions.filter(x=>x.group===q.group); g.forEach(x=>{ if(!seen.has(x.id)){ seen.add(x.id); out.push(x.id);} }); }
+      else { seen.add(id); out.push(id); } });
+    return out; }
+
+  /* ---------- 題庫 home ---------- */
+  function showQuiz(){ away=false; $('backQ').hidden=true; lastView='tab-quiz';
+    if(S) return renderSession();
+    const v=$('quizView'); const all=Object.values(QS), done=all.filter(q=>REC[q.id]);
+    const okRate=done.length?Math.round(done.filter(q=>REC[q.id].ok).length/done.length*100):0;
+    const byBook=b=>LESSONS.filter(L=>L.book===b);
+    v.innerHTML=`<div class="qz-top"><div><h2>題庫練習</h2><p>按冊、按課練習；做錯的題目自動放進錯題本，${NOTES.mode==='cloud'?'存在你的 Google 帳號，換裝置也看得到':'存在這台裝置的瀏覽器'}。</p></div>
+      <div class="qz-stats"><div class="qz-stat"><b>${done.length} / ${all.length}</b>做過的題目</div><div class="qz-stat"><b>${done.length?okRate+'%':'—'}</b>最近一次答對率</div><div class="qz-stat"><b>${due().length}</b>今天要複習的錯題</div></div></div>
+      <div class="qz-mix"><h3>會考混合練習</h3><span class="note">從勾選的冊隨機出題，沒做過和做錯過的題目優先</span>
+        ${BOOKS.map(b=>{ const n=byBook(b).reduce((s,L)=>s+(L.questions||[]).length,0); return `<label><input type="checkbox" value="${b}" ${n?'checked':'disabled'}>${b}${n?'':'（無題目）'}</label>`; }).join('')}
+        <select id="mixN" aria-label="題數">${[10,20,30,50].map(n=>`<option>${n}</option>`).join('')}</select><span>題</span>
+        <button class="qbtn primary" id="mixGo">開始</button></div>
+      <div class="qz-books">${BOOKS.map(b=>{ const Ls=byBook(b);
+        return `<div class="qz-book"><h3>${b}<small>${Ls.length?Ls.length+' 課':'課本還沒上傳'}</small></h3>${Ls.map(L=>{ const s=stat(L);
+          if(!s.n) return `<div class="qz-les empty"><span class="n">第${L.lesson}課</span><span class="t">${esc(L.title)}</span><span class="go"><span class="note">題目準備中</span></span><span class="m"></span></div>`;
+          return `<div class="qz-les"><span class="n">第${L.lesson}課</span><span class="t">${esc(L.title)}</span>
+            <span class="go">${s.wrong?`<button class="qbtn" data-lw="${lessonKey(L)}">錯題 ${s.wrong}</button>`:''}<button class="qbtn primary" data-lp="${lessonKey(L)}">${s.done&&s.done<s.n?'繼續':'練習'}</button></span>
+            <span class="m"><span>${s.n} 題</span><span>做過 ${s.done}</span>${s.done?`<span>答對 ${s.ok}</span>`:''}${s.wrong?`<span class="bad">錯題 ${s.wrong}</span>`:''}</span>
+            <span class="qz-bar"><i style="width:${s.n?Math.round(s.done/s.n*100):0}%"></i></span></div>`; }).join('')}</div>`; }).join('')}</div>`;
+    const byKey=k=>LESSONS.find(L=>lessonKey(L)===k);
+    v.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{ const L=byKey(b.dataset.lp); const ids=L.questions.map(q=>q.id);
+      const first=ids.findIndex(id=>!REC[id]); start(`${L.book} 第${L.lesson}課 ${L.title}`, ids, first>0?first:0); });
+    v.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>{ const L=byKey(b.dataset.lw);
+      start(`${L.book} 第${L.lesson}課 錯題`, withGroups(L.questions.filter(q=>REC[q.id]&&REC[q.id].w>0&&!REC[q.id].m).map(q=>q.id))); });
+    $('mixGo').onclick=()=>{ const bs=[...v.querySelectorAll('.qz-mix input:checked')].map(i=>i.value); const N=+$('mixN').value;
+      const pool=Object.values(QS).filter(q=>bs.includes(q.L.book)); if(!pool.length){ toast('請至少勾選一冊有題目的課本'); return; }
+      const w=q=>{ const r=REC[q.id]; return !r?3:(r.w>0&&!r.m?4:(r.ok?1:2)); };
+      const pick=pool.map(q=>({q,k:Math.random()**(1/w(q))})).sort((a,b)=>b.k-a.k).map(x=>x.q.id);
+      let ids=[]; for(const id of pick){ if(ids.length>=N) break; ids=withGroups([...ids,id]); }
+      start(`會考混合練習（${bs.join('、')}）`, ids); };
+  }
+  function start(title, ids, i=0){ if(!ids.length){ toast('沒有題目'); return; }
+    S={title, list:ids, i, answers:{}}; $('tab-quiz').click(); window.scrollTo({top:0}); }
+
+  /* ---------- session ---------- */
+  function renderSession(){
+    const v=$('quizView');
+    if(S.i>=S.list.length) return renderEnd();
+    const q=QS[S.list[S.i]]; const a=S.answers[q.id];
+    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">‹ 題庫</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
+      <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div>
+      <div class="qs-card" id="qsCard"></div>
+      <div class="qs-nav"><button class="qbtn" id="qsPrev" ${S.i?'':'disabled'}>‹ 上一題</button><button class="qbtn primary" id="qsNext" ${a?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看成績'}</button></div></div>`;
+    $('qsExit').onclick=()=>{ S=null; showQuiz(); };
+    $('qsPrev').onclick=()=>{ S.i--; renderSession(); };
+    $('qsNext').onclick=()=>{ S.i++; renderSession(); window.scrollTo({top:0,behavior:'smooth'}); };
+    const ctx={ answered:a||null, record:REC[q.id]||null,
+      onAnswer(qid, ok, errType, chosen){ if(S.answers[qid]) return; S.answers[qid]={ok,chosen}; record(qid, ok, chosen, errType||(!ok&&QS[qid].errorType)||null); $('qsNext').hidden=false; },
+      openEvent:id=>goEvent(id), openText:(path,kw)=>goText(path,kw,q), where:p=>whereOf(p) };
+    const R=(window.QuizView&&window.QuizView.renderQuestion)||renderFallback;
+    try{ R($('qsCard'), q, ctx); }catch(err){ console.error(err); renderFallback($('qsCard'), q, ctx); }
+  }
+  function renderEnd(){
+    const ids=S.list, ok=ids.filter(id=>S.answers[id]&&S.answers[id].ok), bad=ids.filter(id=>S.answers[id]&&!S.answers[id].ok);
+    $('quizView').innerHTML=`<div class="qs"><div class="qs-end"><div class="note">${esc(S.title)}</div><div class="score">${ok.length} / ${ids.length}</div>
+      <div>${bad.length?`做錯 ${bad.length} 題，已經放進錯題本。明天再複習一次，連續答對 3 次就算學會。`:'全部答對！'}</div>
+      ${bad.length?`<div class="wb-list">${bad.map(id=>itemHTML(id,'now')).join('')}</div>`:''}
+      <div class="qs-nav"><button class="qbtn" id="qeHome">回題庫</button>${bad.length?'<button class="qbtn primary" id="qeRedo">馬上重做錯的題目</button>':''}</div></div></div>`;
+    $('qeHome').onclick=()=>{ S=null; showQuiz(); };
+    if(bad.length) $('qeRedo').onclick=()=>start(S.title+'（重做錯題）', withGroups(bad));
+    wireItems($('quizView'));
+  }
+
+  /* ---------- 返回題目 + links to 時間軸／課本 ---------- */
+  function leave(){ away=true; $('backQ').hidden=false; }
+  function goEvent(id){ if(!byId[id]) return; leave(); $('tab-time').click(); open(id); }
+  function whereOf(path){ if(!path||!nodes[path]) return ''; return pathOf(path).slice(1).map((n,i)=>i===0?n.num+' '+n.title:(n.num+' '+n.title).trim()).join(' › '); }
+  function goText(path, kw, q){
+    leave();
+    const key=q&&lessonKey(q.L), T=key&&TEXTS[key];
+    const sec=T&&(T.sections||[]).find(s=>s.path===path) || (T&&(T.sections||[]).find(s=>pathOf(s.path||'').some(n=>n.id===path)));
+    if(sec) return showTextPanel(sec, kw, path);
+    const cid=chartOfNode(path, q&&q.L.chart);
+    if(cid) setChart(cid); $('tab-book').click();
+    const n=pathOf(path).length?[...document.querySelectorAll('#outline .node')].find(el=>el.dataset.nid===path):null;
+    if(n){ n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); n.scrollIntoView({block:'center',behavior:'smooth'}); }
+  }
+  function chartOfNode(path, prefer){ // outline ids can repeat across charts (e.g. the 篇 node), so search each chart's own tree
+    const has=c=>{ const walk=l=>l.some(n=>n.id===path||(n.children&&walk(n.children))); return walk(c.outline); };
+    if(prefer&&chartOf[prefer]&&has(chartOf[prefer])) return prefer; const c=D.charts.find(has); return c?c.id:prefer; }
+  function showTextPanel(sec, kw, path){
+    if(drawer.hidden) lastFocus=document.activeElement;
+    const kws=(kw||[]).filter(Boolean); const mk=s=>{ let h=esc(s); kws.forEach(k=>{ h=h.split(esc(k)).join(`<mark>${esc(k)}</mark>`); }); return h; };
+    drawer.dataset.c='文'; current=null;
+    drawer.innerHTML=`<div class="d-head" data-c="文"><div class="d-meta"><span>課文</span><span>·</span><span>${esc(sec.page||'')}</span></div><button class="close" id="dClose" aria-label="關閉">✕</button><h2 id="dTitle">${esc(sec.title||'')}</h2></div>
+      <div class="d-body txtpanel"><ol class="ladder" data-c="文">${pathOf(sec.path||path).map((n,i)=>`<li class="${i===pathOf(sec.path||path).length-1?'here':''}"><span>${LEVELS[i]||''}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>`).join('')}</ol>
+      ${(sec.paras||[]).map(p=>`<p class="para">${mk(p)}</p>`).join('')}
+      ${(sec.helpers||[]).map(([t,x])=>`<div class="fq-box"><h4>${esc(t)}</h4><p>${mk(x)}</p></div>`).join('')}
+      ${(sec.events||[]).length?`<div class="sec"><h4>時間軸上的事件</h4><div class="links-grid">${sec.events.filter(id=>byId[id]).map(id=>`<button class="card" data-c="${byId[id].cat}" data-go="${id}">${tag(byId[id].cat)}<span class="t"><span class="yr">${esc(byId[id].yearLabel||'')}</span>${esc(byId[id].title)}</span><span class="arr">›</span></button>`).join('')}</div></div>`:''}</div>`;
+    drawer.hidden=false; scrim.hidden=false;
+    drawer.querySelector('#dClose').onclick=close;
+    drawer.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>open(b.dataset.go));
+    const m=drawer.querySelector('mark'); if(m) m.scrollIntoView({block:'center'});
+  }
+  $('backQ').onclick=()=>{ if(!drawer.hidden) close(); $(lastView).click(); requestAnimationFrame(()=>{ const c=$('qsCard'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); }); };
+
+  /* ---------- fallback question view ---------- */
+  const LET='ABCDEFGH';
+  function markSpans(text, spans){ let h=esc(text); (spans||[]).forEach(s=>{ const t=esc(s.text||''); if(t) h=h.split(t).join(`<mark class="qk" title="${esc(s.tip||s.role||'')}">${t}</mark>`); }); return h; }
+  function renderFallback(el, q, ctx){
+    const a=ctx.answered; const where=whereOf(q.path);
+    el.innerHTML=`<div class="fq-meta"><span class="fq-type">${esc(q.type||'單選')}</span><span>${esc(q.L.book)} 第${q.L.lesson}課</span>${where?`<button class="fq-where" id="fqWhere">${esc(where)}</button>`:''}</div>
+      ${q.material?`<div class="fq-mat">${markSpans(q.material,q.keySpans)}</div>`:''}
+      <div class="fq-stem">${markSpans(q.stem,q.keySpans)}</div>
+      ${q.img?`<img src="${esc(q.img)}" alt="" style="max-width:100%;border-radius:8px;background:#fff">`:''}
+      <div class="fq-opts">${q.options.map((o,i)=>`<button class="fq-opt" data-i="${i}"><b>(${LET[i]})</b><span>${esc(o)}<small hidden></small></span></button>`).join('')}</div>
+      ${q.clue&&!a?`<button class="qbtn fq-hintbtn" id="fqHint">💡 卡住了？看「先圈哪些字」</button><div class="fq-box" id="fqClue" hidden><h4>題意辨識</h4><p>${esc(q.clue)}</p></div>`:''}
+      <div id="fqAfter"></div>`;
+    if($('fqWhere')) $('fqWhere').onclick=()=>ctx.openText(q.path, q.kw||[]);
+    const h=el.querySelector('#fqHint'); if(h) h.onclick=()=>{ h.hidden=true; el.querySelector('#fqClue').hidden=false; };
+    const show=(chosen)=>{ const ok=chosen===q.answer;
+      el.querySelectorAll('.fq-opt').forEach(b=>{ const i=+b.dataset.i; b.disabled=true; if(i===q.answer) b.classList.add('right'); else if(i===chosen) b.classList.add('wrong');
+        const why=(q.optionWhy||[])[i]; if(why){ const sm=b.querySelector('small'); sm.textContent=why; sm.hidden=false; } });
+      if(h){ h.hidden=true; }
+      const err=!ok&&((q.optionErr||[])[chosen]||q.errorType);
+      el.querySelector('#fqAfter').innerHTML=`<div class="fq-box"><div class="fq-res ${ok?'ok':'no'}">${ok?'✓ 答對了':`✗ 答錯了，正確答案是 (${LET[q.answer]})`} ${err?`<span class="etag">${esc(err)}</span>`:''}</div>
+        ${q.clue?`<h4>題意辨識（先圈哪些字）</h4><p>${esc(q.clue)}</p>`:''}
+        ${(q.clues||[]).length?`<h4>找線索</h4><p>${q.clues.map(esc).join(' → ')}</p>`:''}
+        <h4>詳解</h4><p>${esc(q.explain||'')}</p></div>
+        ${q.tip?`<div class="fq-tip">提醒：${esc(q.tip)}</div>`:''}
+        <div class="fq-links">${where?`<button class="book" data-text>📖 看課本：${esc(where)}</button>`:''}${(q.events||[]).filter(id=>byId[id]).map(id=>`<button data-ev="${id}" data-c="${byId[id].cat}">${tag(byId[id].cat)}時間軸：${esc(byId[id].yearLabel||'')} ${esc(byId[id].title)}</button>`).join('')}</div>`;
+      el.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>ctx.openEvent(b.dataset.ev));
+      const tb=el.querySelector('[data-text]'); if(tb) tb.onclick=()=>ctx.openText(q.path, q.kw||[]);
+      return ok; };
+    if(a) show(a.chosen);
+    else el.querySelectorAll('.fq-opt').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; const ok=show(i); ctx.onAnswer(q.id, ok, null, i); });
+  }
+
+  /* ---------- 錯題本 ---------- */
+  let wbBook='all';
+  function itemHTML(id, cls){ const q=QS[id], r=REC[id]||{};
+    const dd=r.d&&r.d>Date.now()?Math.ceil((r.d-Date.now())/DAY):0;
+    return `<div class="wb-item ${cls}"><span class="s">${esc(q.group&&q.material?'【題組】':'')}${esc(q.stem)}</span>
+      <span class="a">${cls==='done'?`<button class="qbtn" data-unm="${id}">移回錯題本</button>`:`<button class="qbtn" data-mst="${id}">我會了</button>`}<button class="qbtn primary" data-one="${id}">重做</button></span>
+      <span class="m"><span>${esc(q.L.book)} 第${q.L.lesson}課</span><span>錯 ${r.w||0} 次</span>${r.e?`<span class="etag">${esc(r.e)}</span>`:''}${cls==='later'?`<span>${dd} 天後複習</span>`:''}${cls!=='done'&&r.s?`<span>連續答對 ${r.s}/${GAPS.length}</span>`:''}</span></div>`; }
+  function wireItems(root){
+    root.querySelectorAll('[data-one]').forEach(b=>b.onclick=()=>start('錯題重做', withGroups([b.dataset.one])));
+    root.querySelectorAll('[data-mst]').forEach(b=>b.onclick=()=>{ const r={...REC[b.dataset.mst], m:true, d:0, t:Date.now()}; saveRec(r); toast('已移到「已學會」'); });
+    root.querySelectorAll('[data-unm]').forEach(b=>b.onclick=()=>{ const r={...REC[b.dataset.unm], m:false, s:0, d:Date.now(), t:Date.now()}; saveRec(r); });
+  }
+  function showWrong(){ away=false; $('backQ').hidden=true; lastView='tab-wrong';
+    const v=$('wrongView'); const now=Date.now();
+    const ws=wrongs().filter(r=>wbBook==='all'||QS[r.q].L.book===wbBook);
+    const order=(a,b)=>{ const qa=QS[a.q], qb=QS[b.q]; return BOOKS.indexOf(qa.L.book)-BOOKS.indexOf(qb.L.book) || qa.L.lesson-qb.L.lesson || a.q.localeCompare(b.q); };
+    const nowL=ws.filter(r=>!r.m&&r.d<=now).sort(order), later=ws.filter(r=>!r.m&&r.d>now).sort((a,b)=>a.d-b.d), done=ws.filter(r=>r.m).sort(order);
+    const books=BOOKS.filter(b=>wrongs().some(r=>QS[r.q].L.book===b));
+    const errs={}; ws.filter(r=>!r.m&&r.e).forEach(r=>errs[r.e]=(errs[r.e]||0)+1);
+    v.innerHTML=`<div class="qz-top"><div><h2>錯題本</h2><p>做錯的題目會自動放進來。今天要複習的做對了，隔 1 天、3 天、7 天再出現；連續答對 3 次就移到「已學會」。</p></div>
+        <div class="qz-stats"><div class="qz-stat"><b>${nowL.length}</b>今天要複習</div><div class="qz-stat"><b>${later.length}</b>之後再複習</div><div class="qz-stat"><b>${done.length}</b>已學會</div></div></div>
+      ${books.length>1?`<div class="wb-filters"><span class="note">範圍：</span>${['all',...books].map(b=>`<button class="chip" data-wb="${b}" aria-pressed="${wbBook===b}" style="padding-left:12px">${b==='all'?'全部':b}</button>`).join('')}</div>`:''}
+      ${Object.keys(errs).length?`<div class="wb-filters"><span class="note">我最常錯在：</span>${Object.entries(errs).sort((a,b)=>b[1]-a[1]).map(([e,n])=>`<span class="etag">${esc(e)} ${n}</span>`).join(' ')}</div>`:''}
+      ${!ws.length?`<div class="wb-empty">${wrongs().length?'這個範圍沒有錯題。':'還沒有錯題。到「題庫練習」做題目，答錯的會自動放進來。'}</div>`:''}
+      ${nowL.length?`<div class="wb-sec"><h3>今天要複習 <small>${nowL.length} 題</small> <button class="qbtn primary" id="wbGo">全部重做</button></h3><div class="wb-list">${nowL.map(r=>itemHTML(r.q,'now')).join('')}</div></div>`:''}
+      ${later.length?`<div class="wb-sec"><h3>之後再複習 <small>${later.length} 題</small></h3><div class="wb-list">${later.map(r=>itemHTML(r.q,'later')).join('')}</div></div>`:''}
+      ${done.length?`<div class="wb-sec"><h3>已學會 <small>${done.length} 題</small></h3><div class="wb-list">${done.map(r=>itemHTML(r.q,'done')).join('')}</div></div>`:''}`;
+    v.querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>{ wbBook=b.dataset.wb; showWrong(); });
+    if($('wbGo')) $('wbGo').onclick=()=>start('錯題本：今天要複習', withGroups(nowL.map(r=>r.q)));
+    wireItems(v);
+  }
+  return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;}};
+})();
+
+NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
 async function initCloud(){
   renderAcct();
   const cfg=window.FIREBASE_CONFIG; if(!cfg) return;
@@ -874,10 +1174,13 @@ async function initCloud(){
       if(unsub){ unsub(); unsub=null; }
       const google = u && u.providerData.some(p=>p.providerId==='google.com');
       NOTES.ready=true; NOTES.err=null; NOTES.user = google ? u : null;
-      if(!NOTES.user){ NOTES.mode='local'; NB=localBackend; setNotes(localBackend.load()); renderAcct(); return; }
+      if(!NOTES.user){ NOTES.mode='local'; NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load()); renderAcct(); return; }
       NOTES.mode='cloud';
       const col=F.collection(db,'historyNotes',u.uid,'notes');
-      NB={ async save(n){ await F.setDoc(F.doc(col,n.id), n); }, async remove(id){ await F.deleteDoc(F.doc(col,id)); } };
+      NB={ async save(n){ await F.setDoc(F.doc(col,n.id), n); }, async saveRaw(n){ await F.setDoc(F.doc(col,n.id), n); }, async remove(id){ await F.deleteDoc(F.doc(col,id)); } };
+      const pq=QZ.localQuiz.load();
+      if(pq.length){ try{ await Promise.all(pq.map(n=>F.setDoc(F.doc(col,n.id), {id:n.id,kind:n.kind,text:n.text,events:n.events||[],updated:n.updated||Date.now()})));
+        localStorage.removeItem(QLOCAL); toast(`已把這台裝置的 ${pq.length} 筆作答紀錄存進你的帳號`); }catch(err){ console.error(err); toast('作答紀錄上傳失敗，先留在這台裝置'); } }
       const pending=localBackend.load();
       if(pending.length){ try{ await Promise.all(pending.map(n=>F.setDoc(F.doc(col,n.id), {id:n.id,kind:n.kind,text:n.text,events:n.events,updated:n.updated||Date.now()})));
         localBackend.persist([]); toast(`已把這台裝置的 ${pending.length} 則筆記存進你的帳號`); }catch(err){ console.error(err); toast('筆記上傳失敗，先留在這台裝置'); } }
@@ -894,7 +1197,7 @@ setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.cha
 const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
-try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-notes') $(t).click(); }catch(_){}
+try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
 initCloud();
 })();
 </script>
