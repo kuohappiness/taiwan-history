@@ -58,9 +58,11 @@ data['texts'] = texts
 print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
 
 blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
-qv = root/'quiz-view.js'
-qvjs = qv.read_text().replace('</script', '<\\/script') if qv.exists() else ''
-html = (root/'template.html').read_text().replace('/*__DATA__*/', blob).replace('/*__QUIZVIEW__*/', qvjs)
+# per-question practice view (quiz-view/quiz-view.js + .css), inlined so the page stays one file
+qv = root/'quiz-view'
+qvjs = (qv/'quiz-view.js').read_text().replace('</script', '<\\/script') if (qv/'quiz-view.js').exists() else ''
+qvcss = (qv/'quiz-view.css').read_text().replace('</style', '') if (qv/'quiz-view.css').exists() else ''
+html = (root/'template.html').read_text().replace('/*__DATA__*/', blob).replace('/*__QUIZVIEW__*/', qvjs).replace('/*__QUIZCSS__*/', qvcss)
 (root/'history-timeline.html').write_text(html)
 print('ok', {c['id']: len(c['events']) for c in charts})
 

@@ -449,6 +449,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
 
 <button class="backq" id="backQ" hidden>↩ 返回題目</button>
+<style>/*__QUIZCSS__*/</style>
 <script>/*__QUIZVIEW__*/</script>
 <script type="application/json" id="timeline-data">/*__DATA__*/</script>
 <script>
@@ -1027,6 +1028,7 @@ const QZ=(()=>{
       start(`會考混合練習（${bs.join('、')}）`, ids); };
   }
   function start(title, ids, i=0){ if(!ids.length){ toast('沒有題目'); return; }
+    if(window.QuizView&&window.QuizView.reset) ids.forEach(id=>window.QuizView.reset(id));
     S={title, list:ids, i, answers:{}}; $('tab-quiz').click(); window.scrollTo({top:0}); }
 
   /* ---------- session ---------- */
@@ -1043,8 +1045,8 @@ const QZ=(()=>{
     $('qsNext').onclick=()=>{ S.i++; renderSession(); window.scrollTo({top:0,behavior:'smooth'}); };
     const ctx={ answered:a||null, record:REC[q.id]||null,
       onAnswer(qid, ok, errType, chosen){ if(S.answers[qid]) return; S.answers[qid]={ok,chosen}; record(qid, ok, chosen, errType||(!ok&&QS[qid].errorType)||null); $('qsNext').hidden=false; },
-      openEvent:id=>goEvent(id), openText:(path,kw)=>goText(path,kw,q), where:p=>whereOf(p) };
-    const R=(window.QuizView&&window.QuizView.renderQuestion)||renderFallback;
+      openEvent:id=>goEvent(id), openText:(path,kw)=>goText(path,kw,q), where:p=>whereOf(p), eventLabel:id=>byId[id]?evLabel(id):id };
+    const R=(window.QuizView&&(q.keySpans||[]).length)?window.QuizView.renderQuestion:renderFallback; // rich questions use quiz-view.js
     try{ R($('qsCard'), q, ctx); }catch(err){ console.error(err); renderFallback($('qsCard'), q, ctx); }
   }
   function renderEnd(){
@@ -1077,7 +1079,7 @@ const QZ=(()=>{
     if(prefer&&chartOf[prefer]&&has(chartOf[prefer])) return prefer; const c=D.charts.find(has); return c?c.id:prefer; }
   function showTextPanel(sec, kw, path){
     if(drawer.hidden) lastFocus=document.activeElement;
-    const kws=(kw||[]).filter(Boolean); const mk=s=>{ let h=esc(s); kws.forEach(k=>{ h=h.split(esc(k)).join(`<mark>${esc(k)}</mark>`); }); return h; };
+    const kws=(kw||[]).filter(Boolean); const mk=s=>{ let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); kws.forEach(k=>{ h=h.split(esc(k)).join(`<mark>${esc(k)}</mark>`); }); return h; };
     drawer.dataset.c='文'; current=null;
     drawer.innerHTML=`<div class="d-head" data-c="文"><div class="d-meta"><span>課文</span><span>·</span><span>${esc(sec.page||'')}</span></div><button class="close" id="dClose" aria-label="關閉">✕</button><h2 id="dTitle">${esc(sec.title||'')}</h2></div>
       <div class="d-body txtpanel"><ol class="ladder" data-c="文">${pathOf(sec.path||path).map((n,i)=>`<li class="${i===pathOf(sec.path||path).length-1?'here':''}"><span>${LEVELS[i]||''}</span><b>${esc(n.num)} ${esc(n.title)}</b></li>`).join('')}</ol>
