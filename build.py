@@ -17,8 +17,52 @@ for c in charts:
             assert n['id'] in ids, (e['id'], n['id'])
         for im in e.get('images', []):
             assert (root/im['src']).exists(), im['src']
+
+# 題庫: data/quiz/<冊>-L<nn>.json, one file per lesson (課). Lessons come from each chart's outline.
+import re
+BOOKS = ['1上', '1下', '2上', '2下', '3上', '3下']
+lessons = {}
+for c in charts:
+    blk = c['outline'][0]; book = blk['num'].split(' ')[0]
+    for ch in blk.get('children', []):
+        m = re.match(r'第(\d+)章$', ch.get('num', ''))
+        if m and (book, int(m.group(1))) not in lessons:
+            lessons[(book, int(m.group(1)))] = {'book': book, 'lesson': int(m.group(1)), 'title': ch['title'], 'chart': c['id'], 'node': ch['id']}
+outline_ids = {}
+for c in charts:
+    def walk(l):
+        for n in l:
+            outline_ids[n['id']] = c['id']; walk(n.get('children', []))
+    walk(c['outline'])
+qids = set(); nq = 0
+for f in sorted((root/'data'/'quiz').glob('*.json')):
+    qz = json.loads(f.read_text())
+    key = (qz['book'], qz['lesson']); assert key in lessons, (f.name, key)
+    L = lessons[key]
+    for k in ('keyPoints', 'pages', 'origin'):
+        if k in qz: L[k] = qz[k]
+    for q in qz['questions']:
+        assert q['id'] not in qids, q['id']; qids.add(q['id'])
+        assert len(q['options']) >= 2 and 0 <= q['answer'] < len(q['options']), q['id']
+        assert all(e in ids for e in q.get('events', [])), (q['id'], q.get('events'))
+        assert not q.get('path') or q['path'] in outline_ids, (q['id'], q['path'])
+        if q.get('img'): assert (root/q['img']).exists(), q['img']
+        q['book'], q['lesson'] = qz['book'], qz['lesson']
+    L['questions'] = qz['questions']; nq += len(qz['questions'])
+data['books'] = BOOKS
+data['lessons'] = sorted(lessons.values(), key=lambda L: (BOOKS.index(L['book']), L['lesson']))
+texts = {}
+for f in sorted((root/'data'/'text').glob('*.json')) if (root/'data'/'text').exists() else []:
+    t = json.loads(f.read_text()); texts[f.stem] = t
+data['texts'] = texts
+print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
+
 blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
-html = (root/'template.html').read_text().replace('/*__DATA__*/', blob)
+# per-question practice view (quiz-view/quiz-view.js + .css), inlined so the page stays one file
+qv = root/'quiz-view'
+qvjs = (qv/'quiz-view.js').read_text().replace('</script', '<\\/script') if (qv/'quiz-view.js').exists() else ''
+qvcss = (qv/'quiz-view.css').read_text().replace('</style', '') if (qv/'quiz-view.css').exists() else ''
+html = (root/'template.html').read_text().replace('/*__DATA__*/', blob).replace('/*__QUIZVIEW__*/', qvjs).replace('/*__QUIZCSS__*/', qvcss)
 (root/'history-timeline.html').write_text(html)
 print('ok', {c['id']: len(c['events']) for c in charts})
 
