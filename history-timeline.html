@@ -61,14 +61,19 @@ header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 @media (max-width:760px){.chapters{grid-template-columns:1fr}}
 
 /* tabs */
-.search{position:relative;margin:4px 0 14px}
+.search{position:relative}
 .search input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 38px 10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
 .search input:focus{outline:2px solid var(--muted);outline-offset:1px}
 .search .clr{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:4px 8px}
 .sres{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:min(70vh,560px);overflow:auto}
-.sres .cnt{font-size:.8rem;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
-.sres button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit}
-.sres button:hover,.sres button.on{background:var(--sunk)}
+.sres .cnt{font-size:.8rem;color:var(--muted);padding:8px 14px;border-bottom:1px solid var(--line)}
+.sres .kinds{display:flex;position:sticky;top:0;z-index:1;background:var(--surface);border-bottom:1px solid var(--line)}
+.sres .kinds button{flex:1;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:10px 4px;font:inherit;font-weight:700;cursor:pointer}
+.sres .kinds button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.sres .kinds button:disabled{opacity:.45;cursor:default}
+.sres .kinds small{font-weight:400;margin-left:4px}
+.sres .hit{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 14px;cursor:pointer;font:inherit}
+.sres .hit:hover,.sres .hit.on{background:var(--sunk)}
 .sres .t{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .sres .y{color:var(--muted);font-weight:400;font-size:.85rem}
 .sres .w{font-size:.78rem;color:var(--muted);margin-top:3px}
@@ -374,6 +379,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 @keyframes flash{0%,40%{background:color-mix(in srgb,var(--shang) 30%,transparent)}100%{background:transparent}}
 .txtpanel{display:flex;flex-direction:column;gap:10px}
 .txtpanel .para{margin:0;line-height:1.85}
+.txtpanel mark.found{background:#ffe27a;color:#1c2220;border-radius:2px}
 .txtpanel mark.kwm{background:none;color:inherit;border-bottom:3px solid var(--shang)}
 .txtbtn{display:inline-flex;align-items:center;border:1px dashed var(--wen);color:var(--wen);background:var(--surface);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:.85rem}
 </style>
@@ -389,13 +395,13 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   </div>
 </section>
 <div class="wrap">
-  <div class="acct" id="acct" aria-live="polite"></div>
-  <nav class="switch" id="switch" aria-label="選擇時間軸"></nav>
   <div class="search" role="search">
-    <input id="q" type="text" enterkeyhint="search" placeholder="搜尋關鍵字：例如 鄭成功、白銀、啟蒙運動（搜尋全部年表）" aria-label="搜尋事件關鍵字" autocomplete="off" aria-controls="sres">
+    <input id="q" type="text" enterkeyhint="search" placeholder="搜尋事件、課文、題目" aria-label="搜尋事件、課文和題目" autocomplete="off" aria-controls="sres">
     <button class="clr" id="qClr" aria-label="清除搜尋" hidden>✕</button>
     <div class="sres" id="sres" hidden></div>
   </div>
+  <div class="acct" id="acct" aria-live="polite"></div>
+  <nav class="switch" id="switch" aria-label="選擇時間軸"></nav>
   <header>
     <div>
       <div class="eyebrow" id="hEyebrow"></div>
@@ -642,6 +648,8 @@ D.charts.forEach(c=>{
 Object.values(byId).forEach(e=>{ e.next=e.next.filter(x=>byId[x.id]); e.next.forEach(x=>{ (prevOf[x.id]=prevOf[x.id]||[]).push({id:e.id,why:x.why}); }); });
 const isCross = e => e.next.some(n=>byId[n.id].chart!==e.chart) || (prevOf[e.id]||[]).some(p=>byId[p.id].chart!==e.chart);
 const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// a 課文 section can be finer than the outline (no node of its own): hang it under its parent so pathOf works
+Object.values(D.texts||{}).forEach(T=>(T.sections||[]).forEach(x=>{ if(!nodes[x.path]) nodes[x.path]={n:{id:x.path,num:x.num||'',title:x.title||''},parent:nodes[x.parent]?x.parent:null}; }));
 const pathOf = id => { const out=[]; let cur=id; while(cur){ out.unshift(nodes[cur].n); cur=nodes[cur].parent; } return out; };
 const shortWhere = e => pathOf(e.path).slice(1).map((n,i)=> i===0 ? n.num : (n.num+' '+n.title).trim()).join(' › ');
 const tag = c => `<span class="tag" data-c="${c}" aria-hidden="true">${c}</span>`;
@@ -898,40 +906,65 @@ $('lbPrev').onclick=()=>{ lbI=(lbI-1+lbList.length)%lbList.length; showLB(); };
 $('lbNext').onclick=()=>{ lbI=(lbI+1)%lbList.length; showLB(); };
 document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') closeLB(); if(ev.key==='ArrowRight') $('lbNext').click(); if(ev.key==='ArrowLeft') $('lbPrev').click(); return; } if(ev.key==='Escape' && !drawer.hidden) close(); });
 
-/* keyword search across all charts */
+/* keyword search: 事件 (all charts), 課文 (data/text) and 題目 (data/quiz), shown as three tabs */
 (function(){
-  const q=$('q'), box=$('sres'), clr=$('qClr');
-  const F=[['title',8],['keywords',6],['yearLabel',4],['summary',3],['causes',2],['process',2],['results',2],['influence',2]];
+  const q=$('q'), box=$('sres'), clr=$('qClr'), MAX=60;
+  const norm=s=>s.toLowerCase().replace(/台/g,'臺'); // the textbook writes 臺; students often type 台. Keeps length, so offsets still match.
   const txt=v=>Array.isArray(v)?v.join('　'):(v||'');
-  const IDX=Object.values(byId).map(e=>{ const parts=F.map(([k,w])=>[txt(e[k]),w]); parts.push([(e.images||[]).map(i=>i.caption).join('　'),1]); parts.push([pathOf(e.path).map(n=>n.title).join('　'),1]); return {e,parts,all:parts.slice(3).map(p=>p[0]).join('　'),head:parts.slice(0,3).map(p=>p[0]).join('　')}; });
-  let hits=[], sel=-1;
-  const hl=(t,terms)=>{ let h=esc(t); terms.forEach(w=>{ const ew=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); h=h.replace(new RegExp(ew,'gi'),m=>'<mark>'+m+'</mark>'); }); return h; };
-  const snip=(all,w)=>{ const i=all.toLowerCase().indexOf(w.toLowerCase()); if(i<0) return ''; const a=Math.max(0,i-24), b=Math.min(all.length,i+w.length+40); return (a?'…':'')+all.slice(a,b)+(b<all.length?'…':''); };
+  const plain=v=>txt(v).replace(/\*\*/g,'');
+  const row=(parts,from,x)=>({...x, parts:parts.map(([t,w])=>[norm(t),w]), all:parts.slice(from).map(p=>p[0]).join('　')});
+  const F=[['title',8],['keywords',6],['yearLabel',4],['summary',3],['causes',2],['process',2],['results',2],['influence',2]];
+  const EVS=Object.values(byId).map(e=>row([...F.map(([k,w])=>[txt(e[k]),w]), [(e.images||[]).map(i=>i.caption).join('　'),1], [pathOf(e.path).map(n=>n.title).join('　'),1]],3,{e}));
+  const lessonName=L=>`${L.book} 第${L.lesson}課 ${L.title}`;
+  const TXS=Object.entries(D.texts||{}).flatMap(([key,T])=>(T.sections||[]).filter(s=>(s.paras||[]).length||(s.helpers||[]).length)
+    .map(sec=>row([[sec.title||'',8],[plain(sec.paras),3],[(sec.helpers||[]).map(h=>plain(h)).join('　'),2]],1,{sec,key,T})));
+  // Only what the student sees before answering is searched, so results never give the answer away.
+  const QUS=(D.lessons||[]).flatMap(L=>(L.questions||[]).map(x=>row([[plain(x.stem),5],[plain(x.material),3],[plain(x.options),2]],1,{x,L})));
+  const KINDS=[['ev','事件',EVS],['tx','課文',TXS],['qu','題目',QUS]];
+  let res={}, kind='ev', picked=null, terms=[], sel=-1;
+  const reOf=w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[台臺]/g,'[台臺]');
+  const hl=t=>esc(t).replace(new RegExp(terms.map(reOf).sort((a,b)=>b.length-a.length).join('|'),'gi'),m=>'<mark>'+m+'</mark>');
+  const snip=all=>{ const n=norm(all), i=terms.map(w=>n.indexOf(norm(w))).find(i=>i>=0); if(i===undefined) return all.slice(0,70)+(all.length>70?'…':'');
+    const a=Math.max(0,i-24), b=Math.min(all.length,i+64); return (a?'…':'')+all.slice(a,b)+(b<all.length?'…':''); };
+  const find=(rows,by)=>rows.map(r=>{ let sc=0; for(const w of terms){ const lw=norm(w); let ok=false; for(const [t,wt] of r.parts) if(t.includes(lw)){ sc+=wt; ok=true; } if(!ok) return null; } return {r,sc}; })
+    .filter(Boolean).sort((a,b)=>b.sc-a.sc||(by?by(a.r,b.r):0)).map(h=>h.r);
+  const VIEW={
+    ev:({e,all})=>`<div class="t">${tag(e.cat)}<span class="y">${esc(e.yearLabel)}</span><span>${hl(e.title)}</span></div>
+      <div class="w">${esc(chartOf[e.chart].meta.book)}｜${esc(chartOf[e.chart].meta.short)}　›　${esc(shortWhere(e))}</div><div class="sn">${hl(snip(all))}</div>`,
+    tx:({sec,T,all})=>`<div class="t"><span>${hl(sec.title||'')}</span></div>
+      <div class="w">${esc(lessonName(T))}${sec.page?'　'+esc(sec.page):''}</div><div class="sn">${hl(snip(all))}</div>`,
+    qu:({x,L,all})=>`<div class="t"><span>${hl(plain(x.stem))}</span></div>
+      <div class="w">${esc(lessonName(L))}</div><div class="sn">${hl(snip(all))}</div>`};
+  const GO={ev:r=>open(r.e.id), tx:r=>QZ.openFound(r.sec,r.key,terms.map(norm),norm), qu:r=>QZ.openQuestion(r.x.id)};
   function run(){
     const v=q.value.trim(); clr.hidden=!v;
-    if(!v){ box.hidden=true; return; }
-    const terms=v.split(/\s+/).filter(Boolean);
-    hits=IDX.map(r=>{ let sc=0; for(const w of terms){ const lw=w.toLowerCase(); let ok=false; for(const [t,wt] of r.parts){ if(t.toLowerCase().includes(lw)){ sc+=wt; ok=true; } } if(!ok) return null; } return {r,sc}; })
-      .filter(Boolean).sort((a,b)=>b.sc-a.sc || a.r.e.year-b.r.e.year).slice(0,60);
-    sel=-1;
-    box.innerHTML = hits.length ? `<div class="cnt">找到 ${hits.length===60?'60+':hits.length} 個事件（依相關程度排列）</div>`+hits.map(({r},i)=>{ const e=r.e, c=chartOf[e.chart];
-      return `<button data-id="${e.id}" data-i="${i}">
-        <div class="t">${tag(e.cat)}<span class="y">${esc(e.yearLabel)}</span><span>${hl(e.title,terms)}</span></div>
-        <div class="w">${esc(c.meta.book)}｜${esc(c.meta.short)}　›　${esc(shortWhere(e))}</div>
-        <div class="sn">${hl(snip(r.all,terms[0])||snip(r.all,terms[terms.length-1])||(e.summary||'').slice(0,70),terms)}</div></button>`; }).join('')
-      : `<div class="none">找不到「${esc(v)}」。試試較短的關鍵字，或換個說法。</div>`;
-    box.hidden=false;
-    box.querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.id));
+    if(!v){ box.hidden=true; picked=null; return; }
+    terms=v.split(/\s+/);
+    res={ev:find(EVS,(a,b)=>a.e.year-b.e.year), tx:find(TXS), qu:find(QUS)};
+    kind=picked&&res[picked].length?picked:(KINDS.find(([k])=>res[k].length)||KINDS[0])[0];
+    draw();
   }
-  function go(id){ box.hidden=true; open(id); }
-  function mark(){ box.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel)); const b=box.querySelector('button.on'); if(b) b.scrollIntoView({block:'nearest'}); }
+  function draw(){
+    sel=-1; const hits=res[kind];
+    box.innerHTML=KINDS.some(([k])=>res[k].length)
+      ? `<div class="kinds">${KINDS.map(([k,name])=>`<button data-k="${k}" aria-pressed="${k===kind}" ${res[k].length?'':'disabled'}>${name}<small>${res[k].length}</small></button>`).join('')}</div>`
+        +(hits.length>MAX?`<div class="cnt">先列出最相關的 ${MAX} 筆，多打一個詞可以縮小範圍</div>`:'')
+        +hits.slice(0,MAX).map((r,i)=>`<button class="hit" data-i="${i}">${VIEW[kind](r)}</button>`).join('')
+      : `<div class="none">找不到「${esc(q.value.trim())}」。試試較短的關鍵字，或換個說法。</div>`;
+    box.hidden=false; box.scrollTop=0;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); kind=picked=b.dataset.k; draw(); q.focus({preventScroll:true}); });
+    box.querySelectorAll('.hit').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  }
+  function go(i){ const r=res[kind][i]; if(!r) return; box.hidden=true; GO[kind](r); }
+  function mark(){ const bs=box.querySelectorAll('.hit'); bs.forEach((b,i)=>b.classList.toggle('on',i===sel)); if(bs[sel]) bs[sel].scrollIntoView({block:'nearest'}); }
   let t; q.addEventListener('input',()=>{ clearTimeout(t); t=setTimeout(run,120); });
-  q.addEventListener('focus',()=>{ if(q.value.trim()) run(); });
+  q.addEventListener('focus',()=>{ if(q.value.trim()&&box.hidden) run(); });
   q.addEventListener('keydown',ev=>{
-    if(ev.key==='ArrowDown'){ ev.preventDefault(); sel=Math.min(hits.length-1,sel+1); mark(); }
-    else if(ev.key==='ArrowUp'){ ev.preventDefault(); sel=Math.max(0,sel-1); mark(); }
-    else if(ev.key==='Enter'){ ev.preventDefault(); const h=hits[sel<0?0:sel]; if(h) go(h.r.e.id); }
-    else if(ev.key==='Escape'){ box.hidden=true; }
+    if(ev.isComposing) return; // Enter/arrows belong to the 注音 candidate list while composing
+    if(ev.key==='ArrowDown'&&!box.hidden){ ev.preventDefault(); sel=Math.min(box.querySelectorAll('.hit').length-1,sel+1); mark(); }
+    else if(ev.key==='ArrowUp'&&!box.hidden){ ev.preventDefault(); sel=Math.max(0,sel-1); mark(); }
+    else if(ev.key==='Enter'){ ev.preventDefault(); clearTimeout(t); if(sel<0||box.hidden) run(); if(!box.hidden) go(Math.max(0,sel)); }
+    else if(ev.key==='Escape') box.hidden=true;
   });
   clr.onclick=()=>{ q.value=''; run(); q.focus(); };
   document.addEventListener('click',ev=>{ if(!ev.target.closest('.search')) box.hidden=true; });
@@ -1219,20 +1252,20 @@ const QZ=(()=>{
       let ids=[]; for(const id of pick){ if(ids.length>=N) break; ids=withGroups([...ids,id]); }
       start(`會考混合練習（${bs.join('、')}）`, ids); };
   }
-  function start(title, ids, i=0){ if(!ids.length){ toast('沒有題目'); return; }
+  function start(title, ids, i=0, prev=null){ if(!ids.length){ toast('沒有題目'); return; }
     if(window.QuizView&&window.QuizView.reset) ids.forEach(id=>window.QuizView.reset(id));
-    S={title, list:ids, i, answers:{}}; $('tab-quiz').click(); window.scrollTo({top:0}); }
+    S={title, list:ids, i, answers:{}, prev}; $('tab-quiz').click(); window.scrollTo({top:0}); }
 
   /* ---------- session ---------- */
   function renderSession(){
     const v=$('quizView');
     if(S.i>=S.list.length) return renderEnd();
     const q=QS[S.list[S.i]]; const a=S.answers[q.id];
-    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">‹ 題庫</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
+    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">${S.prev?'‹ 回剛才的練習':'‹ 題庫'}</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
       <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div>
       <div class="qs-card" id="qsCard"></div>
       <div class="qs-nav"><button class="qbtn" id="qsPrev" ${S.i?'':'disabled'}>‹ 上一題</button><button class="qbtn primary" id="qsNext" ${a?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看成績'}</button></div></div>`;
-    $('qsExit').onclick=()=>{ S=null; showQuiz(); };
+    $('qsExit').onclick=()=>{ S=S.prev; showQuiz(); };
     $('qsPrev').onclick=()=>{ S.i--; renderSession(); };
     $('qsNext').onclick=()=>{ S.i++; renderSession(); window.scrollTo({top:0,behavior:'smooth'}); };
     const ctx={ answered:a||null, record:REC[q.id]||null,
@@ -1246,9 +1279,9 @@ const QZ=(()=>{
     $('quizView').innerHTML=`<div class="qs"><div class="qs-end"><div class="note">${esc(S.title)}</div><div class="score">${ok.length} / ${ids.length}</div>
       <div>${bad.length?`做錯 ${bad.length} 題，已經放進錯題本。明天再複習一次，連續答對 3 次就算學會。`:'全部答對！'}</div>
       ${bad.length?`<div class="wb-list">${bad.map(id=>itemHTML(id,'now')).join('')}</div>`:''}
-      <div class="qs-nav"><button class="qbtn" id="qeHome">回題庫</button>${bad.length?'<button class="qbtn primary" id="qeRedo">馬上重做錯的題目</button>':''}</div></div></div>`;
-    $('qeHome').onclick=()=>{ S=null; showQuiz(); };
-    if(bad.length) $('qeRedo').onclick=()=>start(S.title+'（重做錯題）', withGroups(bad));
+      <div class="qs-nav"><button class="qbtn" id="qeHome">${S.prev?'回剛才的練習':'回題庫'}</button>${bad.length?'<button class="qbtn primary" id="qeRedo">馬上重做錯的題目</button>':''}</div></div></div>`;
+    $('qeHome').onclick=()=>{ S=S.prev; showQuiz(); };
+    if(bad.length) $('qeRedo').onclick=()=>start(S.title+'（重做錯題）', withGroups(bad), 0, S.prev);
     wireItems($('quizView'));
   }
 
@@ -1326,6 +1359,19 @@ const QZ=(()=>{
       wrapRange(el,s,e,'hl-'+(HL_COLORS[d.c]?d.c:'y'),n.id); });
     body.querySelectorAll('mark.hl').forEach(m=>m.onclick=ev=>{ ev.preventDefault(); ev.stopPropagation(); showHLMenu(m); });
   }
+  // from the search box: open one question, keeping an unfinished practice to go back to
+  function openQuestion(id){ if(!drawer.hidden) close(); const ids=withGroups([id]);
+    start('搜尋到的題目', ids, ids.indexOf(id), S&&(S.prev||(S.i<S.list.length?S:null))); }
+  // from the search box: open a 課文 section with the searched words marked (norm keeps string length)
+  function openFound(sec, key, terms, norm){
+    showTextPanel(sec, [], key);
+    drawer.querySelectorAll('.d-body [data-hk]').forEach(el=>{ const t=norm(el.textContent);
+      terms.forEach(w=>{ for(let i=t.indexOf(w); i>=0; i=t.indexOf(w,i+w.length)){ let pos=0;
+        for(const n of textNodesIn(el)){ const a=Math.max(i,pos)-pos, b=Math.min(i+w.length,pos+n.data.length)-pos; pos+=n.data.length; if(a>=b) continue;
+          const mid=a?n.splitText(a):n; if(b-a<mid.data.length) mid.splitText(b-a);
+          const m=document.createElement('mark'); m.className='found'; mid.replaceWith(m); m.appendChild(mid); } } }); });
+    const m=drawer.querySelector('mark.found'); if(m) m.scrollIntoView({block:'center'});
+  }
   function openTextPath(path, key){ const f=findSection(path, key); if(f) showTextPanel(f.sec, [], f.key); }
   const hasText = path => Object.values(TEXTS).some(T=>(T.sections||[]).some(x=>x.path===path&&(x.paras||[]).length));
   $('backQ').onclick=()=>{ if(!drawer.hidden) close(); $(lastView).click(); requestAnimationFrame(()=>{ const c=$('qsCard'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); }); };
@@ -1394,7 +1440,7 @@ const QZ=(()=>{
     wireItems(v);
   }
   return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;},
-    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText};
+    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText, openQuestion, openFound};
 })();
 
 NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
