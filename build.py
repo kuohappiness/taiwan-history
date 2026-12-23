@@ -55,6 +55,34 @@ texts = {}
 for f in sorted((root/'data'/'text').glob('*.json')) if (root/'data'/'text').exists() else []:
     t = json.loads(f.read_text()); texts[f.stem] = t
 data['texts'] = texts
+
+# 心智圖: 重點 rows per heading. data/mindmap.json says under which heading each 重點 row of data/text goes
+# (`place`, in order; null = left out because the finer rows in `add` cover it) and adds rows for the other headings.
+mind = {}
+MM = json.loads((root/'data'/'mindmap.json').read_text())
+for L in data['lessons']:
+    key = f"{L['book']}-L{L['lesson']:02d}"
+    if key not in MM or key not in texts: continue
+    chart = next(c for c in charts if c['id'] == L['chart'])
+    node = next(n for n in chart['outline'][0]['children'] if n['id'] == L['node'])
+    heads = {}
+    def collect(n):
+        heads[n['id']] = n
+        for x in n.get('children', []): collect(x)
+    collect(node)
+    rows = [r for p in texts[key]['points'] for r in p['rows']]
+    place = MM[key]['place']; assert len(place) == len(rows), (key, 'place', len(place), 'rows', len(rows))
+    M = {}
+    for r, p in zip(rows, place):
+        if p: M.setdefault(p, []).append(r)
+    for p, extra in MM[key]['add'].items(): M.setdefault(p, []).extend(extra)
+    assert set(M) <= set(heads), (key, set(M) - set(heads))
+    used = {e['path'] for e in chart['events']}
+    empty = [i for i, n in heads.items() if not n.get('children') and i not in M and i not in used and n.get('num') != '歷史探查']
+    assert not empty, (key, 'headings without 重點', empty)
+    mind[key] = M
+data['mind'] = mind
+print('mind maps', len(mind), 'lessons,', sum(len(v) for M in mind.values() for v in M.values()), '重點')
 print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
 
 blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
