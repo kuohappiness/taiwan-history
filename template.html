@@ -242,6 +242,10 @@ body.gated .wrap,body.gated .drawer,body.gated .scrim{display:none!important}
 .gate .g{background:#1a73e8;color:#fff;border:0;border-radius:999px;padding:10px 24px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:6px}
 .gate .g:disabled{opacity:.6;cursor:wait}
 .gate-s{font-size:.82rem}
+.gate .g2{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 24px;font:inherit;font-weight:700;cursor:pointer}
+.gate-help{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;line-height:1.7;font-size:.92rem}
+.gate-help ol{margin:6px 0 10px;padding-left:1.4em}
+.gate-help .g2{padding:6px 16px}
 .copy{font-size:.76rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .acct button.g{background:#1a73e8;color:#fff;border-color:#1a73e8;font-weight:700;padding:6px 16px}
 .acct button.g:disabled{opacity:.6;cursor:wait}
@@ -437,9 +441,16 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <div class="gate-card">
     <p class="gate-k">國中社會．歷史</p>
     <h1>歷史互動時間軸</h1>
-    <p>請先用 Google 帳號登入。登入後就能看時間軸，並把自己的口訣和筆記存在帳號裡，換手機也看得到。</p>
+    <p>用 Google 帳號登入，口訣、筆記和作答紀錄會存在帳號裡，換手機也看得到。</p>
+    <div class="gate-help" id="gateHelp" hidden>
+      <b id="gateHelpTitle"></b>
+      <ol><li>按下面的「複製網址」。</li><li>打開 <span id="gateBrowser">Safari</span>，貼上網址。</li><li>在那裡按「用 Google 登入」。</li></ol>
+      <button class="g2" id="gateCopy">複製網址</button>
+    </div>
     <button class="g" id="gateSignIn" disabled>用 Google 登入</button>
     <p class="gate-s" id="gateStatus">正在連線登入服務…</p>
+    <button class="g2" id="gateGuest">先不登入，直接使用</button>
+    <p class="gate-s">不登入時，紀錄只存在這台裝置。之後登入會自動存進帳號。</p>
     <p class="copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於翰林出版及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
   </div>
 </section>
@@ -958,11 +969,32 @@ function buildNotesView(){
   wireNotes(v);
   v.querySelectorAll('[data-tpath]').forEach(b=>b.onclick=()=>QZ.openTextPath(b.dataset.tpath, b.dataset.tkey));
 }
+/* Google sign-in needs a popup that keeps its sessionStorage. Browsers inside other apps (LINE, FB…) and
+   pages opened from the iOS home screen lose it ("missing initial state"), so send people to a real browser. */
+const UA=navigator.userAgent, IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IN_APP = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(UA) || (IS_IOS && !/Safari\//.test(UA))
+  || navigator.standalone===true;
+const GUEST_KEY='hist-guest';
+let guest=false, signInFailed=false; try{ guest=localStorage.getItem(GUEST_KEY)==='1'; }catch(_){}
+const siteUrl=()=>location.origin+location.pathname;
+async function copySiteUrl(){
+  try{ await navigator.clipboard.writeText(siteUrl()); toast('已複製網址'); }
+  catch(_){ toast('請手動輸入網址：'+siteUrl()); }
+}
+function onSignInFail(code){
+  signInFailed=true; renderGate();
+  toast(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request' ? '還沒有登入。登入頁打不開時，請改用 '+(IS_IOS?'Safari':'Chrome')+' 開啟本站' : '登入失敗：'+(code||'請再試一次'));
+}
 function renderGate(){
   const cfg=!!window.FIREBASE_CONFIG; const g=$('gate');
-  const locked = cfg && !NOTES.user; g.hidden=!locked; document.body.classList.toggle('gated', locked);
+  const locked = cfg && !NOTES.user && !guest; g.hidden=!locked; document.body.classList.toggle('gated', locked);
   if(!locked) return;
   const b=$('gateSignIn'), st=$('gateStatus');
+  $('gateHelp').hidden=!(IN_APP||signInFailed);
+  $('gateHelpTitle').textContent = IN_APP ? '這個視窗可能無法登入 Google，請這樣做：' : '登入頁打不開嗎？請這樣做：';
+  $('gateBrowser').textContent = IS_IOS ? 'Safari' : 'Chrome';
+  $('gateCopy').onclick=copySiteUrl;
+  $('gateGuest').onclick=()=>{ guest=true; try{ localStorage.setItem(GUEST_KEY,'1'); }catch(_){} renderGate(); window.dispatchEvent(new Event('resize')); };
   b.disabled = !NOTES.ready; b.onclick=()=>NOTES.signIn&&NOTES.signIn();
   st.textContent = NOTES.err ? `登入服務載入失敗（${NOTES.err}），請重新整理頁面再試一次。` : (NOTES.ready ? '只會用到你的名字和大頭貼，筆記只有你自己看得到。' : '正在連線登入服務…');
 }
@@ -1414,7 +1446,7 @@ async function initCloud(){
     const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
     let unsub=null;
     NOTES.signIn=async()=>{ const p=new A.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
-      try{ await A.signInWithPopup(auth,p); }catch(err){ if(err&&err.code!=='auth/popup-closed-by-user') toast('登入失敗：'+(err.code||'請再試一次')); } };
+      try{ await A.signInWithPopup(auth,p); }catch(err){ onSignInFail(err&&err.code); } };
     NOTES.signOut=()=>A.signOut(auth);
     A.onAuthStateChanged(auth, async u=>{
       if(unsub){ unsub(); unsub=null; }
