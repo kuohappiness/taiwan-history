@@ -82,7 +82,7 @@ for L in data['lessons']:
     assert not empty, (key, 'headings without 重點', empty)
     mind[key] = M
 data['mind'] = mind
-# 章節導讀: intro/intro.json = {<冊>-L<nn>: {src, poster, sec}}, videos made with video/ (see video/README.md)
+# 導讀影片: intro/intro.json = {<冊>-L<nn>: {src, poster, sec}}, videos made with video/ (see video/README.md)
 intro = json.loads((root/'intro'/'intro.json').read_text())
 for k, v in intro.items():
     assert k in texts or any(k == f"{L['book']}-L{L['lesson']:02d}" for L in data['lessons']), k
@@ -108,10 +108,14 @@ if site.exists(): shutil.rmtree(site)
 (site).mkdir()
 page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+        # LINE opens links in its own browser, where Google sign-in fails; this parameter makes LINE use Safari/Chrome
+        '<script>if(/\\bLine\\//.test(navigator.userAgent)&&!/[?&]openExternalBrowser=1/.test(location.search))'
+        'location.replace(location.pathname+"?openExternalBrowser=1"+location.hash)</script>'
         '<script src="config.js"></script></head><body>' + html + '</body></html>')
 (site/'index.html').write_text(page)
 shutil.copy(root/'firebase-config.js', site/'config.js')
 shutil.copytree(root/'img', site/'img')
+if (root/'audio').exists(): shutil.copytree(root/'audio', site/'audio')  # 語音讀題 (tools/quiz_audio.py)
 shutil.copytree(root/'intro', site/'intro', ignore=shutil.ignore_patterns('*.json'))
 (site/'.nojekyll').write_text('')
 print('site ok')
