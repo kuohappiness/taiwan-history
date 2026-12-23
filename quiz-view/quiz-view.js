@@ -96,13 +96,12 @@ const LINES={
   mat:q=>plain(q.material||''),
   chk:q=>q.clueCheck?q.clueCheck.q+'\n'+q.clueCheck.options.join('？\n還是，')+'？':'',
   opts:q=>q.options.map((o,i)=>L[i]+'，'+o).join('。\n')+'。'};
-const lines=q=>Object.fromEntries(Object.entries(LINES).map(([k,f])=>[k,f(q).replace(/\s*→\s*/g,'，').replace(/[／/]/g,'、').trim()])   // 符號不要唸出來
+const lines=q=>Object.fromEntries(Object.entries(LINES).map(([k,f])=>[k,f(q).replace(/\s*→\s*/g,'，').replace(/[／/]/g,'、').replace(/～/g,'到').replace(/＋/g,'加').replace(/\s*[＝－]\s*/g,'，').replace(/(\d),(?=\d{3})/g,'$1').trim()])   // 符號不要唸出來
   .filter(([,v])=>v));
 const clipName=(id,part)=>id.replace('上','a').replace('下','b')+'-'+part;            // 1上-L04-q01 → 1a-L04-q01-stem
-const RATES=[[.8,'慢'],[.9,'稍慢'],[1,'標準'],[1.15,'稍快'],[1.3,'快']];
 const SAY=(()=>{
   const syn=window.speechSynthesis, tts=!!(syn&&window.SpeechSynthesisUtterance), ok=!!window.Audio;
-  let auto=false, rate=1; try{ auto=localStorage.getItem('qv-autoread')==='1'; const r=+localStorage.getItem('qv-rate'); if(RATES.some(x=>x[0]===r)) rate=r; }catch(_){}
+  let auto=false; try{ auto=localStorage.getItem('qv-autoread')==='1'; }catch(_){}
   const au=ok?new Audio():null;                                 // 共用同一個播放器：手機點過一次之後才能接著自動播放
   let run=0, part='', host=null, live=null, end=null;           // run：每次開始或停止就 +1，舊的朗讀會自己結束
   if(tts) syn.getVoices();
@@ -117,13 +116,13 @@ const SAY=(()=>{
   // 播放錄好的一段：'end' 播完、'none' 沒有這個檔案、'stop' 停止或瀏覽器不准自動播放
   function clip(name){ return new Promise(done=>{ end=r=>{ end=au.onended=au.onerror=null; done(r); };
     au.onended=()=>end&&end('end'); au.onerror=()=>end&&end('none');
-    au.src='audio/quiz/'+name+'.mp3'; au.defaultPlaybackRate=au.playbackRate=rate; au.preservesPitch=true;
+    au.src='audio/quiz/'+name+'.mp3';
     au.play().catch(e=>{ if(end) end(e&&e.name==='NotSupportedError'?'none':'stop'); }); }); }
   async function device(text,me){ if(!tts) return false;
     for(let i=0;i<10&&!syn.getVoices().length;i++){ await new Promise(r=>setTimeout(r,100)); if(me!==run) return false; }
     const v=voice(); if(!v) return false;
     for(const line of cut(text)){ if(me!==run) return true;
-      const good=await new Promise(d=>{ const u=live=new SpeechSynthesisUtterance(line); u.voice=v; u.lang=v.lang; u.rate=rate; u.onend=()=>d(true); u.onerror=()=>d(false); syn.speak(u); });
+      const good=await new Promise(d=>{ const u=live=new SpeechSynthesisUtterance(line); u.voice=v; u.lang=v.lang; u.onend=()=>d(true); u.onerror=()=>d(false); syn.speak(u); });
       if(!good) return true; }
     return true; }
   async function speak(q,parts){ stop(); const me=run, text=lines(q); msg('');
@@ -137,18 +136,16 @@ const SAY=(()=>{
     }
     if(me===run){ part=''; paint(); } }
   const parts=(s,step)=>['stem','mat',...(!s.done&&step===3?['chk']:[]),...(step===4||s.done?['opts']:[])];
-  function setRate(r){ rate=r; if(au) au.playbackRate=r; try{ localStorage.setItem('qv-rate',String(r)); }catch(_){} }
   let lastQ=null;
   function bind(el,q,s,step){ if(!ok) return;
     const fresh=lastQ!==q.id||!host||!host.isConnected; if(lastQ!==q.id||s.done) stop(); lastQ=q.id; host=el; paint();
     el.querySelector('[data-read]').onclick=()=>{ if(part) stop(); else speak(q,parts(s,step)); };
-    el.querySelector('[data-rate]').onchange=e=>setRate(+e.target.value);
     el.querySelector('[data-auto]').onchange=e=>{ auto=e.target.checked; try{ localStorage.setItem('qv-autoread',auto?'1':'0'); }catch(_){} if(auto) speak(q,parts(s,step)); else stop(); };
     if(!auto||s.done) return;
     if(fresh&&!s.picked.length&&step===1) speak(q,parts(s,step));             // 開新的一題：讀問題和資料
     else if(step===4&&!s.asked) speak(q,['stem']);                            // 要選答案之前：再提醒一次問題
     if(step===4) s.asked=true; }
-  const controls=()=>ok?`<div class="qg-set"><label>語速 <select data-rate>${RATES.map(([r,n])=>`<option value="${r}" ${r===rate?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" data-auto ${auto?'checked':''}>自動讀題</label></div>`:'';
+  const controls=()=>ok?`<div class="qg-set"><label><input type="checkbox" data-auto ${auto?'checked':''}>自動讀題</label></div>`:'';
   return {ok,stop,bind,controls};
 })();
 
