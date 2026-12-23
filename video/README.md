@@ -23,3 +23,20 @@ node render.js    lessons/1下-L01          # 輸出 build/<課次>.mp4（1920×
 - `timeline`：上方時間軸的事件、分期色帶、目前位置（`marker`）。事件等距排列，不按年代比例。
 - `scenes`：`from` 是開始的句子；`crumb` 顯示課本標題層級；`items` 的 `k` 有 pic、chip、card、card3、row、arrow、down、note、ask、period、map、bars、title、src。
 - 顏色：紅＝武官，藍＝文官，綠＝山區，金＝情勢與背景。
+
+## 網站導覽影片（tour/）
+
+教學生怎麼用這個網站：看地圖 → 回想 → 做題 → 複習錯題。畫面是照 `tour/lesson.json` 的 `steps` 操作真的網站錄下來的，網站改版後重跑就會更新。
+
+```sh
+python3 ../build.py                         # 先產生 site/
+mkdir -p tour/build/clip && ffmpeg -ss 34 -i ../intro/1b-L01.mp4 -t 26 -vf fps=15,scale=1280:-2 -q:v 3 tour/build/clip/%03d.jpg  # 畫面裡播放的導讀影片
+python3 voice.py tour && python3 music.py tour
+node tour/capture.js                        # 錄操作畫面；找不到按鈕會列出是哪一步
+node render.js tour --at 5,30               # 抽格檢查
+node render.js tour                         # 輸出 tour/build/tour.mp4
+```
+
+`steps` 的 `do`：click、scroll（整頁）、inner（右側卡片內捲動）、drag（選字）、type、video；`mark` 是紅框，`zoom`／`unzoom` 是鏡頭放大和還原。`whys` 是「記憶小祕密」便條，`cards` 是整頁畫面。
+
+網站上的入口（登入頁、導讀影片分頁）讀 `intro/tour.json`；換新影片時重壓 `intro/tour.mp4`（720p）和封面 `intro/tour.jpg`，再改 `sec`。

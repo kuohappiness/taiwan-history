@@ -5,3 +5,4 @@ video/fonts/
 video/lessons/*/build/
 node_modules/
 __pycache__/
+video/tour/build/
