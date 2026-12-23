@@ -55,8 +55,9 @@ function renderGuide(el,q,cb){
   const skip='<button class="qv-ghost" data-skip>我會了，直接作答</button>';
   let h=`<div class="qv qg">
     <div class="qv-meta"><span class="qv-type">${esc(q.type)}</span>${q.groupTitle?`<span class="qv-grp">題組：${esc(q.groupTitle)}${q.groupN?`（第 ${q.groupN}／${q.groupOf} 題）`:''}</span>`:''}${modeHTML()}</div>
+    ${SAY.controls()}
     <div class="qg-ask ${s.done?'':'stick'}" data-say="stem"><div class="qg-top"><span class="qg-lbl">這題在問</span>
-      ${SAY.ok?`<button class="qg-say" data-read aria-pressed="false">🔊 聽題目</button><label class="qg-auto"><input type="checkbox" data-auto ${SAY.auto?'checked':''}>自動讀題</label>`:''}</div>
+      ${SAY.ok?`<button class="qg-say" data-read aria-pressed="false">🔊 聽題目</button>`:''}</div>
       <p class="qv-stem">${stemHTML(q,s)}</p>${tip?`<p class="qg-tip">${tip}</p>`:''}</div>
     <p class="qg-saymsg" role="status" hidden></p>`;
   if(!s.done&&step===1) h+=task('點一下上面紅框的字','');
@@ -86,46 +87,69 @@ function optsHTML(q,s,lock){ return `<div class="qv-opts" data-say="opts">${q.op
 function wrongHTML(q){ return `<ul class="qv-wrong">${q.options.map((o,i)=>i===q.answer?'':`<li><b>(${L[i]})</b> ${esc(o)}：${esc((q.optionWhy||[])[i]||'')}${(q.optionErr||[])[i]?` <span class="qv-etag sm">${esc(q.optionErr[i])}</span>`:''}</li>`).join('')}</ul>`; }
 function linksHTML(q,cb){ return `<div class="qv-links">${q.path?`<button class="qv-ghost" data-text>📖 看課文：${fmt(q.clues&&q.clues[2]||'')}</button>`:''}${(q.events||[]).map(id=>`<button class="qv-ghost" data-ev="${esc(id)}">🕒 時間軸：${esc(cb.eventLabel?cb.eventLabel(id):id)}</button>`).join('')}</div>`; }
 
-/* ---------- 語音讀題：用裝置內建的語音，只用台灣口音（zh-TW）；沒有就說明，不改用其他口音 ---------- */
+/* ---------- 語音讀題 ----------
+   每題每一段先錄好（曉臻，台灣口音）：audio/quiz/<clipName>.mp3，由 tools/quiz_audio.py 依 lines() 產生。
+   還沒錄的題目改用裝置內建的 zh-TW 語音；兩種都沒有就說明，不改用其他口音。 */
+const plain=h=>String(h).replace(/<[^>]*>/g,'').replace(/\*\*/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const LINES={
+  stem:q=>q.stem+'\n'+plain(askTip(q)),
+  mat:q=>plain(q.material||''),
+  chk:q=>q.clueCheck?q.clueCheck.q+'\n'+q.clueCheck.options.join('？\n還是，')+'？':'',
+  opts:q=>q.options.map((o,i)=>L[i]+'，'+o).join('。\n')+'。'};
+const lines=q=>Object.fromEntries(Object.entries(LINES).map(([k,f])=>[k,f(q).replace(/\s*→\s*/g,'，').replace(/[／/]/g,'、').trim()])   // 符號不要唸出來
+  .filter(([,v])=>v));
+const clipName=(id,part)=>id.replace('上','a').replace('下','b')+'-'+part;            // 1上-L04-q01 → 1a-L04-q01-stem
+const RATES=[[.8,'慢'],[.9,'稍慢'],[1,'標準'],[1.15,'稍快'],[1.3,'快']];
 const SAY=(()=>{
-  const syn=window.speechSynthesis, ok=!!(syn&&window.SpeechSynthesisUtterance);
-  let auto=false; try{ auto=localStorage.getItem('qv-autoread')==='1'; }catch(_){}
-  let run=0, part='', host=null, live=null;                     // run：每次開始或停止就 +1，舊的朗讀會自己結束
-  if(ok){ syn.getVoices(); }
+  const syn=window.speechSynthesis, tts=!!(syn&&window.SpeechSynthesisUtterance), ok=!!window.Audio;
+  let auto=false, rate=1; try{ auto=localStorage.getItem('qv-autoread')==='1'; const r=+localStorage.getItem('qv-rate'); if(RATES.some(x=>x[0]===r)) rate=r; }catch(_){}
+  const au=ok?new Audio():null;                                 // 共用同一個播放器：手機點過一次之後才能接著自動播放
+  let run=0, part='', host=null, live=null, end=null;           // run：每次開始或停止就 +1，舊的朗讀會自己結束
+  if(tts) syn.getVoices();
   const voice=()=>{ const v=syn.getVoices().filter(x=>/^(zh|cmn)([-_]Hant)?[-_]TW/i.test(x.lang));
     return v.find(x=>/HsiaoChen|曉臻/i.test(x.name))||v.find(x=>/natural|online/i.test(x.name))||v.find(x=>/google/i.test(x.name))||v[0]||null; };
-  const plain=h=>{ const d=document.createElement('div'); d.innerHTML=h; return d.textContent; };
-  const cut=t=>String(t).replace(/\*\*/g,'').split(/(?<=[。！？；\n])/).map(x=>x.trim()).filter(x=>/[\p{L}\p{N}]/u.test(x)); // 長句會被 Chrome 截斷，逐句唸
+  const cut=t=>t.split(/(?<=[。！？；\n])/).map(x=>x.trim()).filter(x=>/[\p{L}\p{N}]/u.test(x)); // 長句會被 Chrome 截斷，逐句唸
   function paint(){ if(!host||!host.isConnected) return;
     host.querySelectorAll('[data-say]').forEach(e=>e.classList.toggle('saying',!!part&&e.dataset.say===part));
     const b=host.querySelector('[data-read]'); if(b){ b.textContent=part?'⏹ 停止':'🔊 聽題目'; b.setAttribute('aria-pressed',String(!!part)); } }
-  function stop(){ run++; part=''; live=null; if(ok) syn.cancel(); paint(); }
+  function stop(){ run++; part=''; live=null; if(au) au.pause(); if(end) end('stop'); if(tts) syn.cancel(); paint(); }
   function msg(t){ const m=host&&host.querySelector('.qg-saymsg'); if(m){ m.textContent=t; m.hidden=!t; } }
-  async function speak(parts){ stop(); const me=run; msg('');
-    for(let i=0;i<10&&!syn.getVoices().length;i++){ await new Promise(r=>setTimeout(r,100)); if(me!==run) return; }
-    const v=voice(); if(!v){ msg('這台裝置沒有台灣口音的中文語音，所以沒辦法讀題。可以改用 Chrome 或 Edge 試試看。'); return; }
-    for(const [name,text] of parts) for(const line of cut(text)){
-      if(me!==run||!host.isConnected){ if(me===run) stop(); return; }
+  // 播放錄好的一段：'end' 播完、'none' 沒有這個檔案、'stop' 停止或瀏覽器不准自動播放
+  function clip(name){ return new Promise(done=>{ end=r=>{ end=au.onended=au.onerror=null; done(r); };
+    au.onended=()=>end&&end('end'); au.onerror=()=>end&&end('none');
+    au.src='audio/quiz/'+name+'.mp3'; au.defaultPlaybackRate=au.playbackRate=rate; au.preservesPitch=true;
+    au.play().catch(e=>{ if(end) end(e&&e.name==='NotSupportedError'?'none':'stop'); }); }); }
+  async function device(text,me){ if(!tts) return false;
+    for(let i=0;i<10&&!syn.getVoices().length;i++){ await new Promise(r=>setTimeout(r,100)); if(me!==run) return false; }
+    const v=voice(); if(!v) return false;
+    for(const line of cut(text)){ if(me!==run) return true;
+      const good=await new Promise(d=>{ const u=live=new SpeechSynthesisUtterance(line); u.voice=v; u.lang=v.lang; u.rate=rate; u.onend=()=>d(true); u.onerror=()=>d(false); syn.speak(u); });
+      if(!good) return true; }
+    return true; }
+  async function speak(q,parts){ stop(); const me=run, text=lines(q); msg('');
+    for(const name of parts){ if(!text[name]) continue;
+      if(me!==run) return; if(!host.isConnected){ stop(); return; }
       part=name; paint();
-      const good=await new Promise(done=>{ const u=live=new SpeechSynthesisUtterance(line); u.voice=v; u.lang=v.lang; u.rate=.95; u.onend=()=>done(true); u.onerror=()=>done(false); syn.speak(u); });
-      if(me!==run) return; if(!good){ stop(); return; }
+      const r=await clip(clipName(q.id,name)); if(me!==run) return;
+      if(r==='stop'){ stop(); return; }
+      if(r==='none'){ const said=await device(text[name],me); if(me!==run) return;
+        if(!said){ stop(); msg('這題還沒有錄音，這台裝置也沒有台灣口音的中文語音，所以沒辦法讀題。'); return; } }
     }
     if(me===run){ part=''; paint(); } }
-  const ask=q=>['stem','這題在問：'+q.stem+'\n'+plain(askTip(q))];
-  function all(q,s,step){ const p=[ask(q)]; if(q.material) p.push(['mat',q.material]);
-    if(!s.done&&step===3) p.push(['chk',q.clueCheck.q+'\n'+q.clueCheck.options.join('？\n還是，')+'？']);
-    if(step===4||s.done) p.push(['opts',q.options.map((o,i)=>L[i]+'，'+o).join('。\n')]);
-    return p; }
+  const parts=(s,step)=>['stem','mat',...(!s.done&&step===3?['chk']:[]),...(step===4||s.done?['opts']:[])];
+  function setRate(r){ rate=r; if(au) au.playbackRate=r; try{ localStorage.setItem('qv-rate',String(r)); }catch(_){} }
   let lastQ=null;
   function bind(el,q,s,step){ if(!ok) return;
     const fresh=lastQ!==q.id||!host||!host.isConnected; if(lastQ!==q.id||s.done) stop(); lastQ=q.id; host=el; paint();
-    el.querySelector('[data-read]').onclick=()=>{ if(part) stop(); else speak(all(q,s,step)); };
-    el.querySelector('[data-auto]').onchange=e=>{ auto=e.target.checked; try{ localStorage.setItem('qv-autoread',auto?'1':'0'); }catch(_){} if(auto) speak(all(q,s,step)); else stop(); };
+    el.querySelector('[data-read]').onclick=()=>{ if(part) stop(); else speak(q,parts(s,step)); };
+    el.querySelector('[data-rate]').onchange=e=>setRate(+e.target.value);
+    el.querySelector('[data-auto]').onchange=e=>{ auto=e.target.checked; try{ localStorage.setItem('qv-autoread',auto?'1':'0'); }catch(_){} if(auto) speak(q,parts(s,step)); else stop(); };
     if(!auto||s.done) return;
-    if(fresh&&!s.picked.length&&step===1) speak(all(q,s,step));             // 開新的一題：讀問題和資料
-    else if(step===4&&!s.asked){ speak([ask(q)]); }                         // 要選答案之前：再提醒一次問題
+    if(fresh&&!s.picked.length&&step===1) speak(q,parts(s,step));             // 開新的一題：讀問題和資料
+    else if(step===4&&!s.asked) speak(q,['stem']);                            // 要選答案之前：再提醒一次問題
     if(step===4) s.asked=true; }
-  return {ok,stop,bind,get auto(){return auto;}};
+  const controls=()=>ok?`<div class="qg-set"><label>語速 <select data-rate>${RATES.map(([r,n])=>`<option value="${r}" ${r===rate?'selected':''}>${n}</option>`).join('')}</select></label><label><input type="checkbox" data-auto ${auto?'checked':''}>自動讀題</label></div>`:'';
+  return {ok,stop,bind,controls};
 })();
 
 /* ---------- 共用 ---------- */
@@ -186,5 +210,5 @@ function renderExam(el,q,cb){
 }
 function renderQuestion(el,q,cb){ cb=cb||{}; (mode==='guide'?renderGuide:renderExam)(el,q,cb); }
 function reset(id){ ST.delete(id); }
-window.QuizView={renderQuestion,reset,stop:SAY.stop,ERR};
+window.QuizView={renderQuestion,reset,stop:SAY.stop,lines,clipName,ERR};
 })();

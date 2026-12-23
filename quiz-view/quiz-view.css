@@ -75,7 +75,9 @@
 .qg-lbl{font-size:14px;font-weight:700;color:var(--qv-bad);margin-right:auto}
 .qg-say{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 14px;font-size:14px;min-height:36px}
 .qg-say[aria-pressed="true"]{border-color:var(--qv-key);background:var(--qv-key-bg)}
-.qg-auto{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);cursor:pointer;min-height:36px}
+.qg-set{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px;margin:-6px 0 -8px}
+.qg-set label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer;min-height:36px}
+.qg-set select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:2px 6px;min-height:32px}
 .qg .qv-stem{font-size:22px;line-height:1.6;margin:2px 0 0}
 .qg-tip{margin:4px 0 0;font-size:15px}.qg-tip b{color:var(--qv-bad)}
 .qg-saymsg{margin:0;font-size:14px;color:var(--muted)}

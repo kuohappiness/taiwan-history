@@ -105,5 +105,6 @@ page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
 (site/'index.html').write_text(page)
 shutil.copy(root/'firebase-config.js', site/'config.js')
 shutil.copytree(root/'img', site/'img')
+if (root/'audio').exists(): shutil.copytree(root/'audio', site/'audio')  # 語音讀題 (tools/quiz_audio.py)
 (site/'.nojekyll').write_text('')
 print('site ok')
