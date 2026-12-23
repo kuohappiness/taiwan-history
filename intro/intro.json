@@ -134,6 +134,21 @@
   "poster": "intro/3a-L03.jpg",
   "sec": 171
  },
+ "3上-L04": {
+  "src": "intro/3a-L04.mp4",
+  "poster": "intro/3a-L04.jpg",
+  "sec": 161
+ },
+ "3上-L05": {
+  "src": "intro/3a-L05.mp4",
+  "poster": "intro/3a-L05.jpg",
+  "sec": 147
+ },
+ "3上-L06": {
+  "src": "intro/3a-L06.mp4",
+  "poster": "intro/3a-L06.jpg",
+  "sec": 156
+ },
  "3下-L01": {
   "src": "intro/3b-L01.mp4",
   "poster": "intro/3b-L01.jpg",
