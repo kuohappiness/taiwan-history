@@ -82,6 +82,13 @@ for L in data['lessons']:
     assert not empty, (key, 'headings without 重點', empty)
     mind[key] = M
 data['mind'] = mind
+# 章節導讀: intro/intro.json = {<冊>-L<nn>: {src, poster, sec}}, videos made with video/ (see video/README.md)
+intro = json.loads((root/'intro'/'intro.json').read_text())
+for k, v in intro.items():
+    assert k in texts or any(k == f"{L['book']}-L{L['lesson']:02d}" for L in data['lessons']), k
+    assert (root/v['src']).exists() and (root/v['poster']).exists(), k
+data['intro'] = intro
+print('intro videos', len(intro))
 print('mind maps', len(mind), 'lessons,', sum(len(v) for M in mind.values() for v in M.values()), '重點')
 print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
 
@@ -106,5 +113,6 @@ page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
 shutil.copy(root/'firebase-config.js', site/'config.js')
 shutil.copytree(root/'img', site/'img')
 if (root/'audio').exists(): shutil.copytree(root/'audio', site/'audio')  # 語音讀題 (tools/quiz_audio.py)
+shutil.copytree(root/'intro', site/'intro', ignore=shutil.ignore_patterns('*.json'))
 (site/'.nojekyll').write_text('')
 print('site ok')

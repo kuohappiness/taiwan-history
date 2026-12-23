@@ -1,0 +1,47 @@
+{
+ "1下-L01": {
+  "src": "intro/1b-L01.mp4",
+  "poster": "intro/1b-L01.jpg",
+  "sec": 190
+ },
+ "1下-L02": {
+  "src": "intro/1b-L02.mp4",
+  "poster": "intro/1b-L02.jpg",
+  "sec": 171
+ },
+ "1下-L03": {
+  "src": "intro/1b-L03.mp4",
+  "poster": "intro/1b-L03.jpg",
+  "sec": 177
+ },
+ "1下-L04": {
+  "src": "intro/1b-L04.mp4",
+  "poster": "intro/1b-L04.jpg",
+  "sec": 158
+ },
+ "1下-L05": {
+  "src": "intro/1b-L05.mp4",
+  "poster": "intro/1b-L05.jpg",
+  "sec": 158
+ },
+ "1下-L06": {
+  "src": "intro/1b-L06.mp4",
+  "poster": "intro/1b-L06.jpg",
+  "sec": 165
+ },
+ "2上-L04": {
+  "src": "intro/2a-L04.mp4",
+  "poster": "intro/2a-L04.jpg",
+  "sec": 183
+ },
+ "2上-L05": {
+  "src": "intro/2a-L05.mp4",
+  "poster": "intro/2a-L05.jpg",
+  "sec": 165
+ },
+ "2上-L06": {
+  "src": "intro/2a-L06.mp4",
+  "poster": "intro/2a-L06.jpg",
+  "sec": 174
+ }
+}
