@@ -385,7 +385,8 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .txtpanel .para{margin:0;line-height:1.85}
 .txtpanel mark.found{background:#ffe27a;color:#1c2220;border-radius:2px}
 .txtpanel mark.kwm{background:none;color:inherit;border-bottom:3px solid var(--shang)}
-/* ===== 章節導讀 ===== */
+/* ===== 導讀影片 ===== */
+.vic{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:5px} .vic rect{fill:#c0392b} .vic path{fill:#c0392b}
 .in-now{display:flex;flex-direction:column;gap:10px;max-width:960px}
 .in-now video{display:block;width:100%;aspect-ratio:16/9;background:#1f2623;border-radius:12px;border:1px solid var(--line)}
 .in-now h3{font-size:1.2rem;margin:0}
@@ -488,7 +489,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
     <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
-    <button role="tab" id="tab-intro" aria-selected="false" aria-controls="view-intro">章節導讀</button>
+    <button role="tab" id="tab-intro" aria-selected="false" aria-controls="view-intro"><svg class="vic" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="6" width="14" height="12" rx="2.5"/><path d="M16.8 10.6l5.7-3.6v10l-5.7-3.6z"/></svg>導讀影片</button>
     <button role="tab" id="tab-mind" aria-selected="false" aria-controls="view-mind">心智圖</button>
     <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
     <button role="tab" id="tab-quiz" class="qtab" aria-selected="false" aria-controls="view-quiz">題庫練習</button>
@@ -681,7 +682,7 @@ function buildOutline(){
     const b=document.createElement('button'); b.className='txtbtn'; b.textContent='📖 看課文'; b.onclick=()=>QZ.openTextPath(id, null);
     el.querySelector('.row').appendChild(b); });
   if(typeof INTRO!=='undefined') O.querySelectorAll('.node[data-l="1"]').forEach(el=>{ const key=INTRO.keyOf(el.dataset.nid); if(!key) return;
-    const b=document.createElement('button'); b.className='txtbtn'; b.textContent='▶ 看導讀'; b.onclick=()=>INTRO.go(key);
+    const b=document.createElement('button'); b.className='txtbtn'; b.textContent='▶ 看導讀影片'; b.onclick=()=>INTRO.go(key);
     el.querySelector('.row').appendChild(b); });
   if(typeof MIND!=='undefined') O.querySelectorAll('.node[data-l="1"]').forEach(el=>{ const key=MIND.keyOf(el.dataset.nid); if(!key) return;
     const b=document.createElement('button'); b.className='txtbtn'; b.textContent='看心智圖'; b.onclick=()=>MIND.go(key);
@@ -1437,7 +1438,7 @@ const MIND=(()=>{
       <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-mb="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}
         <select id="mmSel" aria-label="選擇課次">${LS.filter(x=>x.book===L.book).map(x=>`<option value="${QZ.lessonKey(x)}" ${x===L?'selected':''}>第${x.lesson}課 ${esc(x.title)}</option>`).join('')}</select>
         <button class="qbtn" id="mmPrev" ${i?'':'disabled'}>‹ 上一課</button><button class="qbtn" id="mmNext" ${i<LS.length-1?'':'disabled'}>下一課 ›</button></div>
-      <div class="mm-pick">${INTRO.has(key)?'<button class="qbtn" id="mmIntro">▶ 看導讀</button>':''}<button class="qbtn" id="mmHeads">只看標題</button><button class="qbtn" id="mmAll">全部展開</button><button class="qbtn" id="mmMask" aria-pressed="${mask}">遮住重點，自己想</button>
+      <div class="mm-pick">${INTRO.has(key)?'<button class="qbtn" id="mmIntro">▶ 看導讀影片</button>':''}<button class="qbtn" id="mmHeads">只看標題</button><button class="qbtn" id="mmAll">全部展開</button><button class="qbtn" id="mmMask" aria-pressed="${mask}">遮住重點，自己想</button>
         ${(L.questions||[]).length?'<button class="qbtn primary" id="mmQuiz">練習這課的題目</button>':''}</div>
       <div class="mm-shell"><div class="mm" id="mm"></div></div>`;
     const v=$('mindView');
@@ -1481,7 +1482,7 @@ const MIND=(()=>{
   return {show, go, has:k=>!!byKey[k], keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id); return L?QZ.lessonKey(L):null; }};
 })();
 
-/* ===== 章節導讀 =====
+/* ===== 導讀影片 =====
    D.intro[<冊>-L<nn>] = {src, poster, sec} (intro/intro.json). One player on top, the book's chapters below; chapters without a video say 製作中. */
 const INTRO=(()=>{
   const V=D.intro||{}, LS=D.lessons||[], K=L=>QZ.lessonKey(L), byKey=Object.fromEntries(LS.map(L=>[K(L),L]));
@@ -1495,7 +1496,7 @@ const INTRO=(()=>{
     if(!key) key=K(have.find(L=>L.chart===C.id)||have[0]);
     const L=byKey[key], v=V[key], i=have.indexOf(L), old=$('introVideo');
     if(old&&old.dataset.k===key) return;   // coming back to the tab keeps the place in the video
-    $('introView').innerHTML=`<div class="qz-top"><div><h2>章節導讀</h2><p>讀課文之前先看三分鐘，抓住這一章的大方向。</p></div></div>
+    $('introView').innerHTML=`<div class="qz-top"><div><h2>導讀影片</h2><p>讀課文之前先看三分鐘，抓住這一章的大方向。</p></div></div>
       <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-ib="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}</div>
       <div class="in-now"><video id="introVideo" data-k="${key}" controls playsinline preload="none" poster="${v.poster}" src="${v.src}"></video>
         <h3>${esc(L.book)} 第${L.lesson}章　${esc(L.title)}</h3>

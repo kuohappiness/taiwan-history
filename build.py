@@ -82,7 +82,7 @@ for L in data['lessons']:
     assert not empty, (key, 'headings without 重點', empty)
     mind[key] = M
 data['mind'] = mind
-# 章節導讀: intro/intro.json = {<冊>-L<nn>: {src, poster, sec}}, videos made with video/ (see video/README.md)
+# 導讀影片: intro/intro.json = {<冊>-L<nn>: {src, poster, sec}}, videos made with video/ (see video/README.md)
 intro = json.loads((root/'intro'/'intro.json').read_text())
 for k, v in intro.items():
     assert k in texts or any(k == f"{L['book']}-L{L['lesson']:02d}" for L in data['lessons']), k
