@@ -1145,21 +1145,45 @@ function buildNotesView(){
   wireNotes(v);
   v.querySelectorAll('[data-tpath]').forEach(b=>b.onclick=()=>QZ.openTextPath(b.dataset.tpath, b.dataset.tkey));
 }
-/* Google sign-in needs a popup that keeps its sessionStorage. Browsers inside other apps (LINE, FB…) and
-   pages opened from the iOS home screen lose it ("missing initial state"), so send people to a real browser. */
+/* Sign-in goes to Google in this same tab and comes back with an id_token in the URL hash. Firebase's own
+   popup page (firebaseapp.com/__/auth/handler) fails on iPhone, Safari included, with "missing initial state".
+   siteUrl() must be listed under 已授權的重新導向 URI of the OAuth client in Google Cloud.
+   Google refuses sign-in inside other apps' browsers (LINE, FB…), so those get steps for opening Safari/Chrome. */
+const OAUTH_KEY='hist-oauth';
+function startGoogleSignIn(clientId){
+  const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const o={state:rnd(), nonce:rnd(), hash:location.hash};
+  try{ localStorage.setItem(OAUTH_KEY, JSON.stringify(o)); }catch(_){ onSignInFail('storage-blocked'); return; }
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:clientId, redirect_uri:siteUrl(),
+    response_type:'id_token', scope:'openid email profile', nonce:o.nonce, state:o.state, prompt:'select_account'}));
+}
+/* Runs before anything reads location.hash. Returns null, {token} or {error}; the token never stays in the URL. */
+function takeGoogleReturn(){
+  const q=new URLSearchParams(location.hash.slice(1));
+  if(!q.has('state') || !(q.has('id_token')||q.has('error'))) return null;
+  let o={}; try{ o=JSON.parse(localStorage.getItem(OAUTH_KEY)||'{}'); localStorage.removeItem(OAUTH_KEY); }catch(_){}
+  history.replaceState(null,'',location.pathname+location.search+(o.hash||''));
+  if(!o.state || q.get('state')!==o.state) return {error:'state-mismatch'};
+  if(q.has('error')) return {error:q.get('error')};
+  try{
+    const c=JSON.parse(atob(q.get('id_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return c.nonce===o.nonce ? {token:q.get('id_token')} : {error:'nonce-mismatch'};
+  }catch(_){ return {error:'bad-token'}; }
+}
 const UA=navigator.userAgent, IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
 const IN_APP = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(UA) || (IS_IOS && !/Safari\//.test(UA))
   || navigator.standalone===true;
 const GUEST_KEY='hist-guest';
 let guest=false, signInFailed=false; try{ guest=localStorage.getItem(GUEST_KEY)==='1'; }catch(_){}
-const siteUrl=()=>location.origin+location.pathname;
+const siteUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const googleReturn=takeGoogleReturn();
 async function copySiteUrl(){
   try{ await navigator.clipboard.writeText(siteUrl()); toast('已複製網址'); }
   catch(_){ toast('請手動輸入網址：'+siteUrl()); }
 }
 function onSignInFail(code){
   signInFailed=true; renderGate();
-  toast(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request' ? '還沒有登入。登入頁打不開時，請改用 '+(IS_IOS?'Safari':'Chrome')+' 開啟本站' : '登入失敗：'+(code||'請再試一次'));
+  toast(code==='access_denied' ? '還沒有登入' : '登入失敗：'+(code||'請再試一次'));
 }
 function renderGate(){
   const cfg=!!window.FIREBASE_CONFIG; const g=$('gate');
@@ -1167,7 +1191,7 @@ function renderGate(){
   if(!locked) return;
   const b=$('gateSignIn'), st=$('gateStatus');
   $('gateHelp').hidden=!(IN_APP||signInFailed);
-  $('gateHelpTitle').textContent = IN_APP ? '這個視窗可能無法登入 Google，請這樣做：' : '登入頁打不開嗎？請這樣做：';
+  $('gateHelpTitle').textContent = IN_APP ? '這個視窗可能無法登入 Google，請這樣做：' : '還是不能登入嗎？請這樣做：';
   $('gateBrowser').textContent = IS_IOS ? 'Safari' : 'Chrome';
   $('gateCopy').onclick=copySiteUrl;
   $('gateGuest').onclick=()=>{ guest=true; try{ localStorage.setItem(GUEST_KEY,'1'); }catch(_){} renderGate(); window.dispatchEvent(new Event('resize')); };
@@ -1621,8 +1645,11 @@ async function initCloud(){
     const [{initializeApp},A,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
     const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
     let unsub=null;
-    NOTES.signIn=async()=>{ const p=new A.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
-      try{ await A.signInWithPopup(auth,p); }catch(err){ onSignInFail(err&&err.code); } };
+    NOTES.signIn=()=>startGoogleSignIn(cfg.googleClientId);
+    if(googleReturn && googleReturn.token){
+      try{ await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(googleReturn.token)); }
+      catch(err){ console.error(err); onSignInFail(err&&err.code); }
+    } else if(googleReturn) onSignInFail(googleReturn.error);
     NOTES.signOut=()=>A.signOut(auth);
     A.onAuthStateChanged(auth, async u=>{
       if(unsub){ unsub(); unsub=null; }
