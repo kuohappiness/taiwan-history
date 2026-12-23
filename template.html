@@ -381,6 +381,18 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .txtpanel .para{margin:0;line-height:1.85}
 .txtpanel mark.found{background:#ffe27a;color:#1c2220;border-radius:2px}
 .txtpanel mark.kwm{background:none;color:inherit;border-bottom:3px solid var(--shang)}
+/* ===== 章節導讀 ===== */
+.in-now{display:flex;flex-direction:column;gap:10px;max-width:960px}
+.in-now video{display:block;width:100%;aspect-ratio:16/9;background:#1f2623;border-radius:12px;border:1px solid var(--line)}
+.in-now h3{font-size:1.2rem;margin:0}
+.in-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.in-card{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;cursor:pointer}
+.in-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.in-card span{padding:10px 12px;line-height:1.5} .in-card small{display:block;color:var(--muted);font-size:.82rem}
+.in-card[aria-current]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.in-card.none{cursor:default;background:none;border-style:dashed;color:var(--muted)}
+@media (max-width:560px){.in-list{grid-template-columns:1fr}.in-card{flex-direction:row;align-items:center}.in-card img{width:42%;flex:none}}
+
 /* ===== 心智圖 ===== one tree per lesson: 章 › 大 › 中 › 小標題 › 重點. Wide screens grow to the right with curved lines
    (drawn into an SVG by JS); narrow screens fall back to an indented tree with CSS lines. Branch colours are not the 政農商文 colours. */
 :root{--m1:#0f766e;--m2:#4f55b8;--m3:#a8386f;--m4:#6d6a12;--m0:#5b6561}
@@ -465,6 +477,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
     <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
+    <button role="tab" id="tab-intro" aria-selected="false" aria-controls="view-intro">章節導讀</button>
     <button role="tab" id="tab-mind" aria-selected="false" aria-controls="view-mind">心智圖</button>
     <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
     <button role="tab" id="tab-quiz" class="qtab" aria-selected="false" aria-controls="view-quiz">題庫練習</button>
@@ -488,6 +501,8 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <section id="view-book" role="tabpanel" aria-labelledby="tab-book" hidden>
     <div class="outline" id="outline"></div>
   </section>
+
+  <section id="view-intro" role="tabpanel" aria-labelledby="tab-intro" hidden><div class="qz" id="introView"></div></section>
 
   <section id="view-mind" role="tabpanel" aria-labelledby="tab-mind" hidden><div class="qz" id="mindView"></div></section>
 
@@ -653,6 +668,9 @@ function buildOutline(){
   O.querySelectorAll('.mini').forEach(b=>b.onclick=()=>open(b.dataset.id));
   if(typeof QZ!=='undefined') O.querySelectorAll('.node').forEach(el=>{ const id=el.dataset.nid; if(!QZ.hasText(id)) return;
     const b=document.createElement('button'); b.className='txtbtn'; b.textContent='📖 看課文'; b.onclick=()=>QZ.openTextPath(id, null);
+    el.querySelector('.row').appendChild(b); });
+  if(typeof INTRO!=='undefined') O.querySelectorAll('.node[data-l="1"]').forEach(el=>{ const key=INTRO.keyOf(el.dataset.nid); if(!key) return;
+    const b=document.createElement('button'); b.className='txtbtn'; b.textContent='▶ 看導讀'; b.onclick=()=>INTRO.go(key);
     el.querySelector('.row').appendChild(b); });
   if(typeof MIND!=='undefined') O.querySelectorAll('.node[data-l="1"]').forEach(el=>{ const key=MIND.keyOf(el.dataset.nid); if(!key) return;
     const b=document.createElement('button'); b.className='txtbtn'; b.textContent='看心智圖'; b.onclick=()=>MIND.go(key);
@@ -851,10 +869,11 @@ document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') 
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
-const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-mind','view-mind'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
+const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-intro','view-intro'],['tab-mind','view-mind'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
-  document.body.classList.toggle('quizmode', t==='tab-mind'||t==='tab-quiz'||t==='tab-wrong');
+  document.body.classList.toggle('quizmode', t==='tab-intro'||t==='tab-mind'||t==='tab-quiz'||t==='tab-wrong');
   try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView();
+  if(t==='tab-intro') INTRO.show(); else INTRO.pause();
   if(t==='tab-mind') MIND.show(); if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
 /* ===== 我的筆記／口訣 =====
    A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
@@ -1360,7 +1379,7 @@ const MIND=(()=>{
       <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-mb="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}
         <select id="mmSel" aria-label="選擇課次">${LS.filter(x=>x.book===L.book).map(x=>`<option value="${QZ.lessonKey(x)}" ${x===L?'selected':''}>第${x.lesson}課 ${esc(x.title)}</option>`).join('')}</select>
         <button class="qbtn" id="mmPrev" ${i?'':'disabled'}>‹ 上一課</button><button class="qbtn" id="mmNext" ${i<LS.length-1?'':'disabled'}>下一課 ›</button></div>
-      <div class="mm-pick"><button class="qbtn" id="mmHeads">只看標題</button><button class="qbtn" id="mmAll">全部展開</button><button class="qbtn" id="mmMask" aria-pressed="${mask}">遮住重點，自己想</button>
+      <div class="mm-pick">${INTRO.has(key)?'<button class="qbtn" id="mmIntro">▶ 看導讀</button>':''}<button class="qbtn" id="mmHeads">只看標題</button><button class="qbtn" id="mmAll">全部展開</button><button class="qbtn" id="mmMask" aria-pressed="${mask}">遮住重點，自己想</button>
         ${(L.questions||[]).length?'<button class="qbtn primary" id="mmQuiz">練習這課的題目</button>':''}</div>
       <div class="mm-shell"><div class="mm" id="mm"></div></div>`;
     const v=$('mindView');
@@ -1370,6 +1389,7 @@ const MIND=(()=>{
     $('mmHeads').onclick=()=>{ shut=new Set(headIds(L).filter(n=>!(n.children||[]).length).map(n=>n.id).concat('confuse')); brief=true; tree(); };
     $('mmAll').onclick=()=>{ shut=new Set(); brief=false; tree(); };
     $('mmMask').onclick=()=>{ mask=!mask; $('mmMask').setAttribute('aria-pressed',mask); if(mask){ shut=new Set(); brief=false; } tree(); };
+    if($('mmIntro')) $('mmIntro').onclick=()=>INTRO.go(key);
     if($('mmQuiz')) $('mmQuiz').onclick=()=>QZ.practice(L);
     tree();
   }
@@ -1400,7 +1420,45 @@ const MIND=(()=>{
   function go(k){ pick(k); $('tab-mind').click(); window.scrollTo({top:0}); }
   window.addEventListener('resize',()=>{ clearTimeout(lines.t); lines.t=setTimeout(lines,80); });
   if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',lines);
-  return {show, go, keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id); return L?QZ.lessonKey(L):null; }};
+  return {show, go, has:k=>!!byKey[k], keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id); return L?QZ.lessonKey(L):null; }};
+})();
+
+/* ===== 章節導讀 =====
+   D.intro[<冊>-L<nn>] = {src, poster, sec} (intro/intro.json). One player on top, the book's chapters below; chapters without a video say 製作中. */
+const INTRO=(()=>{
+  const V=D.intro||{}, LS=D.lessons||[], K=L=>QZ.lessonKey(L), byKey=Object.fromEntries(LS.map(L=>[K(L),L]));
+  const BKS=(D.books||[]).filter(b=>LS.some(L=>L.book===b&&V[K(L)]));
+  let key=null;
+  try{ const k=localStorage.getItem('hist-intro'); if(V[k]&&byKey[k]) key=k; }catch(_){}
+  const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+  function show(){
+    const have=LS.filter(L=>V[K(L)]);
+    if(!have.length){ $('introView').innerHTML='<p>導讀影片製作中。</p>'; return; }
+    if(!key) key=K(have.find(L=>L.chart===C.id)||have[0]);
+    const L=byKey[key], v=V[key], i=have.indexOf(L), old=$('introVideo');
+    if(old&&old.dataset.k===key) return;   // coming back to the tab keeps the place in the video
+    $('introView').innerHTML=`<div class="qz-top"><div><h2>章節導讀</h2><p>讀課文之前先看三分鐘，抓住這一章的大方向。</p></div></div>
+      <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-ib="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}</div>
+      <div class="in-now"><video id="introVideo" data-k="${key}" controls playsinline preload="none" poster="${v.poster}" src="${v.src}"></video>
+        <h3>${esc(L.book)} 第${L.lesson}章　${esc(L.title)}</h3>
+        <div class="mm-pick"><button class="qbtn" id="inPrev" ${i?'':'disabled'}>‹ 上一章</button><button class="qbtn" id="inNext" ${i<have.length-1?'':'disabled'}>下一章 ›</button>
+          ${MIND.has(key)?'<button class="qbtn" id="inMind">看心智圖</button>':''}${(L.questions||[]).length?'<button class="qbtn primary" id="inQuiz">練習這課的題目</button>':''}</div></div>
+      <div class="in-list">${LS.filter(x=>x.book===L.book).map(x=>{ const k=K(x), w=V[k];
+        return w?`<button class="in-card" data-ik="${k}" ${k===key?'aria-current="true"':''}><img src="${w.poster}" alt="" loading="lazy"><span><b>第${x.lesson}章</b> ${esc(x.title)}<small>${k===key?'現在這一支・':''}${mmss(w.sec)}</small></span></button>`
+          :`<div class="in-card none"><span><b>第${x.lesson}章</b> ${esc(x.title)}<small>製作中</small></span></div>`; }).join('')}</div>`;
+    const R=$('introView');
+    R.querySelectorAll('[data-ib]').forEach(b=>b.onclick=()=>pick(K(have.find(x=>x.book===b.dataset.ib))));
+    R.querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{ pick(b.dataset.ik); window.scrollTo({top:0}); play(); });
+    $('inPrev').onclick=()=>pick(K(have[i-1])); $('inNext').onclick=()=>pick(K(have[i+1]));
+    if($('inMind')) $('inMind').onclick=()=>MIND.go(key);
+    if($('inQuiz')) $('inQuiz').onclick=()=>QZ.practice(L);
+    $('introVideo').onerror=()=>toast('影片載入失敗，請檢查網路後再試一次');
+  }
+  function play(){ const p=$('introVideo').play(); if(p&&p.catch) p.catch(()=>{}); }
+  function pause(){ const el=$('introVideo'); if(el) el.pause(); }
+  function pick(k){ key=k; try{ localStorage.setItem('hist-intro',k); }catch(_){} show(); }
+  function go(k){ pick(k); $('tab-intro').click(); window.scrollTo({top:0}); play(); }
+  return {show, go, pause, has:k=>!!V[k], keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id&&V[K(x)]); return L?K(L):null; }};
 })();
 
 NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
@@ -1443,7 +1501,7 @@ setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.cha
 const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
-try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-mind'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
+try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-intro'||t==='tab-mind'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
 initCloud();
 })();
 </script>
