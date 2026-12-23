@@ -855,6 +855,7 @@ const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-mind','view-
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
   document.body.classList.toggle('quizmode', t==='tab-mind'||t==='tab-quiz'||t==='tab-wrong');
   try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView();
+  if(t!=='tab-quiz'&&window.QuizView&&window.QuizView.stop) window.QuizView.stop(); // 離開題目就停止讀題
   if(t==='tab-mind') MIND.show(); if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
 /* ===== 我的筆記／口訣 =====
    A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
@@ -1135,15 +1136,16 @@ const QZ=(()=>{
     S={title, list:ids, i, answers:{}, prev}; $('tab-quiz').click(); window.scrollTo({top:0}); }
 
   /* ---------- session ---------- */
+  const hush=()=>{ if(window.QuizView&&window.QuizView.stop) window.QuizView.stop(); }; // stop 語音讀題
   function renderSession(){
     const v=$('quizView');
-    if(S.i>=S.list.length) return renderEnd();
+    if(S.i>=S.list.length){ hush(); return renderEnd(); }
     const q=QS[S.list[S.i]]; const a=S.answers[q.id];
     v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">${S.prev?'‹ 回剛才的練習':'‹ 題庫'}</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
       <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div>
       <div class="qs-card" id="qsCard"></div>
       <div class="qs-nav"><button class="qbtn" id="qsPrev" ${S.i?'':'disabled'}>‹ 上一題</button><button class="qbtn primary" id="qsNext" ${a?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看成績'}</button></div></div>`;
-    $('qsExit').onclick=()=>{ S=S.prev; showQuiz(); };
+    $('qsExit').onclick=()=>{ hush(); S=S.prev; showQuiz(); };
     $('qsPrev').onclick=()=>{ S.i--; renderSession(); };
     $('qsNext').onclick=()=>{ S.i++; renderSession(); window.scrollTo({top:0,behavior:'smooth'}); };
     const ctx={ answered:a||null, record:REC[q.id]||null,
@@ -1164,7 +1166,7 @@ const QZ=(()=>{
   }
 
   /* ---------- 返回題目 + links to 時間軸／課本 ---------- */
-  function leave(){ away=true; $('backQ').hidden=false; }
+  function leave(){ hush(); away=true; $('backQ').hidden=false; }
   function goEvent(id){ if(!byId[id]) return; leave(); $('tab-time').click(); open(id); }
   function whereOf(path){ if(!path||!nodes[path]) return ''; return pathOf(path).slice(1).map((n,i)=>i===0?n.num+' '+n.title:(n.num+' '+n.title).trim()).join(' › '); }
   // 課文 sections from data/text/<冊>-L<nn>.json. A question may point into another lesson, so search every text file,
