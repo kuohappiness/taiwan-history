@@ -1,26 +1,39 @@
 """把 lesson.json 的旁白做成語音，並算出每句、每段字幕的時間。
 用法：python3 voice.py lessons/1下-L01
-放 voice/<編號>.wav（或 .m4a/.mp3）就會改用真人錄音，其餘用電腦語音（MeloTTS，MODEL 資料夾）。"""
+放 voice/<編號>.wav（或 .m4a/.mp3）就會改用真人錄音，其餘用電腦語音。
+預設是臺灣口音（微軟 zh-TW 語音，需要能連到 speech.platform.bing.com）；VOICE=melo 改用離線的 MeloTTS。"""
 import json,re,sys,os,hashlib,subprocess
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, soundfile as sf
 D=sys.argv[1].rstrip('/'); L=json.load(open(D+'/lesson.json',encoding='utf-8'))
 MODEL=os.environ.get('MELO',os.path.expanduser('~/melo'))+'/'; CACHE=os.path.expanduser('~/.cache/lesson-voice/'); os.makedirs(CACHE,exist_ok=True)
-SR=44100; SPEED=float(os.environ.get('SPEED','0.95'))
+SR=44100; VOICE=os.environ.get('VOICE','zh-TW-HsiaoChenNeural'); SPEED=float(os.environ.get('SPEED',L.get('speed',1.12)))
+CA=os.path.expanduser('~/.ccr/ca-bundle.crt')
 # 臺灣讀音：用同音字代替，只影響語音，不影響字幕
 READ=[('第一期','第一其'),('第二期','第二其'),('第三期','第三其'),('知识分子','知式份子')]
 _t=None
 def tts(text):
     global _t
+    if VOICE!='melo': return edge(text)
     f=CACHE+hashlib.md5(f'{text}|{SPEED}'.encode()).hexdigest()+'.wav'
     if not os.path.exists(f):
         import sherpa_onnx as so
         if _t is None: _t=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(vits=so.OfflineTtsVitsModelConfig(model=MODEL+'model.onnx',lexicon=MODEL+'lexicon.txt',tokens=MODEL+'tokens.txt'),num_threads=1)))
         a=_t.generate(text,speed=SPEED); sf.write(f,np.array(a.samples),a.sample_rate)
     return f
+def edge(text):
+    import asyncio,ssl,edge_tts
+    from edge_tts import communicate as c
+    f=CACHE+hashlib.md5(f'{text}|{VOICE}|{SPEED}'.encode()).hexdigest()+'.wav'
+    if not os.path.exists(f):
+        if os.path.exists(CA): c.SSL_CTX=ssl.create_default_context(cafile=CA)
+        m=f+'.mp3'; asyncio.run(edge_tts.Communicate(text,VOICE,rate='%+d%%'%round((SPEED-1)*100),proxy=os.environ.get('HTTPS_PROXY')).save(m))
+        subprocess.run(['ffmpeg','-y','-v','error','-i',m,'-ac','1','-ar',str(SR),f],check=True); os.remove(m)
+    return f
 def spoken(s):
-    from opencc import OpenCC
     s=re.sub(r'\{[^|]*\|([^}]*)\}',r'\1',s).replace('*','').replace('「','').replace('」','')
+    if VOICE!='melo': return s
+    from opencc import OpenCC
     s=OpenCC('t2s').convert(s)
     for a,b in READ: s=s.replace(a,b)
     return s
@@ -32,6 +45,8 @@ def chunks(s):
         n=lambda x:len(re.sub(r'[*{}]|\|[^}]*','',x))
         if out and n(out[-1])+n(p)<=22 and not re.search(r'[。？]$',out[-1]): out[-1]+=p
         else: out.append(p)
+    for i in range(len(out)-1):  # 關鍵詞跨段時，兩段各自標色
+        if out[i].count('*')%2: out[i]+='*'; out[i+1]='*'+out[i+1]
     return out
 def trim(x):
     i=np.where(np.abs(x)>0.012)[0]

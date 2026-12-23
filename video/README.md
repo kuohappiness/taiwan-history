@@ -10,8 +10,9 @@ node render.js    lessons/1下-L01 --at 5,30 # 抽格檢查
 node render.js    lessons/1下-L01          # 輸出 build/<課次>.mp4（1920×1080）
 ```
 
-- 需要：python3（numpy、soundfile、sherpa-onnx、opencc-python-reimplemented）、ffmpeg、node＋playwright。
-- 電腦語音是 MeloTTS 中文（MIT），模型放 `~/melo/`（model.onnx、lexicon.txt、tokens.txt），或用環境變數 `MELO` 指定；`SPEED` 調語速（預設 0.95）。
+- 需要：python3（numpy、soundfile、edge-tts）、ffmpeg、node＋playwright。
+- 電腦語音預設是微軟臺灣中文 `zh-TW-HsiaoChenNeural`（套件 edge-tts，需連到 speech.platform.bing.com）；`VOICE=zh-TW-YunJheNeural` 是男聲。
+- `VOICE=melo` 改用離線的 MeloTTS（大陸口音，另需 sherpa-onnx、opencc）：模型放 `~/melo/`（model.onnx、lexicon.txt、tokens.txt），或用環境變數 `MELO` 指定；`SPEED` 調語速（預設 1.12，也可在 lesson.json 寫 `speed`）。
   模型可由 npm 套件 `@3sln/donki-lle-voice-zh` 取得，`c/000`～`005.js` 依序解 base64 後接成 model.onnx，`006` 是 lexicon.txt，`007` 是 tokens.txt。
 - 真人配音：把錄音存成 `lessons/<課次>/voice/<句子編號>.m4a`（或 wav、mp3），重跑三步就會換掉那一句，畫面時間自動跟著走。
 
