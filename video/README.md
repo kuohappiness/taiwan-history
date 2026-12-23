@@ -38,3 +38,5 @@ node render.js tour                         # 輸出 tour/build/tour.mp4
 ```
 
 `steps` 的 `do`：click、scroll（整頁）、inner（右側卡片內捲動）、drag（選字）、type、video；`mark` 是紅框，`zoom`／`unzoom` 是鏡頭放大和還原。`whys` 是「記憶小祕密」便條，`cards` 是整頁畫面。
+
+網站上的入口（登入頁、導讀影片分頁）讀 `intro/tour.json`；換新影片時重壓 `intro/tour.mp4`（720p）和封面 `intro/tour.jpg`，再改 `sec`。

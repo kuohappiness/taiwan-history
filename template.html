@@ -390,6 +390,12 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .in-now{display:flex;flex-direction:column;gap:10px;max-width:960px}
 .in-now video{display:block;width:100%;aspect-ratio:16/9;background:#1f2623;border-radius:12px;border:1px solid var(--line)}
 .in-now h3{font-size:1.2rem;margin:0}
+.tour-row{display:flex;align-items:center;gap:14px;width:100%;max-width:960px;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.tour-row img{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;flex:none} .tour-row b{display:block;font-size:1.05rem} .tour-row small{color:var(--muted);font-size:.88rem}
+.tour{border:0;border-radius:14px;padding:14px;width:min(1000px,calc(100vw - 24px),calc((100dvh - 110px)*16/9));max-width:none;margin:auto;background:var(--surface);color:var(--ink)}
+.tour::backdrop{background:rgba(20,24,22,.72)}
+.tour div{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px} .tour h2{font-size:1.2rem}
+.tour video{display:block;width:100%;aspect-ratio:16/9;background:#1f2623;border-radius:8px}
 .in-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .in-card{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;cursor:pointer}
 .in-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
@@ -464,6 +470,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
     <p class="gate-s" id="gateStatus">正在連線登入服務…</p>
     <button class="g2" id="gateGuest">先不登入，直接使用</button>
     <p class="gate-s">不登入時，紀錄只存在這台裝置。之後登入會自動存進帳號。</p>
+    <button class="g2" data-tour>▶ 怎麼用這個網站</button>
     <p class="copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於翰林出版及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
   </div>
 </section>
@@ -531,6 +538,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="放大圖片"><button class="close" id="lbClose" aria-label="關閉圖片">✕</button><img id="lbImg" alt=""><p id="lbCap"></p><div class="lb-nav"><button id="lbPrev">‹ 上一張</button><button id="lbNext">下一張 ›</button></div></div>
+<dialog class="tour" id="tour" aria-labelledby="tourTitle"><div><h2 id="tourTitle">怎麼用這個網站</h2><button class="qbtn" id="tourClose">關閉</button></div><video id="tourVideo" controls playsinline preload="none"></video></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
 
@@ -1497,6 +1505,7 @@ const INTRO=(()=>{
     const L=byKey[key], v=V[key], i=have.indexOf(L), old=$('introVideo');
     if(old&&old.dataset.k===key) return;   // coming back to the tab keeps the place in the video
     $('introView').innerHTML=`<div class="qz-top"><div><h2>導讀影片</h2><p>讀課文之前先看三分鐘，抓住這一章的大方向。</p></div></div>
+      <button class="tour-row" data-tour><img src="${D.tour.poster}" alt=""><span><b>▶ 怎麼用這個網站</b><small>第一次來先看這支：看地圖、回想、做題、複習錯題・${mmss(D.tour.sec)}</small></span></button>
       <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-ib="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}</div>
       <div class="in-now"><video id="introVideo" data-k="${key}" controls playsinline preload="none" poster="${v.poster}" src="${v.src}"></video>
         <h3>${esc(L.book)} 第${L.lesson}章　${esc(L.title)}</h3>
@@ -1519,6 +1528,16 @@ const INTRO=(()=>{
   function go(k){ pick(k); $('tab-intro').click(); window.scrollTo({top:0}); play(); }
   return {show, go, pause, has:k=>!!V[k], keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id&&V[K(x)]); return L?K(L):null; }};
 })();
+
+/* 網站導覽影片（intro/tour.json）：登入頁和導讀影片分頁的 [data-tour] 按鈕都打開同一個視窗 */
+(()=>{ const dlg=$('tour'), v=$('tourVideo');
+  document.addEventListener('click',ev=>{ if(!ev.target.closest('[data-tour]')) return;
+    if(!v.src){ v.poster=D.tour.poster; v.src=D.tour.src; }
+    INTRO.pause(); dlg.showModal(); const p=v.play(); if(p&&p.catch) p.catch(()=>{}); });
+  $('tourClose').onclick=()=>dlg.close();
+  dlg.onclick=ev=>{ if(ev.target===dlg) dlg.close(); };
+  dlg.addEventListener('close',()=>v.pause());
+  v.onerror=()=>toast('影片載入失敗，請檢查網路後再試一次'); })();
 
 NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
 async function initCloud(){

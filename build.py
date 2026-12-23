@@ -88,6 +88,9 @@ for k, v in intro.items():
     assert k in texts or any(k == f"{L['book']}-L{L['lesson']:02d}" for L in data['lessons']), k
     assert (root/v['src']).exists() and (root/v['poster']).exists(), k
 data['intro'] = intro
+# 網站導覽影片（怎麼用這個網站）: made with video/tour/
+data['tour'] = json.loads((root/'intro'/'tour.json').read_text())
+assert (root/data['tour']['src']).exists() and (root/data['tour']['poster']).exists()
 print('intro videos', len(intro))
 print('mind maps', len(mind), 'lessons,', sum(len(v) for M in mind.values() for v in M.values()), '重點')
 print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
