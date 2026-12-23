@@ -381,6 +381,55 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .txtpanel .para{margin:0;line-height:1.85}
 .txtpanel mark.found{background:#ffe27a;color:#1c2220;border-radius:2px}
 .txtpanel mark.kwm{background:none;color:inherit;border-bottom:3px solid var(--shang)}
+/* ===== 心智圖 ===== one tree per lesson: 章 › 大 › 中 › 小標題 › 重點. Wide screens grow to the right with curved lines
+   (drawn into an SVG by JS); narrow screens fall back to an indented tree with CSS lines. Branch colours are not the 政農商文 colours. */
+:root{--m1:#0f766e;--m2:#4f55b8;--m3:#a8386f;--m4:#6d6a12;--m0:#5b6561}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m1:#5cc9bd;--m2:#a3a8f5;--m3:#ee92bd;--m4:#cfca62;--m0:#9ba59f}}
+:root[data-theme="dark"]{--m1:#5cc9bd;--m2:#a3a8f5;--m3:#ee92bd;--m4:#cfca62;--m0:#9ba59f}
+.mm-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mm-pick .chip{padding-left:12px}
+.mm-pick .chip[aria-pressed="false"]{opacity:1}
+.mm-pick .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.mm-pick select{font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);max-width:100%;min-width:0}
+.qbtn[aria-pressed="true"]{background:var(--sticky);color:var(--sticky-ink);border-color:var(--sticky-edge);font-weight:700}
+.mm-shell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 18px;overflow-x:auto}
+.mm{position:relative}
+.mm svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mm svg path{fill:none;stroke-width:2;opacity:.55}
+.mm ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mm li{display:flex;align-items:center;gap:34px;min-width:0;position:relative}
+.mm li.shut>ul{display:none}
+.mm li[data-b="1"]{--b:var(--m1)} .mm li[data-b="2"]{--b:var(--m2)} .mm li[data-b="3"]{--b:var(--m3)} .mm li[data-b="4"]{--b:var(--m4)} .mm li[data-b="0"]{--b:var(--m0)}
+.mm-h{position:relative;z-index:1;flex:none;width:158px;border-radius:10px;border:1.5px solid var(--b);background:var(--surface);display:flex;flex-direction:column;align-items:stretch}
+.mm-h .t{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 10px;cursor:pointer;line-height:1.4;font-weight:700;border-radius:9px}
+.mm-h .t small{display:block;font-weight:400;font-size:.72rem;opacity:.8}
+.mm-h .t .cnt{font-weight:400;font-size:.78rem;opacity:.8;white-space:nowrap}
+.mm-h .bk{border:0;border-top:1px dashed var(--b);background:none;color:var(--b);font-size:.78rem;padding:4px 10px;cursor:pointer;text-align:left}
+.mm-h.root{width:150px;background:var(--ink);color:var(--bg);border-color:var(--ink);padding:12px;font-family:var(--font-display);font-weight:800;font-size:1.1rem;line-height:1.4}
+.mm-h.root small{display:block;font-family:var(--font-body);font-weight:400;font-size:.76rem;opacity:.8}
+.mm-h.l2{background:var(--b);color:var(--on-branch)} .mm-h.l2 .bk{color:inherit;border-color:currentColor}
+:root{--on-branch:#fff} :root[data-theme="dark"]{--on-branch:#111513}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--on-branch:#111513}}
+.mm-h.l4{border-style:dashed}
+.mm-p{position:relative;z-index:1;flex:1 1 0;min-width:240px;max-width:520px;border-left:4px solid var(--b);background:color-mix(in srgb,var(--b) 8%,var(--surface));border-radius:4px 10px 10px 4px;padding:7px 12px}
+.mm-p .n{font-weight:700;margin-right:6px}
+.mm-p .y{font-size:.82rem;font-weight:700;color:var(--b);font-variant-numeric:tabular-nums}
+.mm-p .ch{line-height:1.75;font-size:.94rem}
+.mm-p .ar{color:var(--b);font-weight:700;margin:0 5px}
+.mm-p .q{border:1.5px dashed var(--b);background:var(--surface);color:var(--b);border-radius:6px;padding:0 14px;cursor:pointer;font-weight:700;line-height:1.6;min-height:28px}
+.mm-p button.ev1{display:block;width:100%;text-align:left;background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){
+  .mm-shell{padding:14px 12px}
+  .mm svg{display:none}
+  .mm li{flex-direction:column;align-items:stretch;gap:8px}
+  .mm-h,.mm-h.root{width:auto}
+  .mm-h:not(.root){flex-direction:row;align-items:center}
+  .mm-h .t{flex:1;min-width:0} .mm-h .t small{display:inline;margin-right:6px}
+  .mm-h .bk{border-top:0;border-left:1px dashed var(--b);flex:none;align-self:stretch;padding:4px 10px}
+  .mm li>ul{margin-left:9px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--b,var(--line)) 55%,transparent)}
+  .mm-p{min-width:0;max-width:none}
+  .tabs{flex-wrap:wrap} .tabs button{flex:none;padding:8px 10px} .tabs .qtab{margin-left:0}
+}
 .txtbtn{display:inline-flex;align-items:center;border:1px dashed var(--wen);color:var(--wen);background:var(--surface);border-radius:6px;padding:2px 9px;cursor:pointer;font-size:.85rem}
 </style>
 
@@ -416,6 +465,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <div class="tabs" role="tablist">
     <button role="tab" id="tab-time" aria-selected="true" aria-controls="view-time">時間軸大圖</button>
     <button role="tab" id="tab-book" aria-selected="false" aria-controls="view-book">課本架構</button>
+    <button role="tab" id="tab-mind" aria-selected="false" aria-controls="view-mind">心智圖</button>
     <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
     <button role="tab" id="tab-quiz" class="qtab" aria-selected="false" aria-controls="view-quiz">題庫練習</button>
     <button role="tab" id="tab-wrong" aria-selected="false" aria-controls="view-wrong">錯題本 <span id="wrongCount"></span></button>
@@ -438,6 +488,8 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <section id="view-book" role="tabpanel" aria-labelledby="tab-book" hidden>
     <div class="outline" id="outline"></div>
   </section>
+
+  <section id="view-mind" role="tabpanel" aria-labelledby="tab-mind" hidden><div class="qz" id="mindView"></div></section>
 
   <section id="view-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
     <div class="notes-view" id="notesView"></div>
@@ -601,6 +653,9 @@ function buildOutline(){
   O.querySelectorAll('.mini').forEach(b=>b.onclick=()=>open(b.dataset.id));
   if(typeof QZ!=='undefined') O.querySelectorAll('.node').forEach(el=>{ const id=el.dataset.nid; if(!QZ.hasText(id)) return;
     const b=document.createElement('button'); b.className='txtbtn'; b.textContent='📖 看課文'; b.onclick=()=>QZ.openTextPath(id, null);
+    el.querySelector('.row').appendChild(b); });
+  if(typeof MIND!=='undefined') O.querySelectorAll('.node[data-l="1"]').forEach(el=>{ const key=MIND.keyOf(el.dataset.nid); if(!key) return;
+    const b=document.createElement('button'); b.className='txtbtn'; b.textContent='看心智圖'; b.onclick=()=>MIND.go(key);
     el.querySelector('.row').appendChild(b); });
 }
 
@@ -796,11 +851,11 @@ document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') 
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
-const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
+const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-mind','view-mind'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
-  document.body.classList.toggle('quizmode', t==='tab-quiz'||t==='tab-wrong');
+  document.body.classList.toggle('quizmode', t==='tab-mind'||t==='tab-quiz'||t==='tab-wrong');
   try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView();
-  if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
+  if(t==='tab-mind') MIND.show(); if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
 /* ===== 我的筆記／口訣 =====
    A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
    One note can link several events (e.g. one 口訣 for three 民變).
@@ -1065,8 +1120,7 @@ const QZ=(()=>{
             <span class="m"><span>${s.n} 題</span><span>做過 ${s.done}</span>${s.done?`<span>答對 ${s.ok}</span>`:''}${s.wrong?`<span class="bad">錯題 ${s.wrong}</span>`:''}</span>
             <span class="qz-bar"><i style="width:${s.n?Math.round(s.done/s.n*100):0}%"></i></span></div>`; }).join('')}</div>`; }).join('')}</div>`;
     const byKey=k=>LESSONS.find(L=>lessonKey(L)===k);
-    v.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{ const L=byKey(b.dataset.lp); const ids=L.questions.map(q=>q.id);
-      const first=ids.findIndex(id=>!REC[id]); start(`${L.book} 第${L.lesson}課 ${L.title}`, ids, first>0?first:0); });
+    v.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>practice(byKey(b.dataset.lp)));
     v.querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>{ const L=byKey(b.dataset.lw);
       start(`${L.book} 第${L.lesson}課 錯題`, withGroups(L.questions.filter(q=>REC[q.id]&&REC[q.id].w>0&&!REC[q.id].m).map(q=>q.id))); });
     $('mixGo').onclick=()=>{ const bs=[...v.querySelectorAll('.qz-mix input:checked')].map(i=>i.value); const N=+$('mixN').value;
@@ -1196,6 +1250,11 @@ const QZ=(()=>{
           const m=document.createElement('mark'); m.className='found'; mid.replaceWith(m); m.appendChild(mid); } } }); });
     const m=drawer.querySelector('mark.found'); if(m) m.scrollIntoView({block:'center'});
   }
+  const lessonTitle=L=>`${L.book} 第${L.lesson}課 ${L.title}`;
+  // same lesson already open: go on with it; another unfinished practice stays reachable through prev
+  function practice(L){ const title=lessonTitle(L); if(S&&S.title===title&&S.i<S.list.length){ $('tab-quiz').click(); return; }
+    const ids=L.questions.map(q=>q.id), first=ids.findIndex(id=>!REC[id]);
+    start(title, ids, first>0?first:0, S&&(S.prev||(S.i<S.list.length?S:null))); }
   function openTextPath(path, key){ const f=findSection(path, key); if(f) showTextPanel(f.sec, [], f.key); }
   const hasText = path => Object.values(TEXTS).some(T=>(T.sections||[]).some(x=>x.path===path&&(x.paras||[]).length));
   $('backQ').onclick=()=>{ if(!drawer.hidden) close(); $(lastView).click(); requestAnimationFrame(()=>{ const c=$('qsCard'); if(c) c.scrollIntoView({block:'start',behavior:'smooth'}); }); };
@@ -1264,7 +1323,84 @@ const QZ=(()=>{
     wireItems(v);
   }
   return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;},
-    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText, openQuestion, openFound};
+    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText, openQuestion, openFound, practice, lessonKey};
+})();
+
+/* ===== 心智圖 =====
+   Headings come from the lesson's own chart outline, 重點 rows from D.mind[<冊>-L<nn>] = {heading id: [[name, time, "A → B → C"], ...]}
+   (build.py puts it together from data/text points + data/mindmap.json), 易混淆 from the lesson's text file. */
+const MIND=(()=>{
+  const LS=(D.lessons||[]).filter(L=>(D.mind||{})[QZ.lessonKey(L)]), byKey=Object.fromEntries(LS.map(L=>[QZ.lessonKey(L),L]));
+  const BKS=(D.books||[]).filter(b=>LS.some(L=>L.book===b));
+  let key=null, mask=false, brief=false, shut=new Set();   // shut = ids of folded headings; brief = 只看標題, hides 重點 that sit beside subheadings
+  try{ const k=localStorage.getItem('hist-mind'); if(byKey[k]) key=k; }catch(_){}
+  const root=L=>chartOf[L.chart].outline[0].children.find(n=>n.id===L.node);
+  const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const point=([name,time,chain])=>{ const steps=chain.split(/\s*→\s*/);
+    return `<li><div class="mm-p"><div><span class="n">${rich(name)}</span>${time&&time!=='—'?`<span class="y">${esc(time)}</span>`:''}</div>
+      <div class="ch">${steps.map((t,i)=>(i?'<span class="ar" aria-label="然後">→</span>':'')+(mask?`<button class="q" data-t="${esc(t)}" aria-label="翻開第 ${i+1} 個重點">？</button>`:`<span>${rich(t)}</span>`)).join('')}</div></div></li>`; };
+  function heading(n, M, b){
+    const kids=n.children||[], pts=M[n.id]||[];
+    const evs=!kids.length&&!pts.length?EVall(n.id):[];
+    const cnt=(function c(x){ return (M[x.id]||[]).length+(x.children||[]).reduce((s,y)=>s+c(y),0); })(n)+evs.length;
+    if(!cnt) return '';
+    const isShut=shut.has(n.id), num=/^[·．]?$/.test(n.num||'')?'':n.num+' ';
+    const book=QZ.hasText(n.id)||(n.level===4&&pts.length);
+    return `<li data-b="${b}" data-n="${n.id}" class="${isShut?'shut':''}"><div class="mm-h l${n.level}"><button class="t" data-fold="${n.id}" aria-expanded="${!isShut}"><small>${esc(LEVELS[n.level])}</small>${esc(num+n.title)}${isShut&&cnt?` <span class="cnt">＋${cnt}</span>`:''}</button>${book?`<button class="bk" data-book="${n.id}">看課文</button>`:''}</div>
+      <ul>${brief&&kids.length?'':pts.map(point).join('')}${kids.map(k=>heading(k,M,b)).join('')}${evs.length?`<li><div class="mm-p">${evs.map(e=>`<button class="ev1" data-ev="${e.id}">${esc(e.title)}</button>`).join('')}</div></li>`:''}</ul></li>`;
+  }
+  const EVall=id=>Object.values(byId).filter(e=>e.path===id||(e.alsoIn||[]).includes(id)).sort((a,b)=>a.year-b.year);
+  const headIds=L=>{ const out=[]; (function w(n){ (n.children||[]).forEach(c=>{ out.push(c); w(c); }); })(root(L)); return out; };
+  const small=()=>window.matchMedia('(max-width:900px)').matches;
+
+  function show(){
+    if(!key){ const L=LS.find(x=>x.chart===C.id)||LS[0]; if(!L) return; key=QZ.lessonKey(L); }
+    const L=byKey[key], i=LS.indexOf(L);
+    $('mindView').innerHTML=`<div class="qz-top"><div><h2>心智圖</h2><p>照課本的大標題 › 中標題 › 小標題一層層展開，有底色的格子是重點，順著 → 一步一步讀。點標題可以收合。</p></div></div>
+      <div class="mm-pick">${BKS.map(b=>`<button class="chip" data-mb="${b}" aria-pressed="${b===L.book}">${b}</button>`).join('')}
+        <select id="mmSel" aria-label="選擇課次">${LS.filter(x=>x.book===L.book).map(x=>`<option value="${QZ.lessonKey(x)}" ${x===L?'selected':''}>第${x.lesson}課 ${esc(x.title)}</option>`).join('')}</select>
+        <button class="qbtn" id="mmPrev" ${i?'':'disabled'}>‹ 上一課</button><button class="qbtn" id="mmNext" ${i<LS.length-1?'':'disabled'}>下一課 ›</button></div>
+      <div class="mm-pick"><button class="qbtn" id="mmHeads">只看標題</button><button class="qbtn" id="mmAll">全部展開</button><button class="qbtn" id="mmMask" aria-pressed="${mask}">遮住重點，自己想</button>
+        ${(L.questions||[]).length?'<button class="qbtn primary" id="mmQuiz">練習這課的題目</button>':''}</div>
+      <div class="mm-shell"><div class="mm" id="mm"></div></div>`;
+    const v=$('mindView');
+    v.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>pick(QZ.lessonKey(LS.find(x=>x.book===b.dataset.mb))));
+    $('mmSel').onchange=ev=>pick(ev.target.value);
+    $('mmPrev').onclick=()=>pick(QZ.lessonKey(LS[i-1])); $('mmNext').onclick=()=>pick(QZ.lessonKey(LS[i+1]));
+    $('mmHeads').onclick=()=>{ shut=new Set(headIds(L).filter(n=>!(n.children||[]).length).map(n=>n.id).concat('confuse')); brief=true; tree(); };
+    $('mmAll').onclick=()=>{ shut=new Set(); brief=false; tree(); };
+    $('mmMask').onclick=()=>{ mask=!mask; $('mmMask').setAttribute('aria-pressed',mask); if(mask){ shut=new Set(); brief=false; } tree(); };
+    if($('mmQuiz')) $('mmQuiz').onclick=()=>QZ.practice(L);
+    tree();
+  }
+  function tree(){
+    const L=byKey[key], M=D.mind[key], R=root(L), cf=((D.texts||{})[key]||{}).confuse||[], cs=shut.has('confuse');
+    $('mm').innerHTML=`<ul><li><div class="mm-h root"><small>${esc(L.book)} ${esc(R.num)}</small>${esc(R.title)}</div><ul>
+      ${(R.children||[]).map((n,i)=>heading(n,M,i%4+1)).join('')}
+      ${cf.length?`<li data-b="0" class="${cs?'shut':''}"><div class="mm-h l2"><button class="t" data-fold="confuse" aria-expanded="${!cs}"><small>整理</small>容易搞混${cs?` <span class="cnt">＋${cf.length}</span>`:''}</button></div><ul>${cf.map(([a,t])=>point([a,'',t])).join('')}</ul></li>`:''}</ul></li></ul>`;
+    const T=$('mm');
+    T.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{ const id=b.dataset.fold; if(shut.has(id)) shut.delete(id); else shut.add(id); tree();
+      const nb=T.querySelector(`[data-fold="${CSS.escape(id)}"]`); if(nb) nb.focus({preventScroll:true}); });
+    T.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>QZ.openTextPath(b.dataset.book,key));
+    T.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>open(b.dataset.ev));
+    T.querySelectorAll('.q').forEach(b=>b.onclick=()=>{ const s=document.createElement('span'); s.innerHTML=rich(b.dataset.t); s.tabIndex=-1; b.replaceWith(s); s.focus({preventScroll:true}); lines(); });
+    lines();
+  }
+  function lines(){
+    const T=$('mm'); if(!T||$('view-mind').hidden) return; const old=T.querySelector('svg'); if(old) old.remove(); if(small()) return;
+    const o=T.getBoundingClientRect(); let d='';
+    T.querySelectorAll('li').forEach(li=>{ const ul=li.parentElement, up=ul.parentElement; if(up===T||li.offsetParent===null) return;
+      const a=up.firstElementChild.getBoundingClientRect(), b=li.firstElementChild.getBoundingClientRect();
+      const x1=a.right-o.left, y1=a.top+a.height/2-o.top, x2=b.left-o.left, y2=b.top+b.height/2-o.top, m=(x1+x2)/2;
+      const c=(li.closest('[data-b]')||{dataset:{b:0}}).dataset.b;
+      d+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}" style="stroke:var(--m${c})"/>`; });
+    T.insertAdjacentHTML('afterbegin',`<svg aria-hidden="true">${d}</svg>`);
+  }
+  function pick(k){ key=k; shut=new Set(); brief=false; try{ localStorage.setItem('hist-mind',k); }catch(_){} show(); }
+  function go(k){ pick(k); $('tab-mind').click(); window.scrollTo({top:0}); }
+  window.addEventListener('resize',()=>{ clearTimeout(lines.t); lines.t=setTimeout(lines,80); });
+  if(document.fonts&&document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',lines);
+  return {show, go, keyOf:id=>{ const L=LS.find(x=>x.node===id&&x.chart===C.id); return L?QZ.lessonKey(L):null; }};
 })();
 
 NB=localBackend; setNotes(localBackend.load()); QZ.setRecs(QZ.localQuiz.load());
@@ -1307,7 +1443,7 @@ setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.cha
 const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
-try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
+try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-mind'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
 initCloud();
 })();
 </script>
