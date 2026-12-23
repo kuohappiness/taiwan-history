@@ -60,3 +60,14 @@ python3 build.py
 - `history-timeline.html`（Artifact 版）：筆記存在這台裝置的瀏覽器（localStorage `hist-notes`）。
 - `site/`（`python3 build.py` 產生，給 GitHub Pages）：多了 `config.js`（`firebase-config.js`，和番茄園讀書社同一個 Firebase 專案），可用 Google 帳號登入，筆記存在 Firestore `historyNotes/{uid}/notes`。第一次登入時會把裝置上的筆記搬進帳號。
 - Firestore 需要加上 `firebase-firestore.rules` 裡「歷史時間軸」那一段規則（只有本人能讀寫）。
+
+
+## 題庫練習／錯題本
+
+- 題目按「冊／課」存在 `data/quiz/<冊>-L<課>.json`（例如 `1下-L01.json`），`build.py` 會檢查並放進頁面。課的清單來自各時間軸的課本架構，沒題目的課顯示「題目準備中」。
+- 題目欄位：`id`（永久不變，作答紀錄靠它對應；不要把舊 id 改給另一題）、`type`、`group`／`material`（題組）、`stem`、`options`、`answer`（0 起算）、`clue`（題意辨識）、`clues`（A→B→C）、`keySpans`、`optionWhy`、`optionErr`、`errorType`、`explain`、`tip`、`path`（課本架構標題 id）、`events`（時間軸事件 id）、`kw`、`img`。
+- 課文段落可放 `data/text/<冊>-L<課>.json`（`sections:[{path,title,page,paras,helpers,events}]`），「看課本」會打開那一段；沒有的話跳到「課本架構」的標題。
+- 每題的作答畫面可由 `quiz-view/quiz-view.js` + `.css`（`window.QuizView.renderQuestion(el, q, ctx)`）提供，用在有 `keySpans` 的題目；其他題目用內建的簡易版。
+- 作答紀錄：沒登入存在瀏覽器（localStorage `hist-quiz`），登入後存在 Google 帳號，和筆記同一個 Firestore 位置 `historyNotes/{uid}/notes/r:<題目id>`（kind `作答`），不用改 Firebase 規則。
+- 錯題本：答錯就放進來；複習答對後隔 1、3、7 天再出現，連續答對 3 次移到「已學會」。
+- 課文面板（題目的「看課文」、課本架構的「📖 看課文」）可以選字畫螢光筆、加筆記：螢光筆存成 kind `螢光`（多一個欄位 `t` = 課文段落的標題 id，events 為空），筆記存成 kind `課文筆記`（text = JSON {t, k, x}），都和我的筆記一起同步，列在「我的筆記」。
