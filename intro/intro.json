@@ -1,4 +1,34 @@
 {
+ "1上-L01": {
+  "src": "intro/1a-L01.mp4",
+  "poster": "intro/1a-L01.jpg",
+  "sec": 175
+ },
+ "1上-L02": {
+  "src": "intro/1a-L02.mp4",
+  "poster": "intro/1a-L02.jpg",
+  "sec": 186
+ },
+ "1上-L03": {
+  "src": "intro/1a-L03.mp4",
+  "poster": "intro/1a-L03.jpg",
+  "sec": 163
+ },
+ "1上-L04": {
+  "src": "intro/1a-L04.mp4",
+  "poster": "intro/1a-L04.jpg",
+  "sec": 176
+ },
+ "1上-L05": {
+  "src": "intro/1a-L05.mp4",
+  "poster": "intro/1a-L05.jpg",
+  "sec": 154
+ },
+ "1上-L06": {
+  "src": "intro/1a-L06.mp4",
+  "poster": "intro/1a-L06.jpg",
+  "sec": 171
+ },
  "1下-L01": {
   "src": "intro/1b-L01.mp4",
   "poster": "intro/1b-L01.jpg",
@@ -29,6 +59,21 @@
   "poster": "intro/1b-L06.jpg",
   "sec": 165
  },
+ "2上-L01": {
+  "src": "intro/2a-L01.mp4",
+  "poster": "intro/2a-L01.jpg",
+  "sec": 186
+ },
+ "2上-L02": {
+  "src": "intro/2a-L02.mp4",
+  "poster": "intro/2a-L02.jpg",
+  "sec": 177
+ },
+ "2上-L03": {
+  "src": "intro/2a-L03.mp4",
+  "poster": "intro/2a-L03.jpg",
+  "sec": 183
+ },
  "2上-L04": {
   "src": "intro/2a-L04.mp4",
   "poster": "intro/2a-L04.jpg",
@@ -43,6 +88,66 @@
   "src": "intro/2a-L06.mp4",
   "poster": "intro/2a-L06.jpg",
   "sec": 174
+ },
+ "2下-L01": {
+  "src": "intro/2b-L01.mp4",
+  "poster": "intro/2b-L01.jpg",
+  "sec": 165
+ },
+ "2下-L02": {
+  "src": "intro/2b-L02.mp4",
+  "poster": "intro/2b-L02.jpg",
+  "sec": 155
+ },
+ "2下-L03": {
+  "src": "intro/2b-L03.mp4",
+  "poster": "intro/2b-L03.jpg",
+  "sec": 160
+ },
+ "2下-L04": {
+  "src": "intro/2b-L04.mp4",
+  "poster": "intro/2b-L04.jpg",
+  "sec": 162
+ },
+ "2下-L05": {
+  "src": "intro/2b-L05.mp4",
+  "poster": "intro/2b-L05.jpg",
+  "sec": 170
+ },
+ "2下-L06": {
+  "src": "intro/2b-L06.mp4",
+  "poster": "intro/2b-L06.jpg",
+  "sec": 156
+ },
+ "3上-L01": {
+  "src": "intro/3a-L01.mp4",
+  "poster": "intro/3a-L01.jpg",
+  "sec": 172
+ },
+ "3上-L02": {
+  "src": "intro/3a-L02.mp4",
+  "poster": "intro/3a-L02.jpg",
+  "sec": 154
+ },
+ "3上-L03": {
+  "src": "intro/3a-L03.mp4",
+  "poster": "intro/3a-L03.jpg",
+  "sec": 171
+ },
+ "3上-L04": {
+  "src": "intro/3a-L04.mp4",
+  "poster": "intro/3a-L04.jpg",
+  "sec": 161
+ },
+ "3上-L05": {
+  "src": "intro/3a-L05.mp4",
+  "poster": "intro/3a-L05.jpg",
+  "sec": 147
+ },
+ "3上-L06": {
+  "src": "intro/3a-L06.mp4",
+  "poster": "intro/3a-L06.jpg",
+  "sec": 156
  },
  "3下-L01": {
   "src": "intro/3b-L01.mp4",
