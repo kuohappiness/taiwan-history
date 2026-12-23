@@ -242,6 +242,10 @@ body.gated .wrap,body.gated .drawer,body.gated .scrim{display:none!important}
 .gate .g{background:#1a73e8;color:#fff;border:0;border-radius:999px;padding:10px 24px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:6px}
 .gate .g:disabled{opacity:.6;cursor:wait}
 .gate-s{font-size:.82rem}
+.gate .g2{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:10px 24px;font:inherit;font-weight:700;cursor:pointer}
+.gate-help{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 16px;line-height:1.7;font-size:.92rem}
+.gate-help ol{margin:6px 0 10px;padding-left:1.4em}
+.gate-help .g2{padding:6px 16px}
 .copy{font-size:.76rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
 .acct button.g{background:#1a73e8;color:#fff;border-color:#1a73e8;font-weight:700;padding:6px 16px}
 .acct button.g:disabled{opacity:.6;cursor:wait}
@@ -449,9 +453,16 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   <div class="gate-card">
     <p class="gate-k">國中社會．歷史</p>
     <h1>歷史互動時間軸</h1>
-    <p>請先用 Google 帳號登入。登入後就能看時間軸，並把自己的口訣和筆記存在帳號裡，換手機也看得到。</p>
+    <p>用 Google 帳號登入，口訣、筆記和作答紀錄會存在帳號裡，換手機也看得到。</p>
+    <div class="gate-help" id="gateHelp" hidden>
+      <b id="gateHelpTitle"></b>
+      <ol><li>按下面的「複製網址」。</li><li>打開 <span id="gateBrowser">Safari</span>，貼上網址。</li><li>在那裡按「用 Google 登入」。</li></ol>
+      <button class="g2" id="gateCopy">複製網址</button>
+    </div>
     <button class="g" id="gateSignIn" disabled>用 Google 登入</button>
     <p class="gate-s" id="gateStatus">正在連線登入服務…</p>
+    <button class="g2" id="gateGuest">先不登入，直接使用</button>
+    <p class="gate-s">不登入時，紀錄只存在這台裝置。之後登入會自動存進帳號。</p>
     <p class="copy">© 本站的課文內容與圖片取自 115 學年度國中社會（歷史）課本，著作權屬於翰林出版及原作者。僅供學生個人學習複習使用，請勿轉載、下載散布或作商業用途。</p>
   </div>
 </section>
@@ -978,11 +989,56 @@ function buildNotesView(){
   wireNotes(v);
   v.querySelectorAll('[data-tpath]').forEach(b=>b.onclick=()=>QZ.openTextPath(b.dataset.tpath, b.dataset.tkey));
 }
+/* Sign-in goes to Google in this same tab and comes back with an id_token in the URL hash. Firebase's own
+   popup page (firebaseapp.com/__/auth/handler) fails on iPhone, Safari included, with "missing initial state".
+   siteUrl() must be listed under 已授權的重新導向 URI of the OAuth client in Google Cloud.
+   Google refuses sign-in inside other apps' browsers (LINE, FB…), so those get steps for opening Safari/Chrome. */
+const OAUTH_KEY='hist-oauth';
+function startGoogleSignIn(clientId){
+  const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const o={state:rnd(), nonce:rnd(), hash:location.hash};
+  try{ localStorage.setItem(OAUTH_KEY, JSON.stringify(o)); }catch(_){ onSignInFail('storage-blocked'); return; }
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:clientId, redirect_uri:siteUrl(),
+    response_type:'id_token', scope:'openid email profile', nonce:o.nonce, state:o.state, prompt:'select_account'}));
+}
+/* Runs before anything reads location.hash. Returns null, {token} or {error}; the token never stays in the URL. */
+function takeGoogleReturn(){
+  const q=new URLSearchParams(location.hash.slice(1));
+  if(!q.has('state') || !(q.has('id_token')||q.has('error'))) return null;
+  let o={}; try{ o=JSON.parse(localStorage.getItem(OAUTH_KEY)||'{}'); localStorage.removeItem(OAUTH_KEY); }catch(_){}
+  history.replaceState(null,'',location.pathname+location.search+(o.hash||''));
+  if(!o.state || q.get('state')!==o.state) return {error:'state-mismatch'};
+  if(q.has('error')) return {error:q.get('error')};
+  try{
+    const c=JSON.parse(atob(q.get('id_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return c.nonce===o.nonce ? {token:q.get('id_token')} : {error:'nonce-mismatch'};
+  }catch(_){ return {error:'bad-token'}; }
+}
+const UA=navigator.userAgent, IS_IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const IN_APP = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/.test(UA) || (IS_IOS && !/Safari\//.test(UA))
+  || navigator.standalone===true;
+const GUEST_KEY='hist-guest';
+let guest=false, signInFailed=false; try{ guest=localStorage.getItem(GUEST_KEY)==='1'; }catch(_){}
+const siteUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const googleReturn=takeGoogleReturn();
+async function copySiteUrl(){
+  try{ await navigator.clipboard.writeText(siteUrl()); toast('已複製網址'); }
+  catch(_){ toast('請手動輸入網址：'+siteUrl()); }
+}
+function onSignInFail(code){
+  signInFailed=true; renderGate();
+  toast(code==='access_denied' ? '還沒有登入' : '登入失敗：'+(code||'請再試一次'));
+}
 function renderGate(){
   const cfg=!!window.FIREBASE_CONFIG; const g=$('gate');
-  const locked = cfg && !NOTES.user; g.hidden=!locked; document.body.classList.toggle('gated', locked);
+  const locked = cfg && !NOTES.user && !guest; g.hidden=!locked; document.body.classList.toggle('gated', locked);
   if(!locked) return;
   const b=$('gateSignIn'), st=$('gateStatus');
+  $('gateHelp').hidden=!(IN_APP||signInFailed);
+  $('gateHelpTitle').textContent = IN_APP ? '這個視窗可能無法登入 Google，請這樣做：' : '還是不能登入嗎？請這樣做：';
+  $('gateBrowser').textContent = IS_IOS ? 'Safari' : 'Chrome';
+  $('gateCopy').onclick=copySiteUrl;
+  $('gateGuest').onclick=()=>{ guest=true; try{ localStorage.setItem(GUEST_KEY,'1'); }catch(_){} renderGate(); window.dispatchEvent(new Event('resize')); };
   b.disabled = !NOTES.ready; b.onclick=()=>NOTES.signIn&&NOTES.signIn();
   st.textContent = NOTES.err ? `登入服務載入失敗（${NOTES.err}），請重新整理頁面再試一次。` : (NOTES.ready ? '只會用到你的名字和大頭貼，筆記只有你自己看得到。' : '正在連線登入服務…');
 }
@@ -1473,8 +1529,11 @@ async function initCloud(){
     const [{initializeApp},A,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
     const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
     let unsub=null;
-    NOTES.signIn=async()=>{ const p=new A.GoogleAuthProvider(); p.setCustomParameters({prompt:'select_account'});
-      try{ await A.signInWithPopup(auth,p); }catch(err){ if(err&&err.code!=='auth/popup-closed-by-user') toast('登入失敗：'+(err.code||'請再試一次')); } };
+    NOTES.signIn=()=>startGoogleSignIn(cfg.googleClientId);
+    if(googleReturn && googleReturn.token){
+      try{ await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(googleReturn.token)); }
+      catch(err){ console.error(err); onSignInFail(err&&err.code); }
+    } else if(googleReturn) onSignInFail(googleReturn.error);
     NOTES.signOut=()=>A.signOut(auth);
     A.onAuthStateChanged(auth, async u=>{
       if(unsub){ unsub(); unsub=null; }
