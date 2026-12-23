@@ -1,4 +1,19 @@
 {
+ "1上-L01": {
+  "src": "intro/1a-L01.mp4",
+  "poster": "intro/1a-L01.jpg",
+  "sec": 175
+ },
+ "1上-L02": {
+  "src": "intro/1a-L02.mp4",
+  "poster": "intro/1a-L02.jpg",
+  "sec": 186
+ },
+ "1上-L03": {
+  "src": "intro/1a-L03.mp4",
+  "poster": "intro/1a-L03.jpg",
+  "sec": 163
+ },
  "1下-L01": {
   "src": "intro/1b-L01.mp4",
   "poster": "intro/1b-L01.jpg",
