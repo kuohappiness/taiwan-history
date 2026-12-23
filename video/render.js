@@ -6,9 +6,10 @@ const mime={html:'text/html',css:'text/css',json:'application/json',jpg:'image/j
 const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':mime[f.split('.').pop()]||'application/octet-stream'});r.end(b)})});
 const run=(c,a,o)=>{const p=spawn(c,a,{stdio:['pipe','inherit','inherit'],...o});p.done=new Promise((s,j)=>p.on('close',x=>x?j(new Error(c+' '+x)):s()));return p};
 (async()=>{
-  await new Promise(s=>srv.listen(0,s));const url=`http://127.0.0.1:${srv.address().port}/player.html?l=${encodeURIComponent(path.relative(root,path.resolve(dir)))}`;
+  await new Promise(s=>srv.listen(0,s));const url=`http://127.0.0.1:${srv.address().port}/${JSON.parse(fs.readFileSync(dir+'/lesson.json')).player||'player.html'}?l=${encodeURIComponent(path.relative(root,path.resolve(dir)))}`;
   const open=async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});p.on('pageerror',e=>console.error(e));await p.goto(url);await p.waitForSelector('body[data-ready]');return[b,p]};
-  const shot=async(p,t,q)=>{await p.evaluate(t=>seek(t),t);return p.screenshot({type:'jpeg',quality:q})};
+  // seek() 可以回傳代表這一格內容的字串；和上一格相同就直接沿用，不重新截圖
+  const shot=async(p,t,q)=>{const k=await p.evaluate(t=>seek(t),t);if(k&&p.lastKey===k)return p.lastShot;p.lastKey=k;return p.lastShot=await p.screenshot({type:'jpeg',quality:q})};
   if(i>0){const[b,p]=await open();for(const t of process.argv[i+1].split(','))fs.writeFileSync(`${dir}/build/f-${(+t).toFixed(1).padStart(5,'0')}.jpg`,await shot(p,+t,85));await b.close();srv.close();return}
   const tot=JSON.parse(fs.readFileSync(dir+'/build/timing.json')).total,F=Math.ceil(tot*FPS),part=k=>`${dir}/build/part${k}.mp4`;
   await Promise.all([...Array(N).keys()].map(async k=>{const[b,p]=await open(),a=Math.round(F*k/N),z=Math.round(F*(k+1)/N);
