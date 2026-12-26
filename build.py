@@ -114,10 +114,14 @@ page = ('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">'
         # LINE opens links in its own browser, where Google sign-in fails; this parameter makes LINE use Safari/Chrome
         '<script>if(/\\bLine\\//.test(navigator.userAgent)&&!/[?&]openExternalBrowser=1/.test(location.search))'
         'location.replace(location.pathname+"?openExternalBrowser=1"+location.hash)</script>'
+        '<link rel="icon" href="icon/favicon-32.png" sizes="32x32" type="image/png">'
+        '<link rel="icon" href="icon/favicon.svg" sizes="any" type="image/svg+xml">'
+        '<link rel="apple-touch-icon" href="icon/apple-touch-icon.png">'
         '<script src="config.js"></script></head><body>' + html + '</body></html>')
 (site/'index.html').write_text(page)
 shutil.copy(root/'firebase-config.js', site/'config.js')
 shutil.copytree(root/'img', site/'img')
+shutil.copytree(root/'icon', site/'icon')  # browser tab / home screen icon
 if (root/'audio').exists(): shutil.copytree(root/'audio', site/'audio')  # 語音讀題 (tools/quiz_audio.py)
 shutil.copytree(root/'intro', site/'intro', ignore=shutil.ignore_patterns('*.json'))
 (site/'.nojekyll').write_text('')
