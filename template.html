@@ -376,6 +376,46 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .wb-item .a{grid-row:span 2;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .wb-empty{color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:18px}
 .etag{display:inline-block;border:1px solid color-mix(in srgb,var(--zheng) 50%,var(--line));color:var(--zheng);border-radius:4px;padding:0 6px;font-size:.75rem}
+/* ===== 會考考古題 ===== */
+#capView a{color:var(--wen)}
+.cp-t1{--t:var(--nong)} .cp-t2{--t:var(--shang)} .cp-t3{--t:var(--zheng)}
+.cp-scope{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cp-scope label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--muted)}
+.cp-scope select{font:inherit;font-size:1rem;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.cp-scope b{margin-left:auto;font-size:.95rem;align-self:center}
+.cp-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp-mode{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cp-mode h3{font-size:1.15rem} .cp-mode p{margin:0;font-size:.92rem;color:var(--muted)}
+.cp-mode ol{margin:0;padding-left:1.3em;font-size:.92rem} .cp-mode .f{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cp-mode .qbtn,.cp-end .qbtn{min-height:42px}
+.cp-map{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.cp-map h3{font-size:1.15rem} .cp-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);margin:6px 0 10px;align-items:center}
+.cp-row{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr)) 3.6em;gap:4px 8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.cp-row.h{color:var(--muted);font-size:.84rem;font-weight:700;border-top:0} .cp-row.bk{display:block;font-family:var(--font-display);font-weight:800;font-size:1.05rem;padding-top:14px}
+.cp-row .l{min-width:0;font-size:.93rem} .cp-row .l small{color:var(--muted);margin-right:6px} .cp-row .s{font-size:.82rem;color:var(--muted);text-align:right}
+.cp-row.none .l{color:var(--muted)}
+.cp-cell{display:flex;flex-wrap:wrap;gap:4px}
+.cp-q{min-width:38px;min-height:34px;padding:0 6px;border-radius:7px;border:1.5px solid var(--t);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+.cp-q.cp-t2{background:color-mix(in srgb,var(--t) 20%,var(--surface))} .cp-q.cp-t3{background:var(--t);color:var(--on-tag)}
+.cp-key .cp-q{cursor:default;display:inline-grid;place-items:center;min-height:26px;min-width:30px;font-size:.8rem;margin-right:5px}
+.cp-lv{border:1.5px solid var(--t);border-radius:4px;padding:0 7px;font-size:.8rem;font-weight:700;color:var(--ink)}
+.cp-topic{font-family:var(--font-display);font-weight:800;font-size:1.45rem;line-height:1.4;margin:0;text-wrap:balance}
+.cp-step{margin:4px 0 0;font-weight:700} .cp-step small{color:var(--muted);font-weight:400;margin-right:8px}
+.cp-chain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.cp-chain li{background:var(--sunk);border-radius:8px;padding:9px 12px} .cp-chain small{display:block;color:var(--muted);font-size:.8rem} .cp-chain li:last-child{background:color-mix(in srgb,var(--nong) 16%,var(--surface))}
+.cp-pass{display:flex;align-items:center;gap:10px;font-size:.9rem} .cp-pass i{flex:1;max-width:260px;height:9px;border-radius:5px;background:var(--sunk);overflow:hidden} .cp-pass i::before{content:"";display:block;height:100%;width:var(--w);background:var(--t)}
+.cp-links{display:flex;flex-wrap:wrap;gap:8px} .cp-links .qbtn{min-height:40px}
+.cp-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 22px}
+.cp-bub{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--line)} .cp-bub>b{width:4.2em;font-variant-numeric:tabular-nums}
+.cp-bub button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--muted);background:var(--surface);cursor:pointer;font-weight:700} .cp-bub button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cp-res{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;min-height:44px}
+.cp-res b{font-variant-numeric:tabular-nums} .cp-res .a{font-size:.88rem;text-align:right} .cp-res .no{color:var(--zheng);font-weight:700} .cp-res .ok{color:var(--nong);font-weight:700}
+.cp-end{display:flex;flex-direction:column;gap:14px} .cp-end h3{font-size:1.1rem} .cp-num{display:flex;gap:28px;flex-wrap:wrap} .cp-num b{display:block;font-family:var(--font-display);font-size:2rem;line-height:1.2}
+.cp-dlg{border:0;border-radius:14px;padding:18px 20px;width:min(620px,calc(100vw - 24px));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)} .cp-dlg::backdrop{background:rgba(20,24,22,.6)}
+.cp-card{display:flex;flex-direction:column;gap:12px} .cp-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.88rem;color:var(--muted)} .cp-top .qbtn{margin-left:auto}
+@media (max-width:820px){.cp-modes{grid-template-columns:1fr}
+  .cp-row{grid-template-columns:repeat(5,minmax(0,1fr))} .cp-row .l{grid-column:1/5} .cp-row .s{grid-row:1;grid-column:5} .cp-row.h .l,.cp-row.h .s{display:none} .cp-row.none .cp-cell{display:none}
+  .cp-row.h{position:sticky;top:0;background:var(--surface);z-index:1} .cp-chain{grid-template-columns:1fr} .cp-scope label{flex:1 1 40%} .cp-scope select{width:100%} .cp-topic{font-size:1.25rem}}
 /* 返回題目 */
 .backq{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:35;background:var(--wen);color:#fff;border:0;
   border-radius:999px;padding:8px 18px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;font-size:.95rem}
@@ -500,6 +540,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
     <button role="tab" id="tab-mind" aria-selected="false" aria-controls="view-mind">心智圖</button>
     <button role="tab" id="tab-notes" aria-selected="false" aria-controls="view-notes">我的筆記 <span id="noteCount"></span></button>
     <button role="tab" id="tab-quiz" class="qtab" aria-selected="false" aria-controls="view-quiz">題庫練習</button>
+    <button role="tab" id="tab-cap" aria-selected="false" aria-controls="view-cap">會考考古題</button>
     <button role="tab" id="tab-wrong" aria-selected="false" aria-controls="view-wrong">錯題本 <span id="wrongCount"></span></button>
   </div>
 
@@ -530,6 +571,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
   </section>
 
   <section id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden><div class="qz" id="quizView"></div></section>
+  <section id="view-cap" role="tabpanel" aria-labelledby="tab-cap" hidden><div class="qz" id="capView"></div></section>
   <section id="view-wrong" role="tabpanel" aria-labelledby="tab-wrong" hidden><div class="qz" id="wrongView"></div></section>
 
   <p class="note" id="srcnote"></p>
@@ -538,6 +580,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 
 <div class="scrim" id="scrim" hidden></div>
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-label="放大圖片"><button class="close" id="lbClose" aria-label="關閉圖片">✕</button><img id="lbImg" alt=""><p id="lbCap"></p><div class="lb-nav"><button id="lbPrev">‹ 上一張</button><button id="lbNext">下一張 ›</button></div></div>
+<dialog class="cp-dlg" id="capDlg" aria-labelledby="capDlgT"></dialog>
 <dialog class="tour" id="tour" aria-labelledby="tourTitle"><div><h2 id="tourTitle">怎麼用這個網站</h2><button class="qbtn" id="tourClose">關閉</button></div><video id="tourVideo" controls playsinline preload="none"></video></dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 <aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dTitle"></aside>
@@ -889,13 +932,13 @@ document.addEventListener('keydown',ev=>{ if(!lb.hidden){ if(ev.key==='Escape') 
 window.addEventListener('hashchange',()=>{ const id=location.hash.slice(1); if(byId[id] && id!==current) open(id); });
 
 /* tabs */
-const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-intro','view-intro'],['tab-mind','view-mind'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-wrong','view-wrong']];
+const tabs=[['tab-time','view-time'],['tab-book','view-book'],['tab-intro','view-intro'],['tab-mind','view-mind'],['tab-notes','view-notes'],['tab-quiz','view-quiz'],['tab-cap','view-cap'],['tab-wrong','view-wrong']];
 tabs.forEach(([t,v])=>$(t).onclick=()=>{ tabs.forEach(([t2,v2])=>{ $(t2).setAttribute('aria-selected', t2===t); $(v2).hidden = v2!==v; });
-  document.body.classList.toggle('quizmode', t==='tab-intro'||t==='tab-mind'||t==='tab-quiz'||t==='tab-wrong');
+  document.body.classList.toggle('quizmode', t==='tab-intro'||t==='tab-mind'||t==='tab-quiz'||t==='tab-cap'||t==='tab-wrong');
   try{ localStorage.setItem('hist-tab', t);}catch(_){} if(t==='tab-time') buildChart(); if(t==='tab-notes') buildNotesView();
   if(t!=='tab-quiz'&&window.QuizView&&window.QuizView.stop) window.QuizView.stop(); // 離開題目就停止讀題
   if(t==='tab-intro') INTRO.show(); else INTRO.pause();
-  if(t==='tab-mind') MIND.show(); if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-wrong') QZ.showWrong(); });
+  if(t==='tab-mind') MIND.show(); if(t==='tab-quiz') QZ.showQuiz(); if(t==='tab-cap') CAP.show(); if(t==='tab-wrong') QZ.showWrong(); });
 /* ===== 我的筆記／口訣 =====
    A note = {id, kind:'口訣'|'筆記', text, events:[event ids], updated}.
    One note can link several events (e.g. one 口訣 for three 民變).
@@ -1174,7 +1217,7 @@ const QZ=(()=>{
   const wrongs=()=>Object.values(REC).filter(r=>r.w>0&&QS[r.q]);
   const due=()=>wrongs().filter(r=>!r.m&&r.d<=Date.now());
   function changed(){ const n=due().length; $('wrongCount').textContent=n?`(${n})`:''; 
-    if(!$('view-wrong').hidden) showWrong(); if(!$('view-quiz').hidden&&!S) showQuiz(); }
+    if(!$('view-wrong').hidden) showWrong(); if(!$('view-quiz').hidden&&!S) showQuiz(); if(!$('view-cap').hidden) CAP.refresh(); }
   const stat=L=>{ const qs=L.questions||[]; const rs=qs.map(q=>REC[q.id]).filter(Boolean);
     return {n:qs.length, done:rs.length, ok:rs.filter(r=>r.ok).length, wrong:rs.filter(r=>r.w>0&&!r.m).length}; };
   const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -1225,11 +1268,11 @@ const QZ=(()=>{
     const v=$('quizView');
     if(S.i>=S.list.length){ hush(); return renderEnd(); }
     const q=QS[S.list[S.i]]; const a=S.answers[q.id];
-    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">${S.prev?'‹ 回剛才的練習':'‹ 題庫'}</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
+    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="qsExit">${S.back?'‹ 回會考考古題':S.prev?'‹ 回剛才的練習':'‹ 題庫'}</button><span class="where">${esc(S.title)}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
       <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div>
       <div class="qs-card" id="qsCard"></div>
       <div class="qs-nav"><button class="qbtn" id="qsPrev" ${S.i?'':'disabled'}>‹ 上一題</button><button class="qbtn primary" id="qsNext" ${a?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看成績'}</button></div></div>`;
-    $('qsExit').onclick=()=>{ hush(); S=S.prev; showQuiz(); };
+    $('qsExit').onclick=()=>{ hush(); const back=S.back; S=S.prev; if(back) $(back).click(); else showQuiz(); };
     $('qsPrev').onclick=()=>{ S.i--; renderSession(); };
     $('qsNext').onclick=()=>{ S.i++; renderSession(); window.scrollTo({top:0,behavior:'smooth'}); };
     const ctx={ answered:a||null, record:REC[q.id]||null,
@@ -1243,8 +1286,8 @@ const QZ=(()=>{
     $('quizView').innerHTML=`<div class="qs"><div class="qs-end"><div class="note">${esc(S.title)}</div><div class="score">${ok.length} / ${ids.length}</div>
       <div>${bad.length?`做錯 ${bad.length} 題，已經放進錯題本。明天再複習一次，連續答對 3 次就算學會。`:'全部答對！'}</div>
       ${bad.length?`<div class="wb-list">${bad.map(id=>itemHTML(id,'now')).join('')}</div>`:''}
-      <div class="qs-nav"><button class="qbtn" id="qeHome">${S.prev?'回剛才的練習':'回題庫'}</button>${bad.length?'<button class="qbtn primary" id="qeRedo">馬上重做錯的題目</button>':''}</div></div></div>`;
-    $('qeHome').onclick=()=>{ S=S.prev; showQuiz(); };
+      <div class="qs-nav"><button class="qbtn" id="qeHome">${S.back?'回會考考古題':S.prev?'回剛才的練習':'回題庫'}</button>${bad.length?'<button class="qbtn primary" id="qeRedo">馬上重做錯的題目</button>':''}</div></div></div>`;
+    $('qeHome').onclick=()=>{ const back=S.back; S=S.prev; if(back) $(back).click(); else showQuiz(); };
     if(bad.length) $('qeRedo').onclick=()=>start(S.title+'（重做錯題）', withGroups(bad), 0, S.prev);
     wireItems($('quizView'));
   }
@@ -1336,6 +1379,8 @@ const QZ=(()=>{
           const m=document.createElement('mark'); m.className='found'; mid.replaceWith(m); m.appendChild(mid); } } }); });
     const m=drawer.querySelector('mark.found'); if(m) m.scrollIntoView({block:'center'});
   }
+  // from 會考考古題: a question of our own bank on the same point; leaving it goes back to that tab
+  function openLike(id){ const ids=withGroups([id]); start('會考類似題', ids, ids.indexOf(id), S&&(S.prev||(S.i<S.list.length?S:null))); S.back='tab-cap'; renderSession(); }
   const lessonTitle=L=>`${L.book} 第${L.lesson}課 ${L.title}`;
   // same lesson already open: go on with it; another unfinished practice stays reachable through prev
   function practice(L){ const title=lessonTitle(L); if(S&&S.title===title&&S.i<S.list.length){ $('tab-quiz').click(); return; }
@@ -1409,7 +1454,131 @@ const QZ=(()=>{
     wireItems(v);
   }
   return {setRecs, showQuiz, showWrong, localQuiz, toDoc, recs:()=>REC, get away(){return away;},
-    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText, openQuestion, openFound, practice, lessonKey};
+    textOpen:()=>TXT&&!drawer.hidden&&!current?TXT:null, rerenderText:()=>{ if(TXT) showTextPanel(TXT.sec, TXT.kw, TXT.key, true); }, clearText:()=>{ TXT=null; }, openTextPath, hasText, openQuestion, openFound, openLike, practice, lessonKey, record, shuffle};
+})();
+
+/* ===== 會考考古題 =====
+   D.cap.q = one row per 會考 question (docs/歷史_會考題_111-115.md + data/cap.json): 考點, 解題關鍵, answer, 通過率. The original
+   question text is not here, so students use the official paper for 對答案; 兩步解題 and 翻卡 work from the 考點 alone.
+   Answers are kept with the other 作答 records under the CAP-… id (the 錯題本 tab skips them; "要複習" here shows them). */
+const CAP=(()=>{
+  const ALL=D.cap.q, TRAP=D.cap.trap, BY={}; ALL.forEach(q=>BY[q.id]=q);
+  const YEARS=[...new Set(ALL.map(q=>q.y))].sort(), LV=['','基礎','進階','精熟'], AB='ABCD', PAPER='https://cap.rcpet.edu.tw/examination.html';
+  const LES=(D.lessons||[]).map(L=>({L, k:QZ.lessonKey(L)})), LK={}; LES.forEach((x,i)=>LK[x.k]={...x.L,i});
+  const lname=k=>k?`${LK[k].book} 第${LK[k].lesson}課 ${LK[k].title}`:'導言 歷史的基礎觀念';
+  const pct=p=>Math.round(p*100)+'%', name=q=>`${q.y} 年第 ${q.n} 題`;
+  let F={book:'',year:'',tier:'',st:'',order:'hard',n:'10'}, S=null; // S = running practice {mode:'solve'|'flip'|'sheet', …}
+  try{ F={...F,...JSON.parse(localStorage.getItem('hist-cap-scope')||'{}')}; }catch(_){}
+  const state=q=>{ const r=QZ.recs()[q.id]; return !r?'new':(r.w>0&&!r.m?'redo':'ok'); };
+  const scope=()=>ALL.filter(q=>(!F.book||(q.k?LK[q.k].book:'導言')===F.book)&&(!F.year||q.y==F.year)&&(!F.tier||q.t==F.tier)&&(!F.st||state(q)===F.st));
+  function pick(list){ const l=QZ.shuffle(list);
+    if(F.order==='hard') l.sort((a,b)=>a.p-b.p); if(F.order==='book') l.sort((a,b)=>(a.k?LK[a.k].i:-1)-(b.k?LK[b.k].i:-1)||a.y-b.y||a.n-b.n);
+    return F.n==='all'?l:l.slice(0,+F.n); }
+  const lv=q=>`<span class="cp-lv cp-t${q.t}">${LV[q.t]}</span>`;
+  const passBar=q=>`<div class="cp-pass cp-t${q.t}"><span>全國答對率 <b>${pct(q.p)}</b></span><i style="--w:${pct(q.p)}"></i></div>`;
+  const links=q=>`<div class="cp-links">${q.path&&QZ.hasText(q.path)?`<button class="qbtn" data-ct="${q.id}">看課文</button>`:''}${q.like?`<button class="qbtn" data-cl="${q.id}">做一題類似的</button>`:''}${q.k?`<button class="qbtn" data-cp="${q.id}">練習這一課</button>`:''}</div>`;
+  const chain=q=>`<ol class="cp-chain"><li><small>哪一課</small>${esc(lname(q.k))}</li><li><small>解題關鍵</small><b>${esc(q.key)}</b></li></ol>`;
+  const trap=q=>TRAP[q.k]?`<p class="fq-tip" style="margin:0"><b>這一課容易錯：</b>${esc(TRAP[q.k])}</p>`:'';
+  const full=q=>`${chain(q)}${passBar(q)}${trap(q)}${links(q)}`;
+  function wireLinks(root, before=()=>{}){
+    root.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ const q=BY[b.dataset.ct]; before(); QZ.openTextPath(q.path,q.k); });
+    root.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ before(); QZ.openLike(BY[b.dataset.cl].like); });
+    root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ before(); QZ.practice(D.lessons[LK[BY[b.dataset.cp].k].i]); });
+  }
+  function detail(q){ const dlg=$('capDlg'), st={new:'還沒做過',redo:'要複習',ok:'答對過'}[state(q)];
+    dlg.innerHTML=`<div class="cp-card"><div class="cp-top"><b>${name(q)}</b>${lv(q)}<span>${esc(q.type)}</span><span>${st}</span><button class="qbtn" data-x>關閉</button></div>
+      <h2 class="cp-topic" id="capDlgT">${esc(q.topic)}</h2>${full(q)}${q.paper?'<p class="note" style="margin:0">這題要看原卷的圖或資料才能作答。</p>':''}</div>`;
+    dlg.querySelector('[data-x]').onclick=()=>dlg.close(); wireLinks(dlg,()=>dlg.close()); dlg.showModal(); }
+
+  /* ---------- home: 範圍 → 練習方式 → 考點地圖 ---------- */
+  function home(){ S=null; const v=$('capView'), done=ALL.filter(q=>state(q)!=='new').length, redo=ALL.filter(q=>state(q)==='redo').length;
+    const sel=(k,lbl,opts)=>`<label>${lbl}<select id="cp-${k}" data-f="${k}">${opts.map(([x,t])=>`<option value="${x}" ${String(F[k])===String(x)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+    v.innerHTML=`<div class="qz-top"><div><h2>會考考古題</h2><p>111 到 115 年會考的 ${ALL.length} 題歷史題：考什麼、關鍵在哪、全國多少人答對。</p></div>
+      <div class="qz-stats"><div class="qz-stat"><b>${done} / ${ALL.length}</b>做過的題目</div><div class="qz-stat"><b>${redo}</b>要複習</div></div></div>
+      <div class="cp-scope">${sel('book','冊',[['','全部'],...D.books.map(b=>[b,b])])}${sel('year','年份',[['','全部'],...YEARS.map(y=>[y,y+' 年'])])}${sel('tier','難度',[['','全部'],[1,'基礎（七成以上答對）'],[2,'進階'],[3,'精熟（不到四成答對）']])}
+        ${sel('st','狀態',[['','全部'],['new','沒做過'],['redo','要複習']])}${sel('order','順序',[['hard','最多人錯的先做'],['book','照課本順序'],['mix','隨機']])}${sel('n','題數',[['10','10 題'],['20','20 題'],['all','全部']])}<b id="cpCount" role="status"></b></div>
+      <div class="cp-modes">
+        <div class="cp-mode"><h3>兩步解題</h3><p>練習看到考點，馬上想到課本哪裡。</p><ol><li>這題在考哪一課？</li><li>解題關鍵是哪一個？</li></ol><div class="f"><button class="qbtn primary" id="cpSolve">開始</button><span class="note" id="cpSolveN"></span></div></div>
+        <div class="cp-mode"><h3>翻卡回想</h3><p>先自己說出關鍵，再翻開對照。考前快速複習用。</p><ol><li>看考點，在心裡回答</li><li>翻卡，自己評會不會</li></ol><div class="f"><button class="qbtn primary" id="cpFlip">開始</button><span class="note" id="cpFlipN"></span></div></div>
+        <div class="cp-mode"><h3>寫原卷，對答案</h3><p>寫一整年的歷史題，和全國平均比。</p><ol><li>打開<a href="${PAPER}" target="_blank" rel="noopener">會考官網</a>的社會科試題</li><li>在這裡畫卡，交卷對答案</li></ol><div class="f">${YEARS.map(y=>`<button class="qbtn" data-y="${y}">${y} 年</button>`).join('')}</div></div>
+      </div>
+      <div class="cp-map"><h3>考點地圖</h3><div class="cp-key"><span>數字是會考題號，點一下看考點和關鍵。</span>${[1,2,3].map(t=>`<span><span class="cp-q cp-t${t}">${t===1?'5':t===2?'20':'41'}</span>${LV[t]}</span>`).join('')}<span>✓ 答對過　✗ 要複習</span></div><div id="cpMap"></div></div>
+      <p class="note">考點與解題關鍵是改寫的摘要，不是原題。答對率：112 到 114 年是官方資料，111、115 年是公開整理的統計。</p>`;
+    v.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{ F[s.dataset.f]=s.value; try{ localStorage.setItem('hist-cap-scope',JSON.stringify(F)); }catch(_){} counts(); });
+    v.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.y));
+    $('cpSolve').onclick=()=>begin('solve', pick(scope().filter(q=>!q.paper&&q.k)));
+    $('cpFlip').onclick=()=>begin('flip', pick(scope()));
+    counts(); }
+  function counts(){ const l=scope(), c=l.filter(q=>!q.paper&&q.k).length, cap=n=>F.n==='all'?n:Math.min(n,+F.n);
+    $('cpCount').textContent=`符合 ${l.length} 題`; $('cpSolveN').textContent=c?`這次 ${cap(c)} 題`:'這個範圍沒有題目'; $('cpFlipN').textContent=l.length?`這次 ${cap(l.length)} 題`:'這個範圍沒有題目';
+    $('cpSolve').disabled=!c; $('cpFlip').disabled=!l.length; map(l); }
+  function map(l){ const on=new Set(l.map(q=>q.id));
+    const cells=k=>YEARS.map(y=>`<div class="cp-cell">${ALL.filter(q=>q.k===k&&q.y===y).map(q=>{ const s=state(q);
+      return `<button class="cp-q cp-t${q.t}" data-q="${q.id}" ${on.has(q.id)?'':'style="opacity:.25"'} aria-label="${name(q)}，${LV[q.t]}，${esc(q.topic)}">${q.n}${s==='ok'?'✓':s==='redo'?'✗':''}</button>`; }).join('')}</div>`).join('');
+    const row=(k,no,t)=>{ const n=ALL.filter(q=>q.k===k).length; return `<div class="cp-row ${n?'':'none'}"><span class="l"><small>${no}</small>${esc(t)}</span>${cells(k)}<span class="s">${n?n+' 題':'沒考過'}</span></div>`; };
+    $('cpMap').innerHTML=`<div class="cp-row h"><span class="l">課</span>${YEARS.map(y=>`<span>${y}</span>`).join('')}<span class="s">五年</span></div>`+
+      (F.book?'':row('','導言','歷史的基礎觀念'))+D.books.filter(b=>!F.book||b===F.book).map(b=>`<div class="cp-row bk">${b}</div>`+LES.filter(x=>x.L.book===b).map(x=>row(x.k,`第${x.L.lesson}課`,x.L.title)).join('')).join('');
+    $('cpMap').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>detail(BY[b.dataset.q])); }
+
+  /* ---------- 兩步解題 / 翻卡回想 ---------- */
+  // wrong choices come from the nearest lessons, one per lesson, so they stay believable but belong to another topic
+  function others(q){ const i=LK[q.k].i; return LES.map((x,j)=>({k:x.k,d:Math.abs(j-i)+(x.L.book===LK[q.k].book?0:3)+Math.random()*2.5})).filter(x=>x.k!==q.k).sort((a,b)=>a.d-b.d).map(x=>x.k); }
+  function begin(mode,list){ if(!list.length) return; S={mode,list:list.map(q=>q.id),i:0,res:{},cur:null}; run(); window.scrollTo({top:0}); }
+  function run(){ if(S.i>=S.list.length) return end(); const q=BY[S.list[S.i]];
+    if(!S.cur){ S.cur={open:false}; if(S.mode==='solve'){ const o=others(q);
+      S.cur.les=QZ.shuffle([q.k,...o.slice(0,3)]);
+      S.cur.keys=QZ.shuffle([q,...o.map(k=>{ const c=ALL.filter(x=>x.k===k); return c[Math.floor(Math.random()*c.length)]; }).filter(Boolean).slice(0,3)]).map(x=>x.id); } }
+    const c=S.cur, v=$('capView'), fin=S.mode==='solve'?c.key!=null:c.self!=null;
+    const opts=(list,right,chosen,attr)=>`<div class="fq-opts">${list.map(([x,t],i)=>`<button class="fq-opt ${chosen==null?'':x===right?'right':x===chosen?'wrong':''}" ${attr}="${x}" ${chosen!=null?'disabled':''}><b>${AB[i]}</b><span>${esc(t)}</span></button>`).join('')}</div>`;
+    let h=`<div class="cp-top"><b>${name(q)}</b>${fin?lv(q):''}<span>${esc(q.type)}</span></div><p class="cp-topic">${esc(q.topic)}</p>`;
+    if(S.mode==='solve'){
+      h+=`<p class="cp-step"><small>第 1 步</small>這題在考哪一課？</p>`+opts(c.les.map(k=>[k,lname(k)]),q.k,c.lesson,'data-l');
+      if(c.lesson!=null) h+=`<p class="cp-step" id="cpS2"><small>第 2 步</small>解題關鍵是哪一個？</p>`+opts(c.keys.map(id=>[id,BY[id].key]),q.id,c.key,'data-k');
+      if(fin){ const a=c.lesson===q.k, b=c.key===q.id; h+=`<div class="fq-box" id="cpR"><div class="fq-res ${a&&b?'ok':'no'}">${a&&b?'兩步都對':a?'課找對了，關鍵選錯':b?'關鍵對了，課找錯':'兩步都要再看一次'}</div>${full(q)}</div>`; }
+    } else if(!c.open) h+=`${q.paper?'<p class="note" style="margin:0">原題有附圖或資料，先從考點想就好。</p>':''}<p class="cp-step">先說出答案的關鍵，再翻開。</p><button class="qbtn primary" id="cpOpen" style="min-height:48px">翻開看關鍵</button>`;
+    else h+=`<div class="fq-box">${full(q)}</div>${fin?'':'<p class="cp-step">你剛才想到了嗎？</p><div class="cp-links"><button class="qbtn primary" data-s="1">有想到</button><button class="qbtn" data-s="0">沒想到，之後再考我</button></div>'}`;
+    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="cpExit">‹ 會考考古題</button><span class="where">${S.mode==='solve'?'兩步解題':'翻卡回想'}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
+      <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div><div class="qs-card">${h}</div>
+      <div class="qs-nav"><span></span><button class="qbtn primary" id="cpNext" ${fin&&S.mode==='solve'?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看結果'}</button></div></div>`;
+    $('cpExit').onclick=home; const next=()=>{ S.i++; S.cur=null; run(); window.scrollTo({top:0}); }; $('cpNext').onclick=next;
+    v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ c.lesson=b.dataset.l; run(); $('cpS2').scrollIntoView({block:'nearest',behavior:'smooth'}); });
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ c.key=b.dataset.k; finish(q,c.lesson===q.k&&c.key===q.id); run(); $('cpR').scrollIntoView({block:'nearest',behavior:'smooth'}); });
+    if($('cpOpen')) $('cpOpen').onclick=()=>{ c.open=true; run(); };
+    v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ c.self=+b.dataset.s; finish(q,!!c.self); next(); });
+    wireLinks(v); }
+  function finish(q,ok){ S.res[q.id]=ok; QZ.record(q.id,ok,null,null); }
+  const resRow=(q,right)=>`<button class="cp-res" data-q="${q.id}"><b>${q.y}-${q.n}</b><span>${esc(q.topic)}</span><span class="a">${right}</span></button>`;
+  function end(){ const v=$('capView'), qs=S.list.map(id=>BY[id]), bad=qs.filter(q=>!S.res[q.id]);
+    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="cp-num"><div><b>${qs.length-bad.length} / ${qs.length}</b>${S.mode==='solve'?'兩步都對':'想得到關鍵'}</div></div>
+      ${bad.length?`<div><h3>要再看一次的 ${bad.length} 題</h3>${bad.map(q=>resRow(q,'全國 '+pct(q.p))).join('')}</div>`:'<p style="margin:0">全部都對。</p>'}
+      <div class="cp-links"><button class="qbtn" id="cpHome">回會考考古題</button>${bad.length?'<button class="qbtn primary" id="cpRedo">重做這幾題</button>':''}</div></div></div>`;
+    const m=S.mode; $('cpHome').onclick=home; if(bad.length) $('cpRedo').onclick=()=>begin(m,bad); wireRes(v); }
+  const wireRes=v=>v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>detail(BY[b.dataset.q]));
+
+  /* ---------- 寫原卷，對答案 (畫卡 kept on this device until 交卷) ---------- */
+  const SK='hist-cap-sheet', sheets=()=>{ try{ return JSON.parse(localStorage.getItem(SK)||'{}'); }catch(_){ return {}; } };
+  function keep(y,a){ const s=sheets(); if(a) s[y]=a; else delete s[y]; try{ localStorage.setItem(SK,JSON.stringify(s)); }catch(_){} }
+  function openSheet(y){ S={mode:'sheet',y,a:sheets()[y]||{}}; sheet(); window.scrollTo({top:0}); }
+  function sheet(){ const qs=ALL.filter(q=>q.y===S.y).sort((a,b)=>a.n-b.n), v=$('capView');
+    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="cpExit">‹ 會考考古題</button><span class="where">${S.y} 年會考社會科，歷史 ${qs.length} 題</span></div>
+      <div class="qs-card"><p style="margin:0">打開<a href="${PAPER}" target="_blank" rel="noopener">會考官網的歷屆試題</a>，下載 ${S.y} 年社會科。只寫下面這些題號，其他題是地理和公民。</p>
+      <div class="cp-sheet">${qs.map(q=>`<div class="cp-bub" role="group" aria-label="第 ${q.n} 題"><b>第 ${q.n} 題</b>${[0,1,2,3].map(i=>`<button data-n="${q.n}" data-i="${i}" aria-pressed="${S.a[q.n]===i}">${AB[i]}</button>`).join('')}</div>`).join('')}</div>
+      <div class="cp-links" style="align-items:center"><button class="qbtn primary" id="cpHand">交卷對答案</button><span class="note" id="cpLeft" role="status"></span></div></div></div>`;
+    let sure=false; const left=()=>qs.filter(q=>S.a[q.n]==null).length, say=()=>{ sure=false; $('cpHand').textContent='交卷對答案'; $('cpHand').disabled=left()===qs.length; $('cpLeft').textContent=left()?`還有 ${left()} 題沒寫`:'全部寫完了'; }; say();
+    $('cpExit').onclick=home;
+    v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ const n=b.dataset.n, i=+b.dataset.i; if(S.a[n]===i) delete S.a[n]; else S.a[n]=i; keep(S.y,S.a);
+      v.querySelectorAll(`[data-n="${n}"]`).forEach(x=>x.setAttribute('aria-pressed',S.a[n]===+x.dataset.i)); say(); });
+    $('cpHand').onclick=()=>{ if(left()&&!sure){ sure=true; $('cpHand').textContent=`有 ${left()} 題空白，還是要交卷`; return; }
+      const a=S.a; keep(S.y,null); S.mode='marked'; qs.forEach(q=>{ if(a[q.n]!=null) QZ.record(q.id,a[q.n]===q.a,a[q.n],null); }); marked(qs,a); window.scrollTo({top:0}); }; }
+  function marked(qs,a){ const v=$('capView'), ok=qs.filter(q=>a[q.n]===q.a), avg=qs.reduce((s,q)=>s+q.p,0), bad=qs.filter(q=>a[q.n]!==q.a).sort((x,y)=>y.p-x.p);
+    const first=bad.filter(q=>q.p>=.6), rest=bad.filter(q=>q.p<.6), ans=q=>`<span class="no">${a[q.n]==null?'空白':'你選 '+AB[a[q.n]]}</span>，答案 ${AB[q.a]}<br>全國 ${pct(q.p)}`;
+    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="note">${S.y} 年會考歷史</div><div class="cp-num"><div><b>${ok.length} / ${qs.length}</b>你答對的題數</div><div><b>${avg.toFixed(1)}</b>全國平均答對的題數</div></div>
+      ${first.length?`<div><h3>先補這 ${first.length} 題</h3><p class="note" style="margin:2px 0 6px">六成以上的人都答對，補起來最划算。</p>${first.map(q=>resRow(q,ans(q))).join('')}</div>`:''}
+      ${rest.length?`<div><h3>再看這 ${rest.length} 題</h3><p class="note" style="margin:2px 0 6px">很多人都錯，看懂關鍵就能拉開差距。</p>${rest.map(q=>resRow(q,ans(q))).join('')}</div>`:''}
+      ${ok.length?`<details><summary>答對的 ${ok.length} 題</summary>${ok.map(q=>resRow(q,`<span class="ok">${AB[q.a]}</span>　全國 ${pct(q.p)}`)).join('')}</details>`:''}
+      <div class="cp-links"><button class="qbtn primary" id="cpHome">回會考考古題</button></div></div></div>`;
+    $('cpHome').onclick=home; wireRes(v); }
+  return {show(){ if(!S) home(); }, refresh(){ if(!S) home(); }};
 })();
 
 /* ===== 心智圖 =====
@@ -1582,7 +1751,7 @@ setChart(byId[hashId] ? byId[hashId].chart : (chartOf[startId] ? startId : D.cha
 const startChart=()=>{ buildChart(); if(byId[hashId]) open(hashId); };
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startChart);
 let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(!$('view-time').hidden) buildChart(); },150); });
-try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-intro'||t==='tab-mind'||t==='tab-notes'||t==='tab-quiz'||t==='tab-wrong') $(t).click(); }catch(_){}
+try{ const t=localStorage.getItem('hist-tab'); if(t==='tab-book'||t==='tab-intro'||t==='tab-mind'||t==='tab-notes'||t==='tab-quiz'||t==='tab-cap'||t==='tab-wrong') $(t).click(); }catch(_){}
 initCloud();
 })();
 </script>

@@ -95,6 +95,27 @@ print('intro videos', len(intro))
 print('mind maps', len(mind), 'lessons,', sum(len(v) for M in mind.values() for v in M.values()), '重點')
 print('quiz', nq, 'questions in', sum(1 for L in data['lessons'] if L.get('questions')), 'lessons')
 
+# 會考考古題: rows come from the CSV block of docs/歷史_會考題_111-115.md (考點摘要、解題關鍵、答案、通過率; no original question text).
+# data/cap.json adds, per question: path = 課文 section to read, like = a similar question of our own bank, paper = can't be judged without the original paper.
+import csv
+capmd = (root/'docs'/'歷史_會考題_111-115.md').read_text()
+CAPX = json.loads((root/'data'/'cap.json').read_text())
+TERM = {'七上': '1上', '七下': '1下', '八上': '2上', '八下': '2下', '九上': '3上', '九下': '3下'}
+cap = []
+for r in csv.DictReader(re.search(r'```csv\n(.*?)```', capmd, re.S).group(1).splitlines()):
+    key = re.sub(r'^data/quiz/|\.json$', '', r['app_lesson']); x = CAPX.pop(r['id'])
+    assert r['answer'] in 'ABCD' and None not in r, r['id']
+    assert not key or (key.split('-')[0] == TERM[r['grade_term']] and key in texts), (r['id'], key)
+    assert not x.get('path') or x['path'] in outline_ids, (r['id'], x)
+    assert not x.get('like') or x['like'] in qids, (r['id'], x)
+    cap.append({'id': r['id'], 'y': int(r['year']), 'n': int(r['q_no']), 'k': key, 'topic': r['topic_summary'], 'key': r['key_point'],
+                'a': 'ABCD'.index(r['answer']), 'p': float(r['pass_rate']), 't': int(r['difficulty_tier'][1]), 'type': r['question_type'], **x})
+assert not CAPX, list(CAPX)
+trap = {m.group(2): m.group(1).strip() for m in re.finditer(r'^\| \d[上下] 第\d+章 \|[^|]*\|[^|]*\|([^|]*)\|[^|]*\|[^|]*\| `data/quiz/([^`]+)\.json` \|', capmd, re.M)}
+assert len(trap) == len(data['lessons']), len(trap)
+data['cap'] = {'q': cap, 'trap': trap}
+print('會考題', len(cap))
+
 blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
 # per-question practice view (quiz-view/quiz-view.js + .css), inlined so the page stays one file
 qv = root/'quiz-view'
