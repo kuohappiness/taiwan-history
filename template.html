@@ -383,7 +383,7 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .cp-scope label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--muted)}
 .cp-scope select{font:inherit;font-size:1rem;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .cp-scope b{margin-left:auto;font-size:.95rem;align-self:center}
-.cp-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .cp-mode{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .cp-mode h3{font-size:1.15rem} .cp-mode p{margin:0;font-size:.92rem;color:var(--muted)}
 .cp-mode ol{margin:0;padding-left:1.3em;font-size:.92rem} .cp-mode .f{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -405,17 +405,24 @@ mark.qk{background:none;color:inherit;border-bottom:3px solid var(--wen);padding
 .cp-chain li{background:var(--sunk);border-radius:8px;padding:9px 12px} .cp-chain small{display:block;color:var(--muted);font-size:.8rem} .cp-chain li:last-child{background:color-mix(in srgb,var(--nong) 16%,var(--surface))}
 .cp-pass{display:flex;align-items:center;gap:10px;font-size:.9rem} .cp-pass i{flex:1;max-width:260px;height:9px;border-radius:5px;background:var(--sunk);overflow:hidden} .cp-pass i::before{content:"";display:block;height:100%;width:var(--w);background:var(--t)}
 .cp-links{display:flex;flex-wrap:wrap;gap:8px} .cp-links .qbtn{min-height:40px}
-.cp-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 22px}
-.cp-bub{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--line)} .cp-bub>b{width:4.2em;font-variant-numeric:tabular-nums}
-.cp-bub button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--muted);background:var(--surface);cursor:pointer;font-weight:700} .cp-bub button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cp-mat{background:var(--sunk);border-radius:10px;padding:12px 16px;line-height:1.85} .cp-mat p{margin:0 0 .6em;text-indent:2em} .cp-mat p:last-child{margin:0} .cp-mat small{display:block;color:var(--muted);margin-bottom:4px}
+.cp-fig{align-self:center;border:0;padding:6px;background:#fff;border-radius:8px;cursor:zoom-in;max-width:100%;line-height:0} .cp-fig img{max-width:100%;max-height:440px;width:auto;height:auto}
+.cp-stem{font-size:1.1rem;line-height:1.85;margin:0;font-weight:500} .cp-note{margin:0;font-size:.88rem;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.cp-pics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .cp-pics .fq-opt{position:relative;grid-template-columns:1fr;justify-items:center;align-content:start} .cp-pics img{width:100%;max-width:190px;background:#fff;border-radius:4px} .cp-pics span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fq-opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink);background:var(--sunk)}
+.cp-nav{display:flex;flex-wrap:wrap;gap:6px} .cp-nav button{min-width:42px;min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums} .cp-nav .did{background:var(--sunk);border-color:var(--muted)} .cp-nav [aria-current]{background:var(--ink);color:var(--bg)}
+.cp-ans summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px} .cp-ans[open]>div{display:flex;flex-direction:column;gap:12px}
+@media (max-width:560px){.cp-pics{grid-template-columns:1fr 1fr}}
 .cp-res{display:grid;grid-template-columns:4em minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;min-height:44px}
 .cp-res b{font-variant-numeric:tabular-nums} .cp-res .a{font-size:.88rem;text-align:right} .cp-res .no{color:var(--zheng);font-weight:700} .cp-res .ok{color:var(--nong);font-weight:700}
 .cp-end{display:flex;flex-direction:column;gap:14px} .cp-end h3{font-size:1.1rem} .cp-num{display:flex;gap:28px;flex-wrap:wrap} .cp-num b{display:block;font-family:var(--font-display);font-size:2rem;line-height:1.2}
 .cp-dlg{border:0;border-radius:14px;padding:18px 20px;width:min(620px,calc(100vw - 24px));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)} .cp-dlg::backdrop{background:rgba(20,24,22,.6)}
 .cp-card{display:flex;flex-direction:column;gap:12px} .cp-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.88rem;color:var(--muted)} .cp-top .qbtn{margin-left:auto}
-@media (max-width:820px){.cp-modes{grid-template-columns:1fr}
+@media (max-width:1100px){.cp-modes{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){
   .cp-row{grid-template-columns:repeat(5,minmax(0,1fr))} .cp-row .l{grid-column:1/5} .cp-row .s{grid-row:1;grid-column:5} .cp-row.h .l,.cp-row.h .s{display:none} .cp-row.none .cp-cell{display:none}
   .cp-row.h{position:sticky;top:0;background:var(--surface);z-index:1} .cp-chain{grid-template-columns:1fr} .cp-scope label{flex:1 1 40%} .cp-scope select{width:100%} .cp-topic{font-size:1.25rem}}
+@media (max-width:560px){.cp-modes{grid-template-columns:1fr}}
 /* 返回題目 */
 .backq{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:35;background:var(--wen);color:#fff;border:0;
   border-radius:999px;padding:8px 18px;font-weight:700;box-shadow:var(--shadow);cursor:pointer;font-size:.95rem}
@@ -856,7 +863,7 @@ function close(){
 }
 scrim.onclick=close;
 const lb=$('lightbox'); let lbList=[], lbI=0;
-function showLB(){ const im=lbList[lbI]; $('lbImg').src=im.src; $('lbImg').alt=im.caption; $('lbCap').textContent=im.caption+'（'+im.page+'）';
+function showLB(){ const im=lbList[lbI]; $('lbImg').src=im.src; $('lbImg').alt=im.caption; $('lbCap').textContent=im.caption+(im.page?'（'+im.page+'）':'');
   document.querySelector('.lb-nav').hidden = lbList.length<2; }
 function openLB(list,i){ lbList=list; lbI=i; showLB(); lb.hidden=false; $('lbClose').focus(); }
 function closeLB(){ lb.hidden=true; }
@@ -1458,60 +1465,67 @@ const QZ=(()=>{
 })();
 
 /* ===== 會考考古題 =====
-   D.cap.q = one row per 會考 question (docs/歷史_會考題_111-115.md + data/cap.json): 考點, 解題關鍵, answer, 通過率. The original
-   question text is not here, so students use the official paper for 對答案; 兩步解題 and 翻卡 work from the 考點 alone.
+   D.cap.q = one row per 會考 question: the original question (data/capq.json, pictures in img/cap/) plus 考點, 解題關鍵, answer and
+   通過率 (docs/歷史_會考題_111-115.md, data/cap.json). Everything is answered on this page.
    Answers are kept with the other 作答 records under the CAP-… id (the 錯題本 tab skips them; "要複習" here shows them). */
 const CAP=(()=>{
   const ALL=D.cap.q, TRAP=D.cap.trap, BY={}; ALL.forEach(q=>BY[q.id]=q);
-  const YEARS=[...new Set(ALL.map(q=>q.y))].sort(), LV=['','基礎','進階','精熟'], AB='ABCD', PAPER='https://cap.rcpet.edu.tw/examination.html';
+  const YEARS=[...new Set(ALL.map(q=>q.y))].sort(), LV=['','基礎','進階','精熟'], AB='ABCD';
   const LES=(D.lessons||[]).map(L=>({L, k:QZ.lessonKey(L)})), LK={}; LES.forEach((x,i)=>LK[x.k]={...x.L,i});
   const lname=k=>k?`${LK[k].book} 第${LK[k].lesson}課 ${LK[k].title}`:'導言 歷史的基礎觀念';
-  const pct=p=>Math.round(p*100)+'%', name=q=>`${q.y} 年第 ${q.n} 題`;
-  let F={book:'',year:'',tier:'',st:'',order:'hard',n:'10'}, S=null; // S = running practice {mode:'solve'|'flip'|'sheet', …}
+  const pct=p=>Math.round(p*100)+'%', name=q=>`${q.y} 年第 ${q.n} 題`, fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const MODE={real:'原題練習',solve:'引導解題',flip:'翻卡回想',exam:'模擬考'};
+  let F={book:'',year:'',tier:'',st:'',order:'hard',n:'10'}, S=null; // S = running practice {mode, list, i, …}
   try{ F={...F,...JSON.parse(localStorage.getItem('hist-cap-scope')||'{}')}; }catch(_){}
   const state=q=>{ const r=QZ.recs()[q.id]; return !r?'new':(r.w>0&&!r.m?'redo':'ok'); };
   const scope=()=>ALL.filter(q=>(!F.book||(q.k?LK[q.k].book:'導言')===F.book)&&(!F.year||q.y==F.year)&&(!F.tier||q.t==F.tier)&&(!F.st||state(q)===F.st));
   function pick(list){ const l=QZ.shuffle(list);
     if(F.order==='hard') l.sort((a,b)=>a.p-b.p); if(F.order==='book') l.sort((a,b)=>(a.k?LK[a.k].i:-1)-(b.k?LK[b.k].i:-1)||a.y-b.y||a.n-b.n);
     return F.n==='all'?l:l.slice(0,+F.n); }
+
+  /* ---------- the original question ---------- */
+  // chosen: option index or null; done: show right/wrong; attr: data attribute that makes the options clickable (none = read only)
+  const figure=q=>q.img?`<button class="cp-fig" data-fig="${q.id}" aria-label="放大附圖"><img src="${esc(q.img)}" alt="${name(q)}附圖"></button>`:'';
+  const ask=q=>`${q.mat?`<div class="cp-mat"><small>題組選文（第 ${q.grp[0]} 至 ${q.grp[1]} 題）</small>${q.mat.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}${figure(q)}<p class="cp-stem">${fmt(q.stem)}</p>${q.note?`<p class="cp-note">${esc(q.note)}</p>`:''}`;
+  const answers=(q,chosen,done,attr)=>`<div class="${q.oimg?'cp-pics':'fq-opts'}">${q.opts.map((o,i)=>`<button class="fq-opt ${done?(i===q.a?'right':i===chosen?'wrong':''):''}" ${attr?`${attr}="${i}"`:''} ${done||!attr?'disabled':`aria-pressed="${chosen===i}"`}><b>${AB[i]}</b>${q.oimg?`<img src="${esc(q.oimg[i])}" alt="">`:''}<span>${fmt(o)}</span></button>`).join('')}</div>`;
   const lv=q=>`<span class="cp-lv cp-t${q.t}">${LV[q.t]}</span>`;
+  const top=(q,show)=>`<div class="cp-top"><b>${name(q)}</b>${show?lv(q):''}</div>`;
   const passBar=q=>`<div class="cp-pass cp-t${q.t}"><span>全國答對率 <b>${pct(q.p)}</b></span><i style="--w:${pct(q.p)}"></i></div>`;
   const links=q=>`<div class="cp-links">${q.path&&QZ.hasText(q.path)?`<button class="qbtn" data-ct="${q.id}">看課文</button>`:''}${q.like?`<button class="qbtn" data-cl="${q.id}">做一題類似的</button>`:''}${q.k?`<button class="qbtn" data-cp="${q.id}">練習這一課</button>`:''}</div>`;
-  const chain=q=>`<ol class="cp-chain"><li><small>哪一課</small>${esc(lname(q.k))}</li><li><small>解題關鍵</small><b>${esc(q.key)}</b></li></ol>`;
+  const chain=q=>`<ol class="cp-chain"><li><small>考哪一課</small>${esc(lname(q.k))}</li><li><small>解題關鍵</small><b>${esc(q.key)}</b></li></ol>`;
   const trap=q=>TRAP[q.k]?`<p class="fq-tip" style="margin:0"><b>這一課容易錯：</b>${esc(TRAP[q.k])}</p>`:'';
   const full=q=>`${chain(q)}${passBar(q)}${trap(q)}${links(q)}`;
-  function wireLinks(root, before=()=>{}){
+  function wire(root, before=()=>{}){
+    root.querySelectorAll('[data-fig]').forEach(b=>b.onclick=()=>{ const q=BY[b.dataset.fig]; before(); openLB([{src:q.img,caption:name(q)+'附圖'}],0); });
     root.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ const q=BY[b.dataset.ct]; before(); QZ.openTextPath(q.path,q.k); });
     root.querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{ before(); QZ.openLike(BY[b.dataset.cl].like); });
     root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ before(); QZ.practice(D.lessons[LK[BY[b.dataset.cp].k].i]); });
   }
-  function detail(q){ const dlg=$('capDlg'), st={new:'還沒做過',redo:'要複習',ok:'答對過'}[state(q)];
-    dlg.innerHTML=`<div class="cp-card"><div class="cp-top"><b>${name(q)}</b>${lv(q)}<span>${esc(q.type)}</span><span>${st}</span><button class="qbtn" data-x>關閉</button></div>
-      <h2 class="cp-topic" id="capDlgT">${esc(q.topic)}</h2>${full(q)}${q.paper?'<p class="note" style="margin:0">這題要看原卷的圖或資料才能作答。</p>':''}</div>`;
-    dlg.querySelector('[data-x]').onclick=()=>dlg.close(); wireLinks(dlg,()=>dlg.close()); dlg.showModal(); }
+  // one question in a dialog; my = the answer just given (undefined when opened from the map, so nothing is given away)
+  function detail(q, my){ const dlg=$('capDlg'), seen=my!==undefined, st={new:'還沒做過',redo:'要複習',ok:'答對過'}[state(q)];
+    dlg.innerHTML=`<div class="cp-card"><div class="cp-top"><b>${name(q)}</b>${lv(q)}<span>${st}</span><button class="qbtn" data-x>關閉</button></div>
+      <h2 class="cp-topic" id="capDlgT">${esc(q.topic)}</h2>${seen?ask(q)+answers(q,my,true)+full(q):`${passBar(q)}<div class="cp-links"><button class="qbtn primary" data-one>做這一題</button></div>
+      <details class="cp-ans"><summary>先看解題關鍵</summary><div>${chain(q)}${trap(q)}${links(q)}</div></details>`}</div>`;
+    dlg.querySelector('[data-x]').onclick=()=>dlg.close(); if(!seen) dlg.querySelector('[data-one]').onclick=()=>{ dlg.close(); begin('real',[q]); };
+    wire(dlg,()=>dlg.close()); dlg.showModal(); dlg.scrollTop=0; }
 
   /* ---------- home: 範圍 → 練習方式 → 考點地圖 ---------- */
   function home(){ S=null; const v=$('capView'), done=ALL.filter(q=>state(q)!=='new').length, redo=ALL.filter(q=>state(q)==='redo').length;
     const sel=(k,lbl,opts)=>`<label>${lbl}<select id="cp-${k}" data-f="${k}">${opts.map(([x,t])=>`<option value="${x}" ${String(F[k])===String(x)?'selected':''}>${t}</option>`).join('')}</select></label>`;
-    v.innerHTML=`<div class="qz-top"><div><h2>會考考古題</h2><p>111 到 115 年會考的 ${ALL.length} 題歷史題：考什麼、關鍵在哪、全國多少人答對。</p></div>
+    const card=(m,p,steps)=>`<div class="cp-mode"><h3>${MODE[m]}</h3><p>${p}</p><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol><div class="f">${m==='exam'?YEARS.map(y=>`<button class="qbtn" data-y="${y}">${y} 年</button>`).join(''):`<button class="qbtn primary" data-m="${m}">開始</button><span class="note" data-mn></span>`}</div></div>`;
+    v.innerHTML=`<div class="qz-top"><div><h2>會考考古題</h2><p>111 到 115 年會考的 ${ALL.length} 題歷史原題，直接在這裡作答。</p></div>
       <div class="qz-stats"><div class="qz-stat"><b>${done} / ${ALL.length}</b>做過的題目</div><div class="qz-stat"><b>${redo}</b>要複習</div></div></div>
       <div class="cp-scope">${sel('book','冊',[['','全部'],...D.books.map(b=>[b,b])])}${sel('year','年份',[['','全部'],...YEARS.map(y=>[y,y+' 年'])])}${sel('tier','難度',[['','全部'],[1,'基礎（七成以上答對）'],[2,'進階'],[3,'精熟（不到四成答對）']])}
         ${sel('st','狀態',[['','全部'],['new','沒做過'],['redo','要複習']])}${sel('order','順序',[['hard','最多人錯的先做'],['book','照課本順序'],['mix','隨機']])}${sel('n','題數',[['10','10 題'],['20','20 題'],['all','全部']])}<b id="cpCount" role="status"></b></div>
-      <div class="cp-modes">
-        <div class="cp-mode"><h3>兩步解題</h3><p>練習看到考點，馬上想到課本哪裡。</p><ol><li>這題在考哪一課？</li><li>解題關鍵是哪一個？</li></ol><div class="f"><button class="qbtn primary" id="cpSolve">開始</button><span class="note" id="cpSolveN"></span></div></div>
-        <div class="cp-mode"><h3>翻卡回想</h3><p>先自己說出關鍵，再翻開對照。考前快速複習用。</p><ol><li>看考點，在心裡回答</li><li>翻卡，自己評會不會</li></ol><div class="f"><button class="qbtn primary" id="cpFlip">開始</button><span class="note" id="cpFlipN"></span></div></div>
-        <div class="cp-mode"><h3>寫原卷，對答案</h3><p>寫一整年的歷史題，和全國平均比。</p><ol><li>打開<a href="${PAPER}" target="_blank" rel="noopener">會考官網</a>的社會科試題</li><li>在這裡畫卡，交卷對答案</li></ol><div class="f">${YEARS.map(y=>`<button class="qbtn" data-y="${y}">${y} 年</button>`).join('')}</div></div>
-      </div>
-      <div class="cp-map"><h3>考點地圖</h3><div class="cp-key"><span>數字是會考題號，點一下看考點和關鍵。</span>${[1,2,3].map(t=>`<span><span class="cp-q cp-t${t}">${t===1?'5':t===2?'20':'41'}</span>${LV[t]}</span>`).join('')}<span>✓ 答對過　✗ 要複習</span></div><div id="cpMap"></div></div>
-      <p class="note">考點與解題關鍵是改寫的摘要，不是原題。答對率：112 到 114 年是官方資料，111、115 年是公開整理的統計。</p>`;
+      <div class="cp-modes">${card('real','做原題，馬上知道對錯和關鍵。',['看原題作答','對照解題關鍵和全國答對率'])}${card('solve','不知道從哪裡想起時，一步一步來。',['這題在考哪一課？','解題關鍵是哪一個？','選出答案'])}${card('exam','一整年的歷史題，中途不給提示。',['選一年，全部作答','交卷後和全國平均比'])}${card('flip','考前快速複習，不用讀長題目。',['看考點，心裡先說出關鍵','翻卡，自己評會不會'])}</div>
+      <div class="cp-map"><h3>考點地圖</h3><div class="cp-key"><span>數字是會考題號，點一下可以看考點、做那一題。</span>${[1,2,3].map(t=>`<span><span class="cp-q cp-t${t}">${t===1?'5':t===2?'20':'41'}</span>${LV[t]}</span>`).join('')}<span>✓ 答對過　✗ 要複習</span></div><div id="cpMap"></div></div>
+      <p class="note">題目與附圖取自國中教育會考 111 到 115 年社會科試題本，答案和官方參考答案核對過。答對率：112 到 114 年是官方資料，111、115 年是公開整理的統計。</p>`;
     v.querySelectorAll('[data-f]').forEach(s=>s.onchange=()=>{ F[s.dataset.f]=s.value; try{ localStorage.setItem('hist-cap-scope',JSON.stringify(F)); }catch(_){} counts(); });
-    v.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>openSheet(+b.dataset.y));
-    $('cpSolve').onclick=()=>begin('solve', pick(scope().filter(q=>!q.paper&&q.k)));
-    $('cpFlip').onclick=()=>begin('flip', pick(scope()));
+    v.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>begin('exam', ALL.filter(q=>q.y==b.dataset.y).sort((a,c)=>a.n-c.n)));
+    v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>begin(b.dataset.m, pick(scope().filter(q=>q.k||b.dataset.m!=='solve'))));
     counts(); }
-  function counts(){ const l=scope(), c=l.filter(q=>!q.paper&&q.k).length, cap=n=>F.n==='all'?n:Math.min(n,+F.n);
-    $('cpCount').textContent=`符合 ${l.length} 題`; $('cpSolveN').textContent=c?`這次 ${cap(c)} 題`:'這個範圍沒有題目'; $('cpFlipN').textContent=l.length?`這次 ${cap(l.length)} 題`:'這個範圍沒有題目';
-    $('cpSolve').disabled=!c; $('cpFlip').disabled=!l.length; map(l); }
+  function counts(){ const l=scope(), v=$('capView'); $('cpCount').textContent=`符合 ${l.length} 題`;
+    v.querySelectorAll('[data-m]').forEach(b=>{ const n=l.filter(q=>q.k||b.dataset.m!=='solve').length; b.disabled=!n; b.nextElementSibling.textContent=n?`這次 ${F.n==='all'?n:Math.min(n,+F.n)} 題`:'這個範圍沒有題目'; }); map(l); }
   function map(l){ const on=new Set(l.map(q=>q.id));
     const cells=k=>YEARS.map(y=>`<div class="cp-cell">${ALL.filter(q=>q.k===k&&q.y===y).map(q=>{ const s=state(q);
       return `<button class="cp-q cp-t${q.t}" data-q="${q.id}" ${on.has(q.id)?'':'style="opacity:.25"'} aria-label="${name(q)}，${LV[q.t]}，${esc(q.topic)}">${q.n}${s==='ok'?'✓':s==='redo'?'✗':''}</button>`; }).join('')}</div>`).join('');
@@ -1520,64 +1534,63 @@ const CAP=(()=>{
       (F.book?'':row('','導言','歷史的基礎觀念'))+D.books.filter(b=>!F.book||b===F.book).map(b=>`<div class="cp-row bk">${b}</div>`+LES.filter(x=>x.L.book===b).map(x=>row(x.k,`第${x.L.lesson}課`,x.L.title)).join('')).join('');
     $('cpMap').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>detail(BY[b.dataset.q])); }
 
-  /* ---------- 兩步解題 / 翻卡回想 ---------- */
-  // wrong choices come from the nearest lessons, one per lesson, so they stay believable but belong to another topic
+  /* ---------- practice ---------- */
+  // 引導解題: wrong choices come from the nearest lessons, one per lesson, so they stay believable but belong to another topic
   function others(q){ const i=LK[q.k].i; return LES.map((x,j)=>({k:x.k,d:Math.abs(j-i)+(x.L.book===LK[q.k].book?0:3)+Math.random()*2.5})).filter(x=>x.k!==q.k).sort((a,b)=>a.d-b.d).map(x=>x.k); }
-  function begin(mode,list){ if(!list.length) return; S={mode,list:list.map(q=>q.id),i:0,res:{},cur:null}; run(); window.scrollTo({top:0}); }
-  function run(){ if(S.i>=S.list.length) return end(); const q=BY[S.list[S.i]];
-    if(!S.cur){ S.cur={open:false}; if(S.mode==='solve'){ const o=others(q);
-      S.cur.les=QZ.shuffle([q.k,...o.slice(0,3)]);
+  function begin(mode,list){ if(!list.length) return; S={mode,list:list.map(q=>q.id),i:0,res:{},my:{},cur:null}; 
+    if(mode==='exam'){ S.my=examKept()[list[0].y]||{}; S.i=Math.max(0,list.findIndex(q=>S.my[q.id]==null)); } run(); window.scrollTo({top:0}); }
+  function shell(body,nav){ $('capView').innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="cpExit">‹ 會考考古題</button><span class="where">${MODE[S.mode]}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
+      <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div><div class="qs-card">${body}</div><div class="qs-nav">${nav}</div></div>`;
+    $('cpExit').onclick=home; wire($('capView')); }
+  const step=(n,t,id='')=>`<p class="cp-step" ${id?`id="${id}"`:''}><small>第 ${n} 步</small>${t}</p>`;
+  function run(){ if(S.i>=S.list.length) return end(); const q=BY[S.list[S.i]]; if(S.mode==='exam') return exam(q);
+    if(!S.cur){ S.cur={}; if(S.mode==='solve'){ const o=others(q); S.cur.les=QZ.shuffle([q.k,...o.slice(0,3)]);
       S.cur.keys=QZ.shuffle([q,...o.map(k=>{ const c=ALL.filter(x=>x.k===k); return c[Math.floor(Math.random()*c.length)]; }).filter(Boolean).slice(0,3)]).map(x=>x.id); } }
-    const c=S.cur, v=$('capView'), fin=S.mode==='solve'?c.key!=null:c.self!=null;
-    const opts=(list,right,chosen,attr)=>`<div class="fq-opts">${list.map(([x,t],i)=>`<button class="fq-opt ${chosen==null?'':x===right?'right':x===chosen?'wrong':''}" ${attr}="${x}" ${chosen!=null?'disabled':''}><b>${AB[i]}</b><span>${esc(t)}</span></button>`).join('')}</div>`;
-    let h=`<div class="cp-top"><b>${name(q)}</b>${fin?lv(q):''}<span>${esc(q.type)}</span></div><p class="cp-topic">${esc(q.topic)}</p>`;
-    if(S.mode==='solve'){
-      h+=`<p class="cp-step"><small>第 1 步</small>這題在考哪一課？</p>`+opts(c.les.map(k=>[k,lname(k)]),q.k,c.lesson,'data-l');
-      if(c.lesson!=null) h+=`<p class="cp-step" id="cpS2"><small>第 2 步</small>解題關鍵是哪一個？</p>`+opts(c.keys.map(id=>[id,BY[id].key]),q.id,c.key,'data-k');
-      if(fin){ const a=c.lesson===q.k, b=c.key===q.id; h+=`<div class="fq-box" id="cpR"><div class="fq-res ${a&&b?'ok':'no'}">${a&&b?'兩步都對':a?'課找對了，關鍵選錯':b?'關鍵對了，課找錯':'兩步都要再看一次'}</div>${full(q)}</div>`; }
-    } else if(!c.open) h+=`${q.paper?'<p class="note" style="margin:0">原題有附圖或資料，先從考點想就好。</p>':''}<p class="cp-step">先說出答案的關鍵，再翻開。</p><button class="qbtn primary" id="cpOpen" style="min-height:48px">翻開看關鍵</button>`;
-    else h+=`<div class="fq-box">${full(q)}</div>${fin?'':'<p class="cp-step">你剛才想到了嗎？</p><div class="cp-links"><button class="qbtn primary" data-s="1">有想到</button><button class="qbtn" data-s="0">沒想到，之後再考我</button></div>'}`;
-    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="cpExit">‹ 會考考古題</button><span class="where">${S.mode==='solve'?'兩步解題':'翻卡回想'}</span><span class="note">第 ${S.i+1} / ${S.list.length} 題</span></div>
-      <div class="qs-prog"><i style="width:${Math.round(S.i/S.list.length*100)}%"></i></div><div class="qs-card">${h}</div>
-      <div class="qs-nav"><span></span><button class="qbtn primary" id="cpNext" ${fin&&S.mode==='solve'?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看結果'}</button></div></div>`;
-    $('cpExit').onclick=home; const next=()=>{ S.i++; S.cur=null; run(); window.scrollTo({top:0}); }; $('cpNext').onclick=next;
-    v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ c.lesson=b.dataset.l; run(); $('cpS2').scrollIntoView({block:'nearest',behavior:'smooth'}); });
-    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ c.key=b.dataset.k; finish(q,c.lesson===q.k&&c.key===q.id); run(); $('cpR').scrollIntoView({block:'nearest',behavior:'smooth'}); });
+    const c=S.cur, v=$('capView'), fin=c.ans!=null||c.self!=null;
+    const opts=(list,right,chosen,attr)=>`<div class="fq-opts">${list.map(([x,t],i)=>`<button class="fq-opt ${chosen==null?'':x===right?'right':x===chosen?'wrong':''}" ${attr}="${x}" ${chosen!=null?'disabled':''}><b>${i+1}</b><span>${esc(t)}</span></button>`).join('')}</div>`;
+    const result=()=>`<div class="fq-box" id="cpR"><div class="fq-res ${c.ans===q.a?'ok':'no'}">${c.ans===q.a?'答對了':`答案是 ${AB[q.a]}`}</div>${full(q)}</div>`;
+    let h=top(q,fin);
+    if(S.mode==='real') h+=ask(q)+answers(q,c.ans,fin,'data-a')+(fin?result():'');
+    if(S.mode==='solve'){ h+=ask(q)+`${c.key==null?answers(q,null,false):''}`+step(1,'這題在考哪一課？')+opts(c.les.map(k=>[k,lname(k)]),q.k,c.lesson,'data-l');
+      if(c.lesson!=null) h+=step(2,'解題關鍵是哪一個？','cpS2')+opts(c.keys.map(id=>[id,BY[id].key]),q.id,c.key,'data-k');
+      if(c.key!=null) h+=step(3,'選出答案','cpS3')+answers(q,c.ans,fin,'data-a')+(fin?result():''); }
+    if(S.mode==='flip') h+=`<p class="cp-topic">${esc(q.topic)}</p>`+(c.open?`<div class="fq-box">${full(q)}</div>`:'<p class="cp-step">先說出答案的關鍵，再翻開。</p><button class="qbtn primary" id="cpOpen" style="min-height:48px">翻開看關鍵</button>')+
+      `<details class="cp-ans"><summary>看原題</summary><div>${ask(q)}${answers(q,null,!!c.open)}</div></details>`+(c.open?'<p class="cp-step">你剛才想到了嗎？</p><div class="cp-links"><button class="qbtn primary" data-s="1">有想到</button><button class="qbtn" data-s="0">沒想到，之後再考我</button></div>':'');
+    shell(h,`<span></span><button class="qbtn primary" id="cpNext" ${fin?'':'hidden'}>${S.i+1<S.list.length?'下一題 ›':'看結果'}</button>`);
+    const next=()=>{ S.i++; S.cur=null; run(); window.scrollTo({top:0}); }, see=id=>$(id).scrollIntoView({block:'nearest',behavior:'smooth'}); $('cpNext').onclick=next;
+    v.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ c.lesson=b.dataset.l; run(); see('cpS2'); });
+    v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ c.key=b.dataset.k; run(); see('cpS3'); });
+    v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ c.ans=S.my[q.id]=+b.dataset.a; finish(q,c.ans===q.a,c.ans); run(); see('cpR'); });
     if($('cpOpen')) $('cpOpen').onclick=()=>{ c.open=true; run(); };
-    v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ c.self=+b.dataset.s; finish(q,!!c.self); next(); });
-    wireLinks(v); }
-  function finish(q,ok){ S.res[q.id]=ok; QZ.record(q.id,ok,null,null); }
-  const resRow=(q,right)=>`<button class="cp-res" data-q="${q.id}"><b>${q.y}-${q.n}</b><span>${esc(q.topic)}</span><span class="a">${right}</span></button>`;
-  function end(){ const v=$('capView'), qs=S.list.map(id=>BY[id]), bad=qs.filter(q=>!S.res[q.id]);
-    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="cp-num"><div><b>${qs.length-bad.length} / ${qs.length}</b>${S.mode==='solve'?'兩步都對':'想得到關鍵'}</div></div>
-      ${bad.length?`<div><h3>要再看一次的 ${bad.length} 題</h3>${bad.map(q=>resRow(q,'全國 '+pct(q.p))).join('')}</div>`:'<p style="margin:0">全部都對。</p>'}
+    v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ c.self=+b.dataset.s; finish(q,!!c.self,null); next(); }); }
+  function finish(q,ok,chosen){ S.res[q.id]=ok; QZ.record(q.id,ok,chosen,null); }
+  const row=(q,right)=>`<button class="cp-res" data-q="${q.id}"><b>${q.y}-${q.n}</b><span>${esc(q.topic)}</span><span class="a">${right}</span></button>`;
+  const wireRes=(v,my)=>v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>detail(BY[b.dataset.q], my[b.dataset.q]??null));
+  function end(){ const v=$('capView'), qs=S.list.map(id=>BY[id]), bad=qs.filter(q=>!S.res[q.id]), m=S.mode, my=S.my;
+    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="note">${MODE[m]}</div><div class="cp-num"><div><b>${qs.length-bad.length} / ${qs.length}</b>${m==='flip'?'想得到關鍵':'答對'}</div></div>
+      ${bad.length?`<div><h3>要再看一次的 ${bad.length} 題</h3>${bad.map(q=>row(q,'全國 '+pct(q.p))).join('')}</div>`:'<p style="margin:0">全部都對。</p>'}
       <div class="cp-links"><button class="qbtn" id="cpHome">回會考考古題</button>${bad.length?'<button class="qbtn primary" id="cpRedo">重做這幾題</button>':''}</div></div></div>`;
-    const m=S.mode; $('cpHome').onclick=home; if(bad.length) $('cpRedo').onclick=()=>begin(m,bad); wireRes(v); }
-  const wireRes=v=>v.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>detail(BY[b.dataset.q]));
+    $('cpHome').onclick=home; if(bad.length) $('cpRedo').onclick=()=>begin(m,bad); wireRes(v,my); }
 
-  /* ---------- 寫原卷，對答案 (畫卡 kept on this device until 交卷) ---------- */
-  const SK='hist-cap-sheet', sheets=()=>{ try{ return JSON.parse(localStorage.getItem(SK)||'{}'); }catch(_){ return {}; } };
-  function keep(y,a){ const s=sheets(); if(a) s[y]=a; else delete s[y]; try{ localStorage.setItem(SK,JSON.stringify(s)); }catch(_){} }
-  function openSheet(y){ S={mode:'sheet',y,a:sheets()[y]||{}}; sheet(); window.scrollTo({top:0}); }
-  function sheet(){ const qs=ALL.filter(q=>q.y===S.y).sort((a,b)=>a.n-b.n), v=$('capView');
-    v.innerHTML=`<div class="qs"><div class="qs-head"><button class="qbtn" id="cpExit">‹ 會考考古題</button><span class="where">${S.y} 年會考社會科，歷史 ${qs.length} 題</span></div>
-      <div class="qs-card"><p style="margin:0">打開<a href="${PAPER}" target="_blank" rel="noopener">會考官網的歷屆試題</a>，下載 ${S.y} 年社會科。只寫下面這些題號，其他題是地理和公民。</p>
-      <div class="cp-sheet">${qs.map(q=>`<div class="cp-bub" role="group" aria-label="第 ${q.n} 題"><b>第 ${q.n} 題</b>${[0,1,2,3].map(i=>`<button data-n="${q.n}" data-i="${i}" aria-pressed="${S.a[q.n]===i}">${AB[i]}</button>`).join('')}</div>`).join('')}</div>
-      <div class="cp-links" style="align-items:center"><button class="qbtn primary" id="cpHand">交卷對答案</button><span class="note" id="cpLeft" role="status"></span></div></div></div>`;
-    let sure=false; const left=()=>qs.filter(q=>S.a[q.n]==null).length, say=()=>{ sure=false; $('cpHand').textContent='交卷對答案'; $('cpHand').disabled=left()===qs.length; $('cpLeft').textContent=left()?`還有 ${left()} 題沒寫`:'全部寫完了'; }; say();
-    $('cpExit').onclick=home;
-    v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ const n=b.dataset.n, i=+b.dataset.i; if(S.a[n]===i) delete S.a[n]; else S.a[n]=i; keep(S.y,S.a);
-      v.querySelectorAll(`[data-n="${n}"]`).forEach(x=>x.setAttribute('aria-pressed',S.a[n]===+x.dataset.i)); say(); });
-    $('cpHand').onclick=()=>{ if(left()&&!sure){ sure=true; $('cpHand').textContent=`有 ${left()} 題空白，還是要交卷`; return; }
-      const a=S.a; keep(S.y,null); S.mode='marked'; qs.forEach(q=>{ if(a[q.n]!=null) QZ.record(q.id,a[q.n]===q.a,a[q.n],null); }); marked(qs,a); window.scrollTo({top:0}); }; }
-  function marked(qs,a){ const v=$('capView'), ok=qs.filter(q=>a[q.n]===q.a), avg=qs.reduce((s,q)=>s+q.p,0), bad=qs.filter(q=>a[q.n]!==q.a).sort((x,y)=>y.p-x.p);
-    const first=bad.filter(q=>q.p>=.6), rest=bad.filter(q=>q.p<.6), ans=q=>`<span class="no">${a[q.n]==null?'空白':'你選 '+AB[a[q.n]]}</span>，答案 ${AB[q.a]}<br>全國 ${pct(q.p)}`;
-    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="note">${S.y} 年會考歷史</div><div class="cp-num"><div><b>${ok.length} / ${qs.length}</b>你答對的題數</div><div><b>${avg.toFixed(1)}</b>全國平均答對的題數</div></div>
-      ${first.length?`<div><h3>先補這 ${first.length} 題</h3><p class="note" style="margin:2px 0 6px">六成以上的人都答對，補起來最划算。</p>${first.map(q=>resRow(q,ans(q))).join('')}</div>`:''}
-      ${rest.length?`<div><h3>再看這 ${rest.length} 題</h3><p class="note" style="margin:2px 0 6px">很多人都錯，看懂關鍵就能拉開差距。</p>${rest.map(q=>resRow(q,ans(q))).join('')}</div>`:''}
-      ${ok.length?`<details><summary>答對的 ${ok.length} 題</summary>${ok.map(q=>resRow(q,`<span class="ok">${AB[q.a]}</span>　全國 ${pct(q.p)}`)).join('')}</details>`:''}
+  /* ---------- 模擬考 (answers kept on this device until 交卷) ---------- */
+  const SK='hist-cap-exam', examKept=()=>{ try{ return JSON.parse(localStorage.getItem(SK)||'{}'); }catch(_){ return {}; } };
+  function keep(y,a){ const s=examKept(); if(a) s[y]=a; else delete s[y]; try{ localStorage.setItem(SK,JSON.stringify(s)); }catch(_){} }
+  function exam(q){ const qs=S.list.map(id=>BY[id]), left=()=>qs.filter(x=>S.my[x.id]==null).length, go=i=>{ S.i=i; run(); window.scrollTo({top:0}); };
+    shell(top(q)+ask(q)+answers(q,S.my[q.id]??null,false,'data-a')+`<div class="cp-nav" aria-label="題號">${qs.map((x,i)=>`<button data-go="${i}" class="${S.my[x.id]!=null?'did':''}" ${i===S.i?'aria-current="true"':''}>${x.n}</button>`).join('')}</div><span class="note" id="cpLeft" role="status"></span>`,
+      `<button class="qbtn" id="cpPrev" ${S.i?'':'disabled'}>‹ 上一題</button><button class="qbtn" id="cpHand">交卷</button><button class="qbtn primary" id="cpNext" ${S.i+1<qs.length?'':'disabled'}>下一題 ›</button>`);
+    const v=$('capView'); let sure=false; const say=()=>{ sure=false; $('cpHand').textContent='交卷'; $('cpHand').disabled=left()===qs.length; $('cpHand').classList.toggle('primary',!left()); $('cpLeft').textContent=left()?`還有 ${left()} 題沒寫。寫到一半離開，下次可以繼續。`:'全部寫完了，可以交卷。'; }; say();
+    v.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ S.my[q.id]=+b.dataset.a; keep(q.y,S.my); v.querySelectorAll('[data-a]').forEach(x=>x.setAttribute('aria-pressed',x===b)); v.querySelector('.cp-nav [aria-current]').classList.add('did'); say(); });
+    v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go)); $('cpPrev').onclick=()=>go(S.i-1); $('cpNext').onclick=()=>go(S.i+1);
+    $('cpHand').onclick=()=>{ if(left()&&!sure){ sure=true; $('cpHand').textContent=`有 ${left()} 題空白，還是交卷`; return; }
+      keep(q.y,null); S.mode='marked'; qs.forEach(x=>{ if(S.my[x.id]!=null) QZ.record(x.id,S.my[x.id]===x.a,S.my[x.id],null); }); marked(qs,S.my); window.scrollTo({top:0}); }; }
+  function marked(qs,my){ const v=$('capView'), ok=qs.filter(q=>my[q.id]===q.a), avg=qs.reduce((s,q)=>s+q.p,0), bad=qs.filter(q=>my[q.id]!==q.a).sort((x,y)=>y.p-x.p);
+    const first=bad.filter(q=>q.p>=.6), rest=bad.filter(q=>q.p<.6), ans=q=>`<span class="no">${my[q.id]==null?'空白':'你選 '+AB[my[q.id]]}</span>，答案 ${AB[q.a]}<br>全國 ${pct(q.p)}`;
+    v.innerHTML=`<div class="qs"><div class="qs-end cp-end"><div class="note">${qs[0].y} 年會考歷史</div><div class="cp-num"><div><b>${ok.length} / ${qs.length}</b>你答對的題數</div><div><b>${avg.toFixed(1)}</b>全國平均答對的題數</div></div><p class="note" style="margin:0">點題目可以看原題和解題關鍵。</p>
+      ${first.length?`<div><h3>先補這 ${first.length} 題</h3><p class="note" style="margin:2px 0 6px">六成以上的人都答對，補起來最划算。</p>${first.map(q=>row(q,ans(q))).join('')}</div>`:''}
+      ${rest.length?`<div><h3>再看這 ${rest.length} 題</h3><p class="note" style="margin:2px 0 6px">很多人都錯，看懂關鍵就能拉開差距。</p>${rest.map(q=>row(q,ans(q))).join('')}</div>`:''}
+      ${ok.length?`<details><summary>答對的 ${ok.length} 題</summary>${ok.map(q=>row(q,`<span class="ok">${AB[q.a]}</span>　全國 ${pct(q.p)}`)).join('')}</details>`:''}
       <div class="cp-links"><button class="qbtn primary" id="cpHome">回會考考古題</button></div></div></div>`;
-    $('cpHome').onclick=home; wireRes(v); }
+    $('cpHome').onclick=home; wireRes(v,my); }
   return {show(){ if(!S) home(); }, refresh(){ if(!S) home(); }};
 })();
 
